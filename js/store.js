@@ -1,17 +1,103 @@
 // store.js
-// The ONLY file that reads or writes saved data.
-// Everything else calls ShopStore.loadShop() / ShopStore.saveShop().
+// The ONLY file that reads, writes, checks, exports or imports saved data.
+// Everything else calls ShopStore.loadShop() / ShopStore.saveShop() / etc.
 // Later, to add a database and login, we rewrite the inside of these
 // functions and the rest of the app does not change.
 
 const ShopStore = (function () {
   const KEY = "shopbuilder.shop.v1";
 
+  // Most browsers allow about 5 million characters per website. We assume the
+  // cautious figure, so the meter warns early rather than late.
+  const STORAGE_LIMIT_CHARS = 5000000;
+
+  // Limits applied to anything we load or import.
+  const MAX_BACKUP_CHARS = 8000000;
+  const MAX_PRODUCTS = 100;
+  const MAX_FAQ = 8;
+  const MAX_LOGO_CHARS = 200000;
+  const MAX_PHOTO_CHARS = 600000;
+
+  // ---------- cleaning data ----------
+  // Backup files come from outside, so we never trust them. sanitizeShop builds a
+  // fresh shop and copies across ONLY known fields, after checking each one.
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
+  function color(v, fallback) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback; }
+  function image(v, maxChars) {
+    return typeof v === "string" && v.length <= maxChars &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : "";
+  }
+
+  // Returns a clean shop, or null if the data cannot be a shop at all.
+  function sanitizeShop(raw) {
+    if (!raw || typeof raw !== "object" || !ShopConfig.PRODUCT_TYPES[raw.type]) return null;
+    const shop = ShopConfig.createDefaultShop(raw.type);
+
+    shop.name = str(raw.name, 40).trim() || shop.name;
+    shop.logo = image(raw.logo, MAX_LOGO_CHARS);
+    const c = raw.colors || {};
+    shop.colors = {
+      primary: color(c.primary, shop.colors.primary),
+      background: color(c.background, shop.colors.background),
+      text: color(c.text, shop.colors.text)
+    };
+    shop.font = ShopConfig.FONTS.some(f => f.name === raw.font) ? raw.font : shop.font;
+    if (typeof raw.bannerText === "string") shop.bannerText = str(raw.bannerText, 80);
+    if (typeof raw.aboutText === "string") shop.aboutText = str(raw.aboutText, 600);
+
+    if (Array.isArray(raw.faq)) {
+      shop.faq = raw.faq.slice(0, MAX_FAQ)
+        .filter(f => f && typeof f === "object")
+        .map(f => ({ q: str(f.q, 120), a: str(f.a, 400) }));
+    }
+
+    const ct = raw.contact || {};
+    shop.contact = { instagram: str(ct.instagram, 60), whatsapp: str(ct.whatsapp, 20) };
+
+    // Sections: keep the saved order and on/off, ignore unknown ones, add any missing.
+    const known = ShopConfig.SECTIONS.map(s => s.id);
+    const seen = [];
+    const sections = [];
+    (Array.isArray(raw.sections) ? raw.sections : []).forEach(s => {
+      if (s && known.includes(s.id) && !seen.includes(s.id)) {
+        seen.push(s.id);
+        sections.push({ id: s.id, enabled: s.enabled !== false });
+      }
+    });
+    known.forEach(id => { if (!seen.includes(id)) sections.push({ id, enabled: true }); });
+    shop.sections = sections;
+
+    // Products. Field keys must exist in some product type's config.
+    const fieldKeys = [];
+    Object.values(ShopConfig.PRODUCT_TYPES).forEach(t => t.fields.forEach(f => fieldKeys.push(f.key)));
+    const products = [];
+    (Array.isArray(raw.products) ? raw.products : []).slice(0, MAX_PRODUCTS).forEach((p, i) => {
+      if (!p || typeof p !== "object") return;
+      const name = str(p.name, 60).trim();
+      const price = Number(p.price);
+      if (!name || !isFinite(price) || price < 0 || price > 10000000) return;
+      const fields = {};
+      fieldKeys.forEach(k => { if (p.fields && typeof p.fields[k] === "string") fields[k] = str(p.fields[k], 60); });
+      products.push({
+        id: str(p.id, 40) || "p" + i,
+        name: name,
+        price: price,
+        status: p.status === "sold" ? "sold" : "available",
+        photo: image(p.photo, MAX_PHOTO_CHARS),
+        details: str(p.details, 500),
+        fields: fields
+      });
+    });
+    shop.products = products;
+    return shop;
+  }
+
+  // ---------- load / save ----------
   // Returns the saved shop, or null if nothing is saved (or the data is broken).
   function loadShop() {
     try {
       const text = localStorage.getItem(KEY);
-      return text ? JSON.parse(text) : null;
+      return text ? sanitizeShop(JSON.parse(text)) : null;
     } catch (err) {
       console.error("Could not load shop:", err);
       return null;
@@ -39,5 +125,50 @@ const ShopStore = (function () {
     localStorage.removeItem(KEY);
   }
 
-  return { loadShop, saveShop, clearShop };
+  // How full is browser storage? (key + value characters, against the cautious limit)
+  function usage() {
+    let used = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        used += k.length + (localStorage.getItem(k) || "").length;
+      }
+    } catch (err) { /* ignore */ }
+    return { usedChars: used, limitChars: STORAGE_LIMIT_CHARS, fraction: Math.min(1, used / STORAGE_LIMIT_CHARS) };
+  }
+
+  // ---------- backup files ----------
+  // Text for the backup file.
+  function exportJson(shop) {
+    return JSON.stringify({
+      app: "shop-builder",
+      backupVersion: 1,
+      exportedAt: new Date().toISOString(),
+      shop: shop
+    }, null, 2);
+  }
+
+  // A friendly file name like "old-hours-backup-2026-12-17.json".
+  function backupFileName(shop) {
+    const slug = String(shop.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "shop";
+    return slug + "-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  }
+
+  // Reads backup text. Returns { ok: true, shop } or { ok: false, error }.
+  function parseBackup(text) {
+    if (typeof text !== "string" || text.length > MAX_BACKUP_CHARS) {
+      return { ok: false, error: "That file is too big to be a Shop Builder backup." };
+    }
+    let data;
+    try { data = JSON.parse(text); }
+    catch (err) { return { ok: false, error: "That file is not a Shop Builder backup (it could not be read)." }; }
+    if (!data || data.app !== "shop-builder" || !data.shop) {
+      return { ok: false, error: "That file is not a Shop Builder backup." };
+    }
+    const shop = sanitizeShop(data.shop);
+    if (!shop) return { ok: false, error: "The backup has no valid shop in it." };
+    return { ok: true, shop: shop };
+  }
+
+  return { loadShop, saveShop, clearShop, usage, exportJson, backupFileName, parseBackup, sanitizeShop };
 })();

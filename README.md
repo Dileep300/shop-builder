@@ -28,16 +28,17 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M3 Page sections
 - [x] M4 Products
 - [x] M5 Message buttons
-- [ ] M6 Backup and storage safety
+- [x] M6 Backup and storage safety
 - [ ] M7 Demo and launch
 
 ## How the code is organised
 
 - `js/config.js`: everything that differs between product types (fields, fonts, sections). Data, not code.
-- `js/store.js`: the ONLY file that saves or loads data. A database can replace its insides later.
+- `js/store.js`: the ONLY file that saves, loads, checks, exports or imports data. A database can replace its insides later.
 - `js/render.js`: one template that draws any shop from its data.
 - `js/images.js`: shrinks photos before saving.
 - `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
+- `js/backup-ui.js`: the storage meter and the Export / Import buttons.
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. `css/builder.css`: styles for the editing screen.
@@ -46,6 +47,13 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 
 - Site and repo: about 1 GB maximum. Bandwidth: 100 GB per month (soft). Builds: 10 per hour (soft). A deploy times out after 10 minutes.
 - Static files only: no server, no database, no login. Free accounts need a public repo.
+
+## Backups and safety
+
+- **Export backup** downloads a `.json` file with the whole shop (photos included). **Import backup** reads one back, after asking you to confirm.
+- Imported files are never trusted: every field is checked and cleaned (colours, fonts, photos, text lengths, number of products), and anything unknown is dropped.
+- The page has a content rule (CSP) so only its own scripts can run and only Google Fonts load from outside.
+- The storage meter assumes the cautious limit of about 5 MB that most browsers allow per site.
 
 ## Publishing checklist (safe to repeat every time)
 
@@ -63,6 +71,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - M3: The page order is just the order of a list in the data. Moving a section means swapping two items, then redrawing. When a list of inputs is rebuilt on every keystroke you lose your cursor, so only rebuild on add or delete.
 - M4: A change that can fail (storage full) should be saved first and undone if it fails, so the seller never loses data. The big text box means "Description" for General and "Details" for the other types, set in the config.
 - M5: WhatsApp has an official link that pre-fills the message (`wa.me/<number>?text=...`). Instagram's official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web, so the page offers a Copy message button.
+- M6: Data that comes from outside (a backup file) must be checked field by field, even if you made the file yourself. A save that can fail should never lose the old data.
 
 ## Message button links (checked in the official docs)
 

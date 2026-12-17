@@ -51,3 +51,13 @@ Each item: why, what must change, how hard.
 - **Why:** Sellers cannot see which products buyers ask about; the buttons just open WhatsApp or Instagram.
 - **Must change:** Needs a server to count clicks per product.
 - **Difficulty:** Medium.
+
+## 11. Stronger security headers
+- **Why:** GitHub Pages cannot set custom HTTP headers. The demo uses a content rule in the page itself, which cannot stop other sites embedding the page (clickjacking).
+- **Must change:** Host somewhere that allows headers (a real server, or a static host with header settings) and set a full Content-Security-Policy and `frame-ancestors`.
+- **Difficulty:** Easy once on a real host.
+
+## 12. Backups for non-technical sellers
+- **Why:** A seller must remember to export a backup, and clearing browser data deletes the shop.
+- **Must change:** Login plus a database (items 1 and 2) makes backups automatic. Until then, remind sellers to export, for example after every few changes.
+- **Difficulty:** Easy (reminder), medium (automatic).

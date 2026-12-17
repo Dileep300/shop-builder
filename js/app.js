@@ -23,6 +23,7 @@ function drawPreview() {
 function saveNow() {
   const result = ShopStore.saveShop(shop);
   $("save-status").textContent = result.ok ? "Saved" : result.error;
+  updateMeter();
 }
 
 // Warn when a contact detail cannot be turned into a working link.
@@ -63,6 +64,7 @@ function fillForm() {
   });
   $("f-type").value = shop.type;
   checkContact();
+  updateMeter();
   renderSectionList();
   renderFaqList();
   closeProductEditor();
@@ -233,6 +235,7 @@ function setTab(preview) {
 }
 
 initProductUi();
+initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
 
 // ---- go ----

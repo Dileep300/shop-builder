@@ -22,6 +22,7 @@ function commitProducts(mutate) {
     return result;
   }
   $("save-status").textContent = "Saved";
+  updateMeter();
   drawPreview();
   renderProductList();
   return result;

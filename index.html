@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Builder (demo)</title>
+  <!-- Content rule: only our own scripts may run; only Google Fonts may load from outside. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -22,6 +24,8 @@
     <h1>What do you sell?</h1>
     <p>Pick a type. It sets the product details your shop will ask for.</p>
     <div class="type-grid" id="type-grid"></div>
+    <p class="hint" style="margin-top:1.5rem">Already made a shop on another device?</p>
+    <button class="btn ghost" id="import-btn-first" style="color:#1f6feb">Import a backup file</button>
   </main>
 
   <!-- Step 2: customize -->
@@ -110,6 +114,16 @@
         <input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20">
         <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
         <p class="hint">Include the country code, for example 1 for the US.</p>
+
+        <h2>Backup</h2>
+        <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
+        <p class="hint" id="meter-text"></p>
+        <p class="hint">Your shop is saved only in this browser. Export a backup file regularly, and before clearing browser data.</p>
+        <div class="editor-actions" style="margin-top:.5rem">
+          <button class="btn" id="export-btn">Export backup</button>
+          <button class="btn ghost" id="import-btn" style="color:#1f6feb">Import backup</button>
+        </div>
+        <p class="hint" id="backup-msg" hidden></p>
       </section>
 
       <aside class="preview-wrap">
@@ -118,6 +132,8 @@
     </div>
   </div>
 
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+
   <!-- Order matters: later files use the ones above them. -->
   <script src="js/config.js"></script>
   <script src="js/store.js"></script>
@@ -125,6 +141,7 @@
   <script src="js/message.js"></script>
   <script src="js/render.js"></script>
   <script src="js/products-ui.js"></script>
+  <script src="js/backup-ui.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
