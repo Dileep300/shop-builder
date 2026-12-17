@@ -72,6 +72,9 @@ const ShopConfig = {
     { name: "Space Mono", css: "'Space Mono', monospace" }
   ],
 
+  // Most FAQ questions a shop can have (used by the editor and by import checks).
+  MAX_FAQ: 8,
+
   CURRENCY: "$",
 
   // 12 -> "$12", 12.5 -> "$12.50"

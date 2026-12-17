@@ -187,7 +187,7 @@ function moveSection(i, step) {
 }
 
 // ---- FAQ questions: add, edit, delete ----
-const MAX_FAQ = 8;
+const MAX_FAQ = ShopConfig.MAX_FAQ;
 
 function renderFaqList() {
   const box = $("faq-list");
@@ -238,6 +238,8 @@ function setTab(preview) {
   document.body.classList.toggle("show-preview", preview);
   $("tab-edit").classList.toggle("active", !preview);
   $("tab-preview").classList.toggle("active", preview);
+  $("tab-edit").setAttribute("aria-pressed", String(!preview));
+  $("tab-preview").setAttribute("aria-pressed", String(preview));
   window.scrollTo(0, 0);
 }
 
