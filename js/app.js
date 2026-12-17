@@ -48,6 +48,7 @@ function showChooser() {
   $("builder").hidden = true;
   $("start-over").hidden = true;
   $("save-status").textContent = "";
+  window.scrollTo(0, 0);
 }
 
 function showBuilder() {
@@ -56,6 +57,7 @@ function showBuilder() {
   $("start-over").hidden = false;
   fillForm();
   drawPreview();
+  window.scrollTo(0, 0);
 }
 
 function fillForm() {
@@ -77,9 +79,20 @@ function fillForm() {
 
 // ---- step 1: type cards, built from config ----
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
+  const cfg = ShopConfig.PRODUCT_TYPES[type];
   const b = document.createElement("button");
   b.className = "type-card";
-  b.textContent = ShopConfig.PRODUCT_TYPES[type].label;
+  const title = document.createElement("strong");
+  title.textContent = cfg.label;
+  const asks = document.createElement("span");
+  asks.textContent = cfg.fields.length
+    ? "Asks for " + cfg.fields.map(f => f.label.toLowerCase()).join(", ")
+    : "Asks for a description";
+  const go = document.createElement("span");
+  go.className = "go";
+  go.setAttribute("aria-hidden", "true");
+  go.textContent = "→";
+  b.append(title, asks, go);
   b.onclick = () => {
     shop = ShopConfig.createDefaultShop(type);
     saveNow();
@@ -205,8 +218,7 @@ function renderFaqList() {
     a.addEventListener("input", () => { item.a = a.value; changed(); });
 
     const del = document.createElement("button");
-    del.className = "btn ghost small";
-    del.style.color = "#b42318";
+    del.className = "btn ghost small danger";
     del.textContent = "Delete";
     del.onclick = () => { shop.faq.splice(i, 1); renderFaqList(); changed(); };
 
