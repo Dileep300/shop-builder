@@ -12,6 +12,9 @@ customizes it, and gets a shop page. Buyers message the seller to buy.
 | **Where it stands** | Version 1 demo is live. Next: test with real sellers and add a public shop link (see [LATER.md](LATER.md)). |
 
 <p>
+  <img src="docs/screenshots/start-desktop.png" alt="The Shop Builder start screen: a large serif headline, colour tiles, and four cards to pick what you sell" width="560">
+</p>
+<p>
   <img src="docs/screenshots/editor-desktop.png" alt="The Shop Builder editor on a computer, with the form on the left and a live phone preview of the demo watch shop on the right" width="560">
   <img src="docs/screenshots/shop-phone.png" alt="The demo watch shop as a buyer sees it on a phone, with product cards and Message seller buttons" width="220">
 </p>
@@ -55,6 +58,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M5 Message buttons
 - [x] M6 Backup and storage safety
 - [x] M7 Demo and launch
+- [x] M8 UI/UX refresh: new start screen, numbered form cards with quick links, calmer colours and fonts
 
 ## How the code is organised
 

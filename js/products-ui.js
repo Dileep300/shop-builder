@@ -71,8 +71,7 @@ function renderProductList() {
     edit.onclick = () => openProductEditor(i);
 
     const del = document.createElement("button");
-    del.className = "btn ghost small";
-    del.style.color = "#b42318";
+    del.className = "btn ghost small danger";
     del.textContent = "Delete";
     del.onclick = () => {
       if (!confirm('Delete "' + p.name + '"?')) return;

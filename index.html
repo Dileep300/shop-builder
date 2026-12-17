@@ -4,137 +4,192 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Demo: build a simple online shop for Instagram and TikTok sellers. No login, no payments.">
-  <meta name="theme-color" content="#1c1f26">
+  <meta name="theme-color" content="#f6f4ef">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6feb'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M32 32V20M32 32l9 5' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
   <title>Shop Builder (demo)</title>
   <!-- Content rule: only our own scripts may run; only Google Fonts may load from outside. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/builder.css">
   <link rel="stylesheet" href="css/shop.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
-    <strong>Shop Builder</strong>
-    <span class="status" id="save-status"></span>
-    <button class="btn ghost" id="start-over" hidden>Start over</button>
+    <div class="topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shop Builder <span class="brand-tag">demo</span></span>
+      <span class="status" id="save-status" role="status" aria-live="polite"></span>
+      <button class="btn outline" id="start-over" hidden>Start over</button>
+    </div>
   </header>
 
+  <div id="main">
   <!-- Step 1: choose a product type -->
   <main class="chooser" id="chooser" hidden>
-    <h1>What do you sell?</h1>
-    <p>Pick a type. It sets the product details your shop will ask for.</p>
-    <div class="type-grid" id="type-grid"></div>
-    <p class="hint" style="margin-top:1.5rem">Just looking? See a finished example.</p>
-    <button class="btn ghost" id="demo-btn" style="color:#1f6feb">Load demo shop (made-up watches)</button>
-    <p class="hint" style="margin-top:1.2rem">Already made a shop on another device?</p>
-    <button class="btn ghost" id="import-btn-first" style="color:#1f6feb">Import a backup file</button>
+    <p class="notice"><span class="pill-new">Demo</span> No login, no payments. Your shop is saved only in this browser.</p>
+
+    <section class="hero">
+      <span class="eyebrow">For Instagram and TikTok sellers</span>
+      <h1>A simple shop page for what you sell</h1>
+      <p class="lede">Pick what you sell, add your products, and buyers tap one button to message you on WhatsApp or Instagram.</p>
+    </section>
+
+    <div class="tiles" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <section class="choose" aria-labelledby="choose-title">
+      <span class="eyebrow">Step 1</span>
+      <h2 id="choose-title">What do you sell?</h2>
+      <p class="sub">Pick a type. It sets the product details your shop will ask for.</p>
+      <div class="type-grid" id="type-grid"></div>
+    </section>
+
+    <section class="alt-actions">
+      <div class="alt-card alt-dark">
+        <h3>Just looking?</h3>
+        <p>See a finished example shop with made-up watches.</p>
+        <button class="btn light" id="demo-btn">Load demo shop (made-up watches)</button>
+      </div>
+      <div class="alt-card">
+        <h3>Made a shop on another device?</h3>
+        <p>Bring it here with the backup file you exported.</p>
+        <button class="btn outline" id="import-btn-first">Import a backup file</button>
+      </div>
+    </section>
   </main>
 
   <!-- Step 2: customize -->
   <div id="builder" hidden>
-    <div class="tabs">
+    <div class="tabs" role="group" aria-label="Switch view">
       <button id="tab-edit" class="active" aria-pressed="true">Edit</button>
       <button id="tab-preview" aria-pressed="false">Preview</button>
     </div>
     <div class="workspace">
-      <section class="panel">
-        <h2>Shop type</h2>
-        <select id="f-type"></select>
+      <div class="panel">
+        <nav class="jump" aria-label="Jump to a part of the form">
+          <a href="#g-basics">Basics</a>
+          <a href="#g-products">Products</a>
+          <a href="#g-sections">Sections</a>
+          <a href="#g-faq">FAQ</a>
+          <a href="#g-look">Look</a>
+          <a href="#g-contact">Contact</a>
+          <a href="#g-backup">Backup</a>
+        </nav>
 
-        <h2>Basics</h2>
-        <label for="f-name">Shop name</label>
-        <input type="text" id="f-name" data-path="name" maxlength="40">
+        <section class="group" id="g-basics" aria-labelledby="h-basics">
+          <div class="group-head"><span class="num">01</span><h2 id="h-basics">Basics</h2></div>
+          <label for="f-type">Shop type</label>
+          <select id="f-type"></select>
 
-        <label>Logo</label>
-        <div class="logo-row">
-          <img id="logo-thumb" alt="" hidden>
-          <input type="file" id="f-logo" accept="image/*">
-          <button class="btn ghost" id="logo-remove" hidden style="color:#444">Remove</button>
-        </div>
-        <p class="error" id="logo-error" hidden></p>
-        <p class="hint">Photos are shrunk automatically to save space in your browser.</p>
+          <label for="f-name">Shop name</label>
+          <input type="text" id="f-name" data-path="name" maxlength="40">
 
-        <label for="f-banner">Banner text</label>
-        <input type="text" id="f-banner" data-path="bannerText" maxlength="80">
-
-        <label for="f-about">About text</label>
-        <textarea id="f-about" data-path="aboutText" maxlength="600"></textarea>
-
-        <h2>Products</h2>
-        <div id="product-list"></div>
-        <button class="btn" id="product-add">+ Add product</button>
-
-        <div class="editor" id="product-editor" hidden>
-          <h3 id="pe-title"></h3>
-          <label>Photo</label>
+          <label for="f-logo">Logo</label>
           <div class="logo-row">
-            <img id="pe-thumb" alt="" hidden>
-            <input type="file" id="pe-photo" accept="image/*">
-            <button class="btn ghost small" id="pe-photo-remove" hidden style="color:#444">Remove</button>
+            <img id="logo-thumb" alt="" hidden>
+            <input type="file" id="f-logo" accept="image/*">
+            <button class="btn ghost small" id="logo-remove" hidden>Remove</button>
           </div>
-          <label for="pe-name">Name</label>
-          <input type="text" id="pe-name" maxlength="60">
-          <label for="pe-price" id="pe-price-label">Price</label>
-          <input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal">
-          <div id="pe-fields"></div>
-          <label for="pe-details" id="pe-details-label">Details</label>
-          <textarea id="pe-details" maxlength="500"></textarea>
-          <label for="pe-status">Status</label>
-          <select id="pe-status">
-            <option value="available">Available</option>
-            <option value="sold">Sold</option>
-          </select>
-          <p class="error" id="pe-error" hidden></p>
+          <p class="error" id="logo-error" hidden></p>
+          <p class="hint">Photos are shrunk automatically to save space in your browser.</p>
+
+          <label for="f-banner">Banner text</label>
+          <input type="text" id="f-banner" data-path="bannerText" maxlength="80">
+
+          <label for="f-about">About text</label>
+          <textarea id="f-about" data-path="aboutText" maxlength="600"></textarea>
+        </section>
+
+        <section class="group" id="g-products" aria-labelledby="h-products">
+          <div class="group-head"><span class="num">02</span><h2 id="h-products">Products</h2></div>
+          <div id="product-list"></div>
+          <button class="btn" id="product-add">+ Add product</button>
+
+          <div class="editor" id="product-editor" hidden>
+            <h3 id="pe-title"></h3>
+            <label for="pe-photo">Photo</label>
+            <div class="logo-row">
+              <img id="pe-thumb" alt="" hidden>
+              <input type="file" id="pe-photo" accept="image/*">
+              <button class="btn ghost small" id="pe-photo-remove" hidden>Remove</button>
+            </div>
+            <label for="pe-name">Name</label>
+            <input type="text" id="pe-name" maxlength="60">
+            <label for="pe-price" id="pe-price-label">Price</label>
+            <input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal">
+            <div id="pe-fields"></div>
+            <label for="pe-details" id="pe-details-label">Details</label>
+            <textarea id="pe-details" maxlength="500"></textarea>
+            <label for="pe-status">Status</label>
+            <select id="pe-status">
+              <option value="available">Available</option>
+              <option value="sold">Sold</option>
+            </select>
+            <p class="error" id="pe-error" hidden></p>
+            <div class="editor-actions">
+              <button class="btn" id="pe-save">Save product</button>
+              <button class="btn ghost" id="pe-cancel">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="group" id="g-sections" aria-labelledby="h-sections">
+          <div class="group-head"><span class="num">03</span><h2 id="h-sections">Page sections</h2></div>
+          <p class="hint">Turn sections on or off and move them up or down.</p>
+          <ul class="section-list" id="section-list"></ul>
+        </section>
+
+        <section class="group" id="g-faq" aria-labelledby="h-faq">
+          <div class="group-head"><span class="num">04</span><h2 id="h-faq">FAQ questions</h2></div>
+          <div id="faq-list"></div>
+          <button class="btn ghost small" id="faq-add">+ Add question</button>
+        </section>
+
+        <section class="group" id="g-look" aria-labelledby="h-look">
+          <div class="group-head"><span class="num">05</span><h2 id="h-look">Look</h2></div>
+          <div class="row3">
+            <div><label for="c-primary">Main</label><input type="color" id="c-primary" data-path="colors.primary"></div>
+            <div><label for="c-bg">Background</label><input type="color" id="c-bg" data-path="colors.background"></div>
+            <div><label for="c-text">Text</label><input type="color" id="c-text" data-path="colors.text"></div>
+          </div>
+          <label for="f-font">Font</label>
+          <select id="f-font" data-path="font"></select>
+        </section>
+
+        <section class="group" id="g-contact" aria-labelledby="h-contact">
+          <div class="group-head"><span class="num">06</span><h2 id="h-contact">Contact</h2></div>
+          <label for="f-ig">Instagram username</label>
+          <input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none">
+          <p class="error" id="ig-error" hidden>That does not look like an Instagram username.</p>
+          <label for="f-wa">WhatsApp number</label>
+          <input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20">
+          <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
+          <p class="hint">Include the country code, for example 1 for the US.</p>
+        </section>
+
+        <section class="group" id="g-backup" aria-labelledby="h-backup">
+          <div class="group-head"><span class="num">07</span><h2 id="h-backup">Backup</h2></div>
+          <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
+          <p class="hint" id="meter-text"></p>
+          <p class="hint">Your shop is saved only in this browser. Export a backup file regularly, and before clearing browser data.</p>
           <div class="editor-actions">
-            <button class="btn" id="pe-save">Save product</button>
-            <button class="btn ghost" id="pe-cancel" style="color:#444">Cancel</button>
+            <button class="btn" id="export-btn">Export backup</button>
+            <button class="btn outline" id="import-btn">Import backup</button>
           </div>
-        </div>
+          <p class="hint" id="backup-msg" hidden></p>
+        </section>
+      </div>
 
-        <h2>Page sections</h2>
-        <p class="hint">Turn sections on or off and move them up or down.</p>
-        <ul class="section-list" id="section-list"></ul>
-
-        <h2>FAQ questions</h2>
-        <div id="faq-list"></div>
-        <button class="btn ghost small" id="faq-add" style="color:#1f6feb">+ Add question</button>
-
-        <h2>Look</h2>
-        <div class="row3">
-          <div><label for="c-primary">Main</label><input type="color" id="c-primary" data-path="colors.primary"></div>
-          <div><label for="c-bg">Background</label><input type="color" id="c-bg" data-path="colors.background"></div>
-          <div><label for="c-text">Text</label><input type="color" id="c-text" data-path="colors.text"></div>
-        </div>
-        <label for="f-font">Font</label>
-        <select id="f-font" data-path="font"></select>
-
-        <h2>Contact</h2>
-        <label for="f-ig">Instagram username</label>
-        <input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none">
-        <p class="error" id="ig-error" hidden>That does not look like an Instagram username.</p>
-        <label for="f-wa">WhatsApp number</label>
-        <input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20">
-        <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
-        <p class="hint">Include the country code, for example 1 for the US.</p>
-
-        <h2>Backup</h2>
-        <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
-        <p class="hint" id="meter-text"></p>
-        <p class="hint">Your shop is saved only in this browser. Export a backup file regularly, and before clearing browser data.</p>
-        <div class="editor-actions" style="margin-top:.5rem">
-          <button class="btn" id="export-btn">Export backup</button>
-          <button class="btn ghost" id="import-btn" style="color:#1f6feb">Import backup</button>
-        </div>
-        <p class="hint" id="backup-msg" hidden></p>
-      </section>
-
-      <aside class="preview-wrap">
+      <aside class="preview-wrap" aria-label="Live preview">
+        <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
         <div class="phone"><div id="shop-root"></div></div>
       </aside>
     </div>
+  </div>
   </div>
 
   <input type="file" id="import-file" accept=".json,application/json" hidden>
