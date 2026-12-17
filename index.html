@@ -54,6 +54,37 @@
         <label for="f-about">About text</label>
         <textarea id="f-about" data-path="aboutText" maxlength="600"></textarea>
 
+        <h2>Products</h2>
+        <div id="product-list"></div>
+        <button class="btn" id="product-add">+ Add product</button>
+
+        <div class="editor" id="product-editor" hidden>
+          <h3 id="pe-title"></h3>
+          <label>Photo</label>
+          <div class="logo-row">
+            <img id="pe-thumb" alt="" hidden>
+            <input type="file" id="pe-photo" accept="image/*">
+            <button class="btn ghost small" id="pe-photo-remove" hidden style="color:#444">Remove</button>
+          </div>
+          <label for="pe-name">Name</label>
+          <input type="text" id="pe-name" maxlength="60">
+          <label for="pe-price" id="pe-price-label">Price</label>
+          <input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal">
+          <div id="pe-fields"></div>
+          <label for="pe-details" id="pe-details-label">Details</label>
+          <textarea id="pe-details" maxlength="500"></textarea>
+          <label for="pe-status">Status</label>
+          <select id="pe-status">
+            <option value="available">Available</option>
+            <option value="sold">Sold</option>
+          </select>
+          <p class="error" id="pe-error" hidden></p>
+          <div class="editor-actions">
+            <button class="btn" id="pe-save">Save product</button>
+            <button class="btn ghost" id="pe-cancel" style="color:#444">Cancel</button>
+          </div>
+        </div>
+
         <h2>Page sections</h2>
         <p class="hint">Turn sections on or off and move them up or down.</p>
         <ul class="section-list" id="section-list"></ul>
@@ -90,6 +121,7 @@
   <script src="js/store.js"></script>
   <script src="js/images.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/products-ui.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -45,12 +45,11 @@ const ShopConfig = {
     },
     general: {
       label: "General",
-      fields: [
-        { key: "description", label: "Description", input: "text" }
-      ],
+      fields: [],
+      detailsLabel: "Description",   // the big text box is this type's description
       defaultBanner: "Small shop, big finds",
-      sample: { name: "Ceramic mug", price: 12,
-                fields: { description: "Hand-glazed, holds 350 ml." } }
+      sample: { name: "Ceramic mug", price: 12, fields: {},
+                details: "Hand-glazed, holds 350 ml." }
     }
   },
 
@@ -74,6 +73,17 @@ const ShopConfig = {
   ],
 
   CURRENCY: "$",
+
+  // 12 -> "$12", 12.5 -> "$12.50"
+  formatPrice(value) {
+    const n = Number(value);
+    if (!isFinite(n)) return "";
+    return ShopConfig.CURRENCY + (Number.isInteger(n) ? n : n.toFixed(2));
+  },
+
+  // Photos are shrunk to this size (longest side) and quality before saving.
+  PRODUCT_PHOTO_SIZE: 900,
+  PRODUCT_PHOTO_QUALITY: 0.75,
 
   // Build a brand-new shop for a product type.
   createDefaultShop(type) {

@@ -15,6 +15,7 @@
 .price { font-weight: 700; color: var(--primary); margin: .1rem 0 .4rem; }
 .details { list-style: none; margin: 0; padding: 0; font-size: .8rem; }
 .details span { opacity: .65; margin-right: .3rem; }
+.notes { font-size: .8rem; margin: .4rem 0 0; overflow-wrap: anywhere; }
 .tag { font-size: .7rem; background: #c0392b; color: #fff; padding: .1rem .4rem; border-radius: 4px; font-style: normal; }
 .shop details { border-top: 1px solid rgba(128,128,128,.3); padding: .5rem 0; }
 .shop summary { cursor: pointer; font-weight: 600; }

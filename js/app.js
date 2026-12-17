@@ -55,6 +55,8 @@ function fillForm() {
   $("f-type").value = shop.type;
   renderSectionList();
   renderFaqList();
+  closeProductEditor();
+  renderProductList();
   const hasLogo = !!shop.logo;
   $("logo-thumb").hidden = !hasLogo;
   $("logo-remove").hidden = !hasLogo;
@@ -219,6 +221,8 @@ function setTab(preview) {
   $("tab-preview").classList.toggle("active", preview);
   window.scrollTo(0, 0);
 }
+
+initProductUi();
 
 // ---- go ----
 if (shop) showBuilder(); else showChooser();

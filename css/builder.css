@@ -60,3 +60,15 @@ input[type=color] { width: 100%; height: 2.4rem; border: 1px solid #c3cad3; bord
 .faq-item input, .faq-item textarea { margin-bottom: .4rem; }
 .btn.small { padding: .35rem .7rem; font-size: .85rem; }
 .btn:disabled { opacity: .4; cursor: default; }
+
+/* Products list and editor */
+.prod-row { display: grid; grid-template-columns: 48px 1fr; gap: .2rem .7rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid #eef0f3; }
+.prod-thumb { width: 48px; height: 48px; border-radius: 8px; background: #e6e9ee; overflow: hidden; }
+.prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prod-info { display: flex; flex-direction: column; min-width: 0; }
+.prod-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod-info span { font-size: .85rem; color: #667; }
+.prod-actions { grid-column: 1 / -1; display: flex; gap: .4rem; flex-wrap: wrap; }
+.editor { border: 2px solid #1f6feb; border-radius: 10px; padding: .8rem; margin-top: .8rem; }
+.editor h3 { margin: 0 0 .3rem; }
+.editor-actions { display: flex; gap: .6rem; margin-top: 1rem; }

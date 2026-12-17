@@ -32,14 +32,15 @@ const ShopRender = (function () {
     const typeCfg = ShopConfig.PRODUCT_TYPES[shop.type];
     const rows = typeCfg.fields.map(f => {
       const v = p.fields && p.fields[f.key];
-      return `<li><span>${esc(f.label)}</span> ${esc(v || "-")}</li>`;
+      return v ? `<li><span>${esc(f.label)}</span> ${esc(v)}</li>` : "";
     }).join("");
     const sold = p.status === "sold";
     return `<article class="card ${sold ? "is-sold" : ""}">
       <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "No photo"}</div>
       <h3>${esc(p.name)} ${sold ? '<em class="tag">Sold</em>' : ""}</h3>
-      <p class="price">${esc(ShopConfig.CURRENCY)}${esc(p.price)}</p>
+      <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
       <ul class="details">${rows}</ul>
+      ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
     </article>`;
   }
 
