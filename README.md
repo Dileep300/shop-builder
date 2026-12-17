@@ -4,6 +4,18 @@ A free website builder for small sellers on Instagram and TikTok who have no web
 A seller picks a template for their product type (watches, clothing, shoes, general),
 customizes it, and gets a shop page. Buyers message the seller to buy.
 
+| | |
+| --- | --- |
+| **Problem** | Many small sellers on Instagram and TikTok have no website, so buyers have no single page with prices, details and a way to ask to buy. |
+| **Who it's for** | Small sellers with no coding skills, selling watches, clothing, shoes or general items from their phone. |
+| **What I built** | A free, phone-friendly shop builder: pick a product type, add products, and buyers tap one button to message the seller on WhatsApp or Instagram. |
+| **Where it stands** | Version 1 demo is live. Next: test with real sellers and add a public shop link (see [LATER.md](LATER.md)). |
+
+<p>
+  <img src="docs/screenshots/editor-desktop.png" alt="The Shop Builder editor on a computer, with the form on the left and a live phone preview of the demo watch shop on the right" width="560">
+  <img src="docs/screenshots/shop-phone.png" alt="The demo watch shop as a buyer sees it on a phone, with product cards and Message seller buttons" width="220">
+</p>
+
 **Status:** Version 1 demo, finished. No login, no payments. Data is saved in the browser only.
 **Live demo:** https://dileep300.github.io/shop-builder/ (tap **Load demo shop** to see a finished, made-up watch shop).
 

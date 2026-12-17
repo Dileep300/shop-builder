@@ -36,8 +36,8 @@
   <!-- Step 2: customize -->
   <div id="builder" hidden>
     <div class="tabs">
-      <button id="tab-edit" class="active">Edit</button>
-      <button id="tab-preview">Preview</button>
+      <button id="tab-edit" class="active" aria-pressed="true">Edit</button>
+      <button id="tab-preview" aria-pressed="false">Preview</button>
     </div>
     <div class="workspace">
       <section class="panel">
@@ -55,7 +55,7 @@
           <button class="btn ghost" id="logo-remove" hidden style="color:#444">Remove</button>
         </div>
         <p class="error" id="logo-error" hidden></p>
-        <p class="hint">Photos are shrunk automatically so saving never fails.</p>
+        <p class="hint">Photos are shrunk automatically to save space in your browser.</p>
 
         <label for="f-banner">Banner text</label>
         <input type="text" id="f-banner" data-path="bannerText" maxlength="80">

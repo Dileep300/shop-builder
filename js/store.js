@@ -14,7 +14,7 @@ const ShopStore = (function () {
   // Limits applied to anything we load or import.
   const MAX_BACKUP_CHARS = 8000000;
   const MAX_PRODUCTS = 100;
-  const MAX_FAQ = 8;
+  const MAX_FAQ = ShopConfig.MAX_FAQ;
   const MAX_LOGO_CHARS = 200000;
   const MAX_PHOTO_CHARS = 600000;
 
