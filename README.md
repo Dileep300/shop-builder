@@ -59,6 +59,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M6 Backup and storage safety
 - [x] M7 Demo and launch
 - [x] M8 UI/UX refresh: new start screen, numbered form cards with quick links, calmer colours and fonts
+- [x] M9 Shop page refresh: a banner with "See products" and "Message seller" buttons, a 3-step "How to buy" guide, cleaner product cards, and new About, FAQ and Contact styles that follow each seller's colours and font
 
 ## How the code is organised
 
@@ -71,7 +72,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
 - `js/demo.js`: builds the made-up demo shop and draws its watch pictures.
 - `js/app.js`: connects the form, preview and saving.
-- `css/shop.css`: styles for the shop page buyers see. `css/builder.css`: styles for the editing screen.
+- `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen.
 
 ## Try it in 10 minutes (timing test)
 
@@ -121,6 +122,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M5: WhatsApp has an official link that pre-fills the message (`wa.me/<number>?text=...`). Instagram's official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web, so the page offers a Copy message button.
 - M6: Data that comes from outside (a backup file) must be checked field by field, even if you made the file yourself. A save that can fail should never lose the old data.
 - M7: Test on a real small phone width (320 px) and make tap targets big enough. Drawn images made by code avoid any photo licence worry.
+- M9: A shop page must look good in any colours a seller picks, so lines and soft fills are mixed from the seller's own text colour (`color-mix`) instead of fixed greys. Buttons that only scroll the page are buttons, not links, so the page address never changes.
 
 ## Message button links (checked in the official docs)
 

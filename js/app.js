@@ -259,5 +259,23 @@ initProductUi();
 initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
 
+// "See products" and "Message seller" in the shop banner scroll to that section.
+$("shop-root").addEventListener("click", e => {
+  const btn = e.target.closest("[data-jump]");
+  if (!btn) return;
+  const target = $("shop-root").querySelector('[data-section="' + btn.dataset.jump + '"]');
+  if (!target) return;
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  // On a computer the preview is a phone frame with its own scroll bar: scroll only
+  // that, so the editing form beside it stays where it is.
+  const frame = target.closest(".phone");
+  if (frame && frame.scrollHeight > frame.clientHeight + 1) {
+    const top = frame.scrollTop + target.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+    frame.scrollTo({ top, behavior });
+  } else {
+    target.scrollIntoView({ behavior, block: "start" });
+  }
+});
+
 // ---- go ----
 if (shop) showBuilder(); else showChooser();

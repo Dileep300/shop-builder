@@ -36,13 +36,47 @@ const ShopRender = (function () {
     return ratio >= 3 ? c.primary : c.text;
   }
 
+  // Is the Contact section on, with at least one working Message link?
+  function canMessage(shop) {
+    const on = shop.sections.some(s => s.id === "contact" && s.enabled);
+    return on && !!(ShopMessage.whatsappUrl(shop, "") || ShopMessage.instagramUrl(shop));
+  }
+
+  function productsOn(shop) {
+    return shop.sections.some(s => s.id === "products" && s.enabled);
+  }
+
+  // Buttons that scroll to another section. They are buttons, not links,
+  // so the page address never changes (app.js handles the click).
+  function jump(target, label, cls) {
+    return `<button type="button" class="hbtn ${cls}" data-jump="${target}">${label}</button>`;
+  }
+
   function banner(shop) {
     const logo = shop.logo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
+    const available = shop.products.filter(p => p.status !== "sold").length;
+    const count = productsOn(shop) && shop.products.length
+      ? `<p class="hero-meta">${available} ${available === 1 ? "item" : "items"} available</p>`
+      : "";
+    let actions = "";
+    if (productsOn(shop) && shop.products.length) actions += jump("products", "See products", "solid");
+    if (canMessage(shop)) actions += jump("contact", "Message seller", "line");
     return `<section class="sec banner">
       ${logo}
       <h1>${esc(shop.name)}</h1>
-      <p>${esc(shop.bannerText)}</p>
+      ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
+      ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
+      ${count}
     </section>`;
+  }
+
+  // Three short steps so buyers know there is no checkout: they message the seller.
+  function howToBuy() {
+    return `<ol class="steps" aria-label="How to buy">
+      <li><span class="step-num">1</span>Pick an item you like</li>
+      <li><span class="step-num">2</span>Tap Message seller</li>
+      <li><span class="step-num">3</span>Agree on price and delivery in the chat</li>
+    </ol>`;
   }
 
   // The Message links for the whole shop (product = null) or for one product.
@@ -70,36 +104,47 @@ const ShopRender = (function () {
     const sold = p.status === "sold";
     const buttons = sold ? "" : messageButtons(shop, p);
     return `<article class="card ${sold ? "is-sold" : ""}">
-      <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "No photo"}</div>
-      <h3>${esc(p.name)} ${sold ? '<em class="tag">Sold</em>' : ""}</h3>
-      <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
-      <ul class="details">${rows}</ul>
-      ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
-      ${buttons ? `<details class="msg"><summary>Message seller</summary>${buttons}</details>` : ""}
+      <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span>No photo</span>"}${sold ? '<em class="tag">Sold</em>' : ""}</div>
+      <div class="card-body">
+        <h3>${esc(p.name)}</h3>
+        <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
+        ${rows ? `<ul class="details">${rows}</ul>` : ""}
+        ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
+        ${buttons ? `<details class="msg"><summary>Message seller</summary>${buttons}</details>` : ""}
+      </div>
     </article>`;
   }
 
   function products(shop) {
-    const list = shop.products.length
-      ? shop.products.map(p => productCard(shop, p)).join("")
-      : "<p class='empty'>No products yet.</p>";
-    return `<section class="sec products"><h2>Products</h2><div class="grid">${list}</div></section>`;
+    const n = shop.products.length;
+    const list = n
+      ? `<div class="grid">${shop.products.map(p => productCard(shop, p)).join("")}</div>`
+      : "<p class='empty'>No products yet. Check back soon.</p>";
+    const steps = n && canMessage(shop) ? howToBuy() : "";
+    return `<section class="sec products" data-section="products">
+      <div class="sec-head"><h2>Products</h2>${n ? `<span class="sec-count">${n} ${n === 1 ? "item" : "items"}</span>` : ""}</div>
+      ${steps}
+      ${list}
+    </section>`;
   }
 
   function about(shop) {
-    return `<section class="sec about"><h2>About</h2><p>${esc(shop.aboutText)}</p></section>`;
+    return `<section class="sec about" data-section="about"><div class="about-card"><h2>About</h2><p>${esc(shop.aboutText)}</p></div></section>`;
   }
 
   function faq(shop) {
-    const items = shop.faq.map(f =>
+    const items = shop.faq.filter(f => f.q || f.a).map(f =>
       `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
-    return `<section class="sec faq"><h2>FAQ</h2>${items}</section>`;
+    const body = items || "<p class='empty'>No questions yet.</p>";
+    return `<section class="sec faq" data-section="faq"><h2>FAQ</h2><div class="faq-list">${body}</div></section>`;
   }
 
   function contact(shop) {
     const buttons = messageButtons(shop, null);
-    const body = buttons || "<p class='empty'>No contact details yet.</p>";
-    return `<section class="sec contact"><h2>Contact</h2>${body}</section>`;
+    const body = buttons
+      ? `<p class="contact-lead">Have a question or want to buy? Send a message and the seller will reply in the chat.</p>${buttons}`
+      : "<p class='empty'>No contact details yet.</p>";
+    return `<section class="sec contact" data-section="contact"><div class="contact-card"><h2>Contact</h2>${body}</div></section>`;
   }
 
   const SECTION_RENDERERS = { banner, products, about, faq, contact };
@@ -113,7 +158,8 @@ const ShopRender = (function () {
       .filter(s => s.enabled && SECTION_RENDERERS[s.id])
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
-    return `<div class="shop" style="${style}">${body}</div>`;
+    const foot = `<footer class="shop-foot">${esc(shop.name)} · Made with Shop Builder</footer>`;
+    return `<div class="shop" style="${style}">${body}${foot}</div>`;
   }
 
   return { renderShop };
