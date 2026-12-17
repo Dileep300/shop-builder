@@ -47,6 +47,14 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - Site and repo: about 1 GB maximum. Bandwidth: 100 GB per month (soft). Builds: 10 per hour (soft). A deploy times out after 10 minutes.
 - Static files only: no server, no database, no login. Free accounts need a public repo.
 
+## Publishing checklist (safe to repeat every time)
+
+1. `git status` shows nothing unexpected (only project files, no `.env`, keys, or personal documents).
+2. `git diff origin/main..main --stat` lists exactly the files you expect.
+3. Push with `git push`. When asked for a password, paste a GitHub **token**, never your account password.
+4. Never put a token, password, or API key in any file, commit message, or the README.
+5. After publishing, check the live page, then delete or let expire any token you made.
+
 ## What I learned
 
 - M0: A Git repo tracks changes; GitHub Pages serves the files in it as a website.
