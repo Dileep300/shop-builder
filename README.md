@@ -4,7 +4,20 @@ A free website builder for small sellers on Instagram and TikTok who have no web
 A seller picks a template for their product type (watches, clothing, shoes, general),
 customizes it, and gets a shop page. Buyers message the seller to buy.
 
-**Status:** Version 1 demo, in progress. No login, no payments. Data is saved in the browser only.
+**Status:** Version 1 demo, finished. No login, no payments. Data is saved in the browser only.
+**Live demo:** https://dileep300.github.io/shop-builder/ (tap **Load demo shop** to see a finished, made-up watch shop).
+
+## What it does
+
+1. Pick a product type: watches, clothing, shoes or general. Each type asks for different product details.
+2. Customize the shop: name, logo, colors, font, banner text, about text, FAQ and contact details.
+3. Turn page sections on or off and move them up or down with buttons.
+4. Add, edit and delete products, each with a photo, name, price, details and Available/Sold.
+5. Watch a live preview that works on a phone screen.
+6. Buyers tap **Message seller**: WhatsApp opens with the message already typed; Instagram opens the chat and offers a **Copy message** button.
+7. Everything saves in the browser. Export and Import backup files keep it safe.
+
+All shops, brands, products, names and pictures in the demo are made up. The watch pictures are drawn by the code itself, so there are no photos to license.
 
 ## How to run
 
@@ -29,7 +42,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M4 Products
 - [x] M5 Message buttons
 - [x] M6 Backup and storage safety
-- [ ] M7 Demo and launch
+- [x] M7 Demo and launch
 
 ## How the code is organised
 
@@ -40,8 +53,27 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
 - `js/backup-ui.js`: the storage meter and the Export / Import buttons.
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
+- `js/demo.js`: builds the made-up demo shop and draws its watch pictures.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. `css/builder.css`: styles for the editing screen.
+
+## Try it in 10 minutes (timing test)
+
+Open the live link on your phone, start a stopwatch, and see how far you get:
+
+1. Pick **Watches**. Enter a shop name, banner text and about text. (2 min)
+2. Pick colors and a font, and upload a logo. (1 min)
+3. Add 3 products with photos from your phone. (4 min)
+4. Enter your WhatsApp number (with country code) and Instagram username. (1 min)
+5. Tap **Preview** and press **Message seller** on a product. WhatsApp should open with the message typed. (1 min)
+
+Write down where you got stuck. That list is the first thing to fix.
+
+## Testing with a real seller
+
+- Give them the live link and watch them without helping. Note every question they ask.
+- Remind them the shop lives only in their browser. Ask them to press **Export backup** at the end.
+- Tell them there is no public link for buyers yet. For now they show the preview or share screenshots. A public link per seller is the first item in LATER.md.
 
 ## Free hosting limits (GitHub Pages, checked in the official docs)
 
@@ -72,6 +104,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - M4: A change that can fail (storage full) should be saved first and undone if it fails, so the seller never loses data. The big text box means "Description" for General and "Details" for the other types, set in the config.
 - M5: WhatsApp has an official link that pre-fills the message (`wa.me/<number>?text=...`). Instagram's official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web, so the page offers a Copy message button.
 - M6: Data that comes from outside (a backup file) must be checked field by field, even if you made the file yourself. A save that can fail should never lose the old data.
+- M7: Test on a real small phone width (320 px) and make tap targets big enough. Drawn images made by code avoid any photo licence worry.
 
 ## Message button links (checked in the official docs)
 

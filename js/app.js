@@ -88,6 +88,13 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   $("type-grid").appendChild(b);
 });
 
+// Demo: a finished, made-up watch shop.
+$("demo-btn").addEventListener("click", () => {
+  shop = ShopDemo.create();
+  saveNow();
+  showBuilder();
+});
+
 // ---- step 2: fill dropdowns from config ----
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   $("f-type").add(new Option(ShopConfig.PRODUCT_TYPES[type].label, type));

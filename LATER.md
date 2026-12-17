@@ -12,7 +12,7 @@ Each item: why, what must change, how hard.
 - **Must change:** Replace the code in the one storage file with calls to a database. The rest of the app should not need to change (this is why storage lives in one place).
 - **Difficulty:** Medium.
 
-## 3. A public link per seller
+## 3. A public link per seller (most important for real sellers)
 - **Why:** Buyers need a link like `site.com/their-shop`. Today the shop only exists inside the seller's browser.
 - **Must change:** Store shops on a server, and add a page that loads a shop by its name or id.
 - **Difficulty:** Medium to hard (needs a server or a backend service).
@@ -61,3 +61,18 @@ Each item: why, what must change, how hard.
 - **Why:** A seller must remember to export a backup, and clearing browser data deletes the shop.
 - **Must change:** Login plus a database (items 1 and 2) makes backups automatic. Until then, remind sellers to export, for example after every few changes.
 - **Difficulty:** Easy (reminder), medium (automatic).
+
+## 13. A shop page buyers can open
+- **Why:** In the demo, the shop page only exists inside the seller's browser (the Preview). A buyer cannot open it from an Instagram bio link. This is the biggest gap between the demo and a real product.
+- **Must change:** Needs items 1, 2 and 3: login, a database, and a page that loads a shop by its name.
+- **Difficulty:** Medium to hard.
+
+## 14. Seller guidance
+- **Why:** First-time sellers may not know what a country code is, or how to photograph a product.
+- **Must change:** Short tips next to fields, a sample-message editor, and a checklist before sharing the shop.
+- **Difficulty:** Easy.
+
+## 15. Accessibility and testing
+- **Why:** The demo was checked by hand and with scripts only. Screen-reader use and slow phones were not tested.
+- **Must change:** Test with a screen reader, add alt text for photos, and test on older phones.
+- **Difficulty:** Medium.
