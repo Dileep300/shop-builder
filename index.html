@@ -4,13 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Builder (demo)</title>
-  <style>
-    body { font-family: system-ui, sans-serif; text-align: center; padding: 3rem 1rem; }
-    h1 { font-size: 1.6rem; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/shop.css">
 </head>
 <body>
-  <h1>Hello! Shop Builder is live.</h1>
-  <p>This is the Milestone 0 test page.</p>
+  <!-- Temporary test bar (replaced by the real setup form in M2) -->
+  <div class="devbar">
+    <strong>M1 test bar:</strong> pick a product type
+    <div id="dev-buttons"></div>
+    <button id="reset-btn">Reset saved data</button>
+    <p id="current-type"></p>
+  </div>
+
+  <div id="shop-root"></div>
+
+  <!-- Order matters: later files use the ones above them. -->
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

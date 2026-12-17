@@ -36,3 +36,13 @@ Each item: why, what must change, how hard.
 - **Why:** Instagram may not allow a pre-filled DM from a link (to be checked in M5).
 - **Must change:** Depends on the official docs; the demo uses a Copy message button.
 - **Difficulty:** Easy to hard, depending on what Instagram allows.
+
+## 8. Photo and logo size limits
+- **Why:** Photos are shrunk to about 1000 px and stored as text in the browser (about 5 MB total).
+- **Must change:** Move to file storage (see item 4); then the limit goes away.
+- **Difficulty:** Medium.
+
+## 9. Private data and spam
+- **Why:** Once shops are public, sellers' contact details are visible to anyone, and bots may spam them.
+- **Must change:** Rate limits and a report button; consider letting sellers hide the phone number behind the Message button.
+- **Difficulty:** Medium.
