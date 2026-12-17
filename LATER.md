@@ -32,10 +32,10 @@ Each item: why, what must change, how hard.
 - **Must change:** Currency setting per shop; translate screen text.
 - **Difficulty:** Easy (currency), medium (languages).
 
-## 7. Instagram pre-filled message
-- **Why:** Instagram may not allow a pre-filled DM from a link (to be checked in M5).
-- **Must change:** Depends on the official docs; the demo uses a Copy message button.
-- **Difficulty:** Easy to hard, depending on what Instagram allows.
+## 7. Instagram pre-filled message and desktop
+- **Why:** The official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web. It is documented for business accounts, so it may not work for every personal account.
+- **Must change:** The demo uses a Copy message button. Real fix: test with real sellers; consider also showing an `instagram.com/<username>` profile link as a fallback, or the Instagram messaging API (needs a business account and app review).
+- **Difficulty:** Easy (fallback link) to hard (API).
 
 ## 8. Photo and logo size limits
 - **Why:** Photos are shrunk to about 1000 px and stored as text in the browser (about 5 MB total).
@@ -45,4 +45,9 @@ Each item: why, what must change, how hard.
 ## 9. Private data and spam
 - **Why:** Once shops are public, sellers' contact details are visible to anyone, and bots may spam them.
 - **Must change:** Rate limits and a report button; consider letting sellers hide the phone number behind the Message button.
+- **Difficulty:** Medium.
+
+## 10. Message tracking
+- **Why:** Sellers cannot see which products buyers ask about; the buttons just open WhatsApp or Instagram.
+- **Must change:** Needs a server to count clicks per product.
 - **Difficulty:** Medium.

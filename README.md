@@ -27,7 +27,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M2 Shop setup form + live preview
 - [x] M3 Page sections
 - [x] M4 Products
-- [ ] M5 Message buttons
+- [x] M5 Message buttons
 - [ ] M6 Backup and storage safety
 - [ ] M7 Demo and launch
 
@@ -37,6 +37,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/store.js`: the ONLY file that saves or loads data. A database can replace its insides later.
 - `js/render.js`: one template that draws any shop from its data.
 - `js/images.js`: shrinks photos before saving.
+- `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. `css/builder.css`: styles for the editing screen.
@@ -53,5 +54,11 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - M2: A form can update one plain data object as you type, and the preview just redraws from that object. Text colour must be chosen from the background colour or it can become unreadable.
 - M3: The page order is just the order of a list in the data. Moving a section means swapping two items, then redrawing. When a list of inputs is rebuilt on every keystroke you lose your cursor, so only rebuild on add or delete.
 - M4: A change that can fail (storage full) should be saved first and undone if it fails, so the seller never loses data. The big text box means "Description" for General and "Details" for the other types, set in the config.
+- M5: WhatsApp has an official link that pre-fills the message (`wa.me/<number>?text=...`). Instagram's official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web, so the page offers a Copy message button.
+
+## Message button links (checked in the official docs)
+
+- WhatsApp: https://faq.whatsapp.com/5913398998672934
+- Instagram: https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links
 
 See [LATER.md](LATER.md) for what the real version will need.

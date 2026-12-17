@@ -25,7 +25,16 @@ function saveNow() {
   $("save-status").textContent = result.ok ? "Saved" : result.error;
 }
 
+// Warn when a contact detail cannot be turned into a working link.
+function checkContact() {
+  const ig = shop.contact.instagram.trim();
+  const wa = shop.contact.whatsapp.trim();
+  $("ig-error").hidden = !ig || !!ShopMessage.cleanInstagram(ig);
+  $("wa-error").hidden = !wa || !!ShopMessage.cleanWhatsapp(wa);
+}
+
 function changed() {
+  checkContact();
   drawPreview();
   $("save-status").textContent = "Saving...";
   clearTimeout(saveTimer);
@@ -53,6 +62,7 @@ function fillForm() {
     el.value = getPath(shop, el.dataset.path);
   });
   $("f-type").value = shop.type;
+  checkContact();
   renderSectionList();
   renderFaqList();
   closeProductEditor();
@@ -223,6 +233,7 @@ function setTab(preview) {
 }
 
 initProductUi();
+ShopMessage.bindCopy($("shop-root"));
 
 // ---- go ----
 if (shop) showBuilder(); else showChooser();

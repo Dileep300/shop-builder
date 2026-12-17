@@ -1,0 +1,83 @@
+// message.js
+// Everything about "Message seller": cleaning the seller's contact details,
+// writing the message text, building the links, and the Copy button.
+//
+// Official behaviour (checked in the docs, December 2026):
+//  - WhatsApp: https://wa.me/<number>?text=<url-encoded text> opens a chat with the
+//    text already typed. The number is digits only, with the country code.
+//    https://faq.whatsapp.com/5913398998672934
+//  - Instagram: https://ig.me/m/<username> opens a chat with that account. The docs
+//    describe no way to pre-fill text, and say ig.me links are not supported on
+//    Instagram Web. So we also offer a Copy message button.
+//    https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links
+
+const ShopMessage = (function () {
+  // "+1 (555) 123-4567" -> "15551234567". Returns "" if it cannot be a real number.
+  function cleanWhatsapp(raw) {
+    const digits = String(raw || "").replace(/\D/g, "").replace(/^0+/, "");
+    return digits.length >= 8 && digits.length <= 15 ? digits : "";
+  }
+
+  // "@myshop", "myshop", or "https://instagram.com/myshop/" -> "myshop".
+  function cleanInstagram(raw) {
+    let u = String(raw || "").trim();
+    u = u.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "");
+    u = u.split(/[/?#]/)[0];
+    return /^[A-Za-z0-9._]{1,30}$/.test(u) ? u : "";
+  }
+
+  // The message the buyer sends. With a product it mentions that product.
+  function text(shop, product) {
+    if (product) {
+      const price = ShopConfig.formatPrice(product.price);
+      return "Hi! I'm interested in \"" + product.name + "\"" +
+        (price ? " (" + price + ")" : "") + " from " + shop.name + ". Is it still available?";
+    }
+    return "Hi " + shop.name + "! I found your shop and have a question.";
+  }
+
+  function whatsappUrl(shop, message) {
+    const n = cleanWhatsapp(shop.contact.whatsapp);
+    return n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(message) : "";
+  }
+
+  function instagramUrl(shop) {
+    const u = cleanInstagram(shop.contact.instagram);
+    return u ? "https://ig.me/m/" + encodeURIComponent(u) : "";
+  }
+
+  async function copyText(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch (err) {
+      // Older browsers: select a hidden box and use the old copy command.
+      const box = document.createElement("textarea");
+      box.value = value;
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      box.remove();
+      return ok;
+    }
+  }
+
+  // One click listener on the shop area handles every "Copy message" button,
+  // even after the page is redrawn.
+  function bindCopy(root) {
+    root.addEventListener("click", async e => {
+      const btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      const ok = await copyText(btn.dataset.copy);
+      const old = btn.dataset.label || btn.textContent;
+      btn.dataset.label = old;
+      btn.textContent = ok ? "Copied! Paste it in the chat" : "Could not copy. Select and copy manually";
+      setTimeout(() => { btn.textContent = old; }, 2500);
+    });
+  }
+
+  return { cleanWhatsapp, cleanInstagram, text, whatsappUrl, instagramUrl, copyText, bindCopy };
+})();

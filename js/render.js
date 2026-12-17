@@ -19,6 +19,23 @@ const ShopRender = (function () {
     return lum > 0.6 ? "#111111" : "#ffffff";
   }
 
+  // Brightness of a colour, 0 (black) to 1 (white), for contrast maths.
+  function luminance(hex) {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return 0;
+    const n = parseInt(m[1], 16);
+    const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255);
+  }
+
+  // The main colour is used for coloured text and borders. If it is too close to the
+  // background (a pale yellow on white) fall back to the text colour so it stays readable.
+  function accentColour(c) {
+    const a = luminance(c.primary), b = luminance(c.background);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    return ratio >= 3 ? c.primary : c.text;
+  }
+
   function banner(shop) {
     const logo = shop.logo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
     return `<section class="sec banner">
@@ -26,6 +43,22 @@ const ShopRender = (function () {
       <h1>${esc(shop.name)}</h1>
       <p>${esc(shop.bannerText)}</p>
     </section>`;
+  }
+
+  // The Message links for the whole shop (product = null) or for one product.
+  function messageButtons(shop, product) {
+    const msg = ShopMessage.text(shop, product);
+    const wa = ShopMessage.whatsappUrl(shop, msg);
+    const ig = ShopMessage.instagramUrl(shop);
+    if (!wa && !ig) return "";
+    let html = "";
+    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener">Message on WhatsApp</a>`;
+    if (ig) {
+      html += `<a class="mbtn" href="${esc(ig)}" target="_blank" rel="noopener">Message on Instagram</a>`;
+      html += `<button type="button" class="mbtn alt" data-copy="${esc(msg)}">Copy message</button>`;
+      html += `<p class="mnote">Instagram cannot pre-fill text. Copy the message, then paste it in the chat. On a computer, open Instagram on your phone.</p>`;
+    }
+    return html;
   }
 
   function productCard(shop, p) {
@@ -41,6 +74,7 @@ const ShopRender = (function () {
       <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
       <ul class="details">${rows}</ul>
       ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
+      ${!sold && messageButtons(shop, p) ? `<details class="msg"><summary>Message seller</summary>${messageButtons(shop, p)}</details>` : ""}
     </article>`;
   }
 
@@ -62,11 +96,8 @@ const ShopRender = (function () {
   }
 
   function contact(shop) {
-    // Real Message buttons arrive in milestone M5. For now just show the details.
-    const rows = [];
-    if (shop.contact.instagram) rows.push(`<li>Instagram: @${esc(shop.contact.instagram.replace(/^@/, ""))}</li>`);
-    if (shop.contact.whatsapp) rows.push(`<li>WhatsApp: ${esc(shop.contact.whatsapp)}</li>`);
-    const body = rows.length ? `<ul class="contact-list">${rows.join("")}</ul>` : "<p class='empty'>No contact details yet.</p>";
+    const buttons = messageButtons(shop, null);
+    const body = buttons || "<p class='empty'>No contact details yet.</p>";
     return `<section class="sec contact"><h2>Contact</h2>${body}</section>`;
   }
 
@@ -76,7 +107,7 @@ const ShopRender = (function () {
   function renderShop(shop) {
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
     const c = shop.colors;
-    const style = `--primary:${esc(c.primary)};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
+    const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id])
       .map(s => SECTION_RENDERERS[s.id](shop))

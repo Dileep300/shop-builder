@@ -104,9 +104,11 @@
 
         <h2>Contact</h2>
         <label for="f-ig">Instagram username</label>
-        <input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="40" autocapitalize="none">
+        <input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none">
+        <p class="error" id="ig-error" hidden>That does not look like an Instagram username.</p>
         <label for="f-wa">WhatsApp number</label>
         <input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20">
+        <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
         <p class="hint">Include the country code, for example 1 for the US.</p>
       </section>
 
@@ -120,6 +122,7 @@
   <script src="js/config.js"></script>
   <script src="js/store.js"></script>
   <script src="js/images.js"></script>
+  <script src="js/message.js"></script>
   <script src="js/render.js"></script>
   <script src="js/products-ui.js"></script>
   <script src="js/app.js"></script>
