@@ -53,6 +53,8 @@ function fillForm() {
     el.value = getPath(shop, el.dataset.path);
   });
   $("f-type").value = shop.type;
+  renderSectionList();
+  renderFaqList();
   const hasLogo = !!shop.logo;
   $("logo-thumb").hidden = !hasLogo;
   $("logo-remove").hidden = !hasLogo;
@@ -116,6 +118,87 @@ $("f-logo").addEventListener("change", async e => {
 $("logo-remove").addEventListener("click", () => {
   shop.logo = "";
   fillForm();
+  changed();
+});
+
+// ---- page sections: on/off and move up/down ----
+function sectionLabel(id) {
+  return ShopConfig.SECTIONS.find(s => s.id === id).label;
+}
+
+function renderSectionList() {
+  const ul = $("section-list");
+  ul.innerHTML = "";
+  shop.sections.forEach((sec, i) => {
+    const li = document.createElement("li");
+
+    const label = document.createElement("label");
+    label.className = "check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = sec.enabled;
+    box.addEventListener("change", () => { sec.enabled = box.checked; changed(); });
+    label.append(box, " " + sectionLabel(sec.id));
+
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.setAttribute("aria-label", "Move " + sectionLabel(sec.id) + " up");
+    up.disabled = i === 0;
+    up.onclick = () => moveSection(i, -1);
+
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.setAttribute("aria-label", "Move " + sectionLabel(sec.id) + " down");
+    down.disabled = i === shop.sections.length - 1;
+    down.onclick = () => moveSection(i, 1);
+
+    li.append(label, up, down);
+    ul.appendChild(li);
+  });
+}
+
+function moveSection(i, step) {
+  const j = i + step;
+  if (j < 0 || j >= shop.sections.length) return;
+  [shop.sections[i], shop.sections[j]] = [shop.sections[j], shop.sections[i]];
+  renderSectionList();
+  changed();
+}
+
+// ---- FAQ questions: add, edit, delete ----
+const MAX_FAQ = 8;
+
+function renderFaqList() {
+  const box = $("faq-list");
+  box.innerHTML = "";
+  shop.faq.forEach((item, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "faq-item";
+
+    const q = document.createElement("input");
+    q.type = "text"; q.placeholder = "Question"; q.maxLength = 120; q.value = item.q;
+    q.addEventListener("input", () => { item.q = q.value; changed(); });
+
+    const a = document.createElement("textarea");
+    a.placeholder = "Answer"; a.maxLength = 400; a.value = item.a;
+    a.addEventListener("input", () => { item.a = a.value; changed(); });
+
+    const del = document.createElement("button");
+    del.className = "btn ghost small";
+    del.style.color = "#b42318";
+    del.textContent = "Delete";
+    del.onclick = () => { shop.faq.splice(i, 1); renderFaqList(); changed(); };
+
+    wrap.append(q, a, del);
+    box.appendChild(wrap);
+  });
+  $("faq-add").disabled = shop.faq.length >= MAX_FAQ;
+}
+
+$("faq-add").addEventListener("click", () => {
+  if (shop.faq.length >= MAX_FAQ) return;
+  shop.faq.push({ q: "", a: "" });
+  renderFaqList();
   changed();
 });
 
