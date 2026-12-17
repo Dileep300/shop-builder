@@ -1,29 +1,121 @@
-/* Styles for the seller's shop page only (the part buyers see). */
-.shop { background: var(--bg); color: var(--text); min-height: 100%; }
-.sec { padding: 1.2rem 1rem; }
-.sec h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
-.banner { background: var(--primary); color: var(--on-primary); text-align: center; padding: 2rem 1rem; }
-.banner h1 { margin: 0 0 .4rem; font-size: 1.8rem; overflow-wrap: anywhere; }
-.banner p { margin: 0; overflow-wrap: anywhere; }
-.logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #fff; display: block; margin: 0 auto .7rem; }
+/* Styles for the seller's shop page only (the part buyers see).
+   Colours and font come from the seller (set as --primary, --accent, --on-primary,
+   --bg and --text in render.js), so nothing here hard-codes a brand colour.
+   Lines and soft fills are mixed from the seller's text colour, so they work on
+   light and dark backgrounds. The first line of each pair is a fallback for
+   older browsers without color-mix(). */
+
+.shop {
+  --line: rgba(128,128,128,.28);
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --soft: rgba(128,128,128,.08);
+  --soft: color-mix(in srgb, var(--text) 5%, transparent);
+  --tint: rgba(128,128,128,.1);
+  --tint: color-mix(in srgb, var(--primary) 10%, var(--bg));
+  --radius: 14px;
+  background: var(--bg); color: var(--text); min-height: 100%;
+  line-height: 1.5; font-size: 15px;
+  container-type: inline-size;
+}
+.shop h1, .shop h2, .shop h3 { line-height: 1.2; }
+.sec { padding: 1.6rem 1.1rem; scroll-margin-top: .5rem; }
+.sec h2 { margin: 0 0 .9rem; font-size: 1.35rem; letter-spacing: -.01em; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }
+.sec-head h2 { margin: 0; }
+.sec-count { font-size: .8rem; opacity: .7; }
+.empty { opacity: .65; }
+
+/* ---- Banner (hero) ---- */
+.banner {
+  background: var(--primary); color: var(--on-primary); text-align: center;
+  padding: 2.6rem 1.2rem 2.2rem;
+  background-image: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.14), rgba(255,255,255,0) 60%);
+}
+.banner h1 { margin: 0 0 .5rem; font-size: 2rem; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.hero-text { max-width: 30rem; margin: 0 auto; font-size: 1.02rem; opacity: .92; overflow-wrap: anywhere; }
+.logo { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: #fff; display: block; margin: 0 auto .9rem;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.18); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: 1.3rem; }
+.hbtn { font: inherit; font-size: .92rem; font-weight: 600; min-height: 44px; padding: .6rem 1.15rem; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--on-primary); }
+.hbtn.solid { background: var(--on-primary); color: var(--primary); }
+.hbtn.line { background: transparent; color: var(--on-primary); }
+.hbtn:hover { opacity: .88; }
+.hero-meta { margin: 1rem 0 0; font-size: .8rem; opacity: .8; letter-spacing: .02em; }
+
+/* ---- How to buy (three steps above the products) ---- */
+.steps { list-style: none; margin: 0 0 1.1rem; padding: .8rem; display: grid; gap: .5rem;
+  background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius); font-size: .85rem; }
+.steps li { display: flex; align-items: center; gap: .6rem; }
+.step-num { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--on-primary); font-size: .78rem; font-weight: 700; }
+
+/* ---- Products ---- */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.card { border: 1px solid rgba(128,128,128,.3); border-radius: 10px; padding: .6rem; display: flex; flex-direction: column; min-width: 0; }
-.card .details, .card .notes { flex: 0 0 auto; }
-.card h3 { margin: .4rem 0 .1rem; font-size: 1rem; overflow-wrap: anywhere; }
-.card.is-sold { opacity: .6; }
-.photo { background: rgba(128,128,128,.15); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; font-size: .8rem; }
-.photo img { width: 100%; height: 100%; object-fit: cover; }
-.price { font-weight: 700; color: var(--accent); margin: .1rem 0 .4rem; }
-.details { list-style: none; margin: 0; padding: 0; font-size: .8rem; }
-.details span { opacity: .65; margin-right: .3rem; }
-.notes { font-size: .8rem; margin: .4rem 0 0; overflow-wrap: anywhere; }
-.tag { font-size: .7rem; background: #c0392b; color: #fff; padding: .1rem .4rem; border-radius: 4px; font-style: normal; }
-.shop details { border-top: 1px solid rgba(128,128,128,.3); padding: .5rem 0; }
-.shop summary { cursor: pointer; font-weight: 600; }
-.mbtn { display: block; width: 100%; text-align: center; text-decoration: none; border: 2px solid var(--accent); border-radius: 8px; padding: .55rem .6rem; margin: .4rem 0; background: var(--primary); color: var(--on-primary); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
-.mbtn.alt { background: transparent; color: var(--text); border-color: rgba(128,128,128,.6); }
-.mnote { font-size: .75rem; opacity: .7; margin: .2rem 0 0; }
-.shop details.msg { border-top: 0; padding: .5rem 0 0; margin-top: auto; }
-.shop details.msg summary { text-align: center; border: 2px solid var(--accent); border-radius: 8px; padding: .4rem; font-size: .85rem; color: var(--accent); list-style: none; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+  background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.photo { position: relative; background: var(--soft); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: .8rem; }
+.photo > span { opacity: .6; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tag { position: absolute; top: .5rem; left: .5rem; font-size: .7rem; font-weight: 700; font-style: normal; letter-spacing: .04em; text-transform: uppercase;
+  background: #b42318; color: #fff; padding: .2rem .5rem; border-radius: 999px; }
+.card.is-sold .photo img { filter: grayscale(.7); opacity: .7; }
+.card.is-sold .card-body { opacity: .7; }
+.card-body { display: flex; flex-direction: column; flex: 1; padding: .7rem .7rem .75rem; min-width: 0; }
+.card h3 { margin: 0 0 .15rem; font-size: 1rem; overflow-wrap: anywhere; }
+.price { font-weight: 700; color: var(--accent); margin: 0 0 .45rem; font-size: 1.02rem; }
+.details { list-style: none; margin: 0; padding: 0; font-size: .78rem; display: grid; gap: .1rem; }
+.details span { opacity: .6; margin-right: .3rem; }
+.notes { font-size: .8rem; margin: .45rem 0 0; opacity: .85; overflow-wrap: anywhere; }
+
+/* Message buttons (in a product card and in Contact) */
+.mbtn { display: block; width: 100%; text-align: center; text-decoration: none; border: 2px solid var(--accent); border-radius: 999px; padding: .6rem .7rem; margin: .45rem 0;
+  min-height: 44px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.mbtn:hover { opacity: .9; }
+.mbtn.alt { background: transparent; color: var(--text); border-color: var(--line); border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.mnote { font-size: .75rem; opacity: .7; margin: .25rem 0 0; }
+.shop details.msg { padding: .6rem 0 0; margin-top: auto; }
+.shop details.msg summary { cursor: pointer; text-align: center; border: 2px solid var(--accent); border-radius: 999px; padding: .5rem .4rem; min-height: 40px;
+  font-size: .85rem; font-weight: 600; background: var(--primary); color: var(--on-primary); list-style: none; display: block; }
 .shop details.msg summary::-webkit-details-marker { display: none; }
-.empty { opacity: .6; }
+.shop details.msg[open] summary { background: transparent; color: var(--accent); }
+
+/* ---- About ---- */
+.about-card { background: var(--tint); border-radius: var(--radius); padding: 1.3rem 1.2rem; }
+.about-card h2 { margin-bottom: .5rem; }
+.about-card p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* ---- FAQ ---- */
+.faq-list { border-top: 1px solid var(--line); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list summary { cursor: pointer; font-weight: 600; padding: .85rem 2rem .85rem 0; position: relative; list-style: none; overflow-wrap: anywhere; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; position: absolute; right: .2rem; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 400; color: var(--accent); }
+.faq-list details[open] summary::after { content: "−"; }
+.faq-list details p { margin: 0; padding: 0 0 .9rem; opacity: .85; overflow-wrap: anywhere; }
+
+/* ---- Contact ---- */
+.contact-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.2rem; text-align: center; background: var(--soft); }
+.contact-card h2 { margin-bottom: .4rem; }
+.contact-lead { margin: 0 auto .8rem; max-width: 26rem; font-size: .9rem; opacity: .85; }
+
+/* ---- Footer ---- */
+.shop-foot { text-align: center; font-size: .75rem; opacity: .55; padding: 1.2rem 1rem 1.6rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+
+/* Keyboard users see where they are, in the shop's own colours */
+.shop :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.banner :focus-visible { outline-color: var(--on-primary); }
+
+/* Very small phones: one product per row so names and buttons fit */
+@container (max-width: 330px) {
+  .grid { grid-template-columns: 1fr; }
+}
+/* Wide screens (a full page later, not the phone preview): more room */
+@container (min-width: 640px) {
+  .sec { padding: 2.4rem 2rem; max-width: 1080px; margin: 0 auto; }
+  .banner { max-width: none; padding: 4rem 2rem 3.4rem; }
+  .banner h1 { font-size: 2.8rem; }
+  .grid { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .contact-card .mbtn { max-width: 340px; margin-left: auto; margin-right: auto; }
+}

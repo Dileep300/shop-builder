@@ -191,6 +191,7 @@ input[type=file]::file-selector-button:hover { border-color: var(--ink); }
   body.show-preview .panel { display: none; }
   .preview-wrap { position: static; padding: 0 0 1rem; }
   .preview-label { margin-top: .2rem; }
+  #shop-root .sec { scroll-margin-top: 4.2rem; } /* clear the sticky Edit/Preview bar */
   .phone { height: auto; min-height: 70vh; border-width: 6px; border-radius: 26px; }
   .btn { min-height: 44px; }
   .section-list button { width: 2.8rem; height: 2.8rem; }
