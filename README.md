@@ -24,7 +24,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 
 - [x] M0 Setup and hello page
 - [x] M1 Core structure (config + storage)
-- [ ] M2 Shop setup form + live preview
+- [x] M2 Shop setup form + live preview
 - [ ] M3 Page sections
 - [ ] M4 Products
 - [ ] M5 Message buttons
@@ -36,8 +36,9 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/config.js`: everything that differs between product types (fields, fonts, sections). Data, not code.
 - `js/store.js`: the ONLY file that saves or loads data. A database can replace its insides later.
 - `js/render.js`: one template that draws any shop from its data.
-- `js/app.js`: starts the app.
-- `css/shop.css`: styles.
+- `js/images.js`: shrinks photos before saving.
+- `js/app.js`: connects the form, preview and saving.
+- `css/shop.css`: styles for the shop page buyers see. `css/builder.css`: styles for the editing screen.
 
 ## Free hosting limits (GitHub Pages, checked in the official docs)
 
@@ -48,5 +49,6 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 
 - M0: A Git repo tracks changes; GitHub Pages serves the files in it as a website.
 - M1: Keeping differences between product types in one config file means one template can serve all of them. Text typed by a seller must be escaped before going into the page.
+- M2: A form can update one plain data object as you type, and the preview just redraws from that object. Text colour must be chosen from the background colour or it can become unreadable.
 
 See [LATER.md](LATER.md) for what the real version will need.
