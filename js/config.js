@@ -215,6 +215,8 @@ const ShopConfig = {
       ["auto", "Auto"], ["square", "Square"], ["portrait", "Tall"], ["landscape", "Wide"]] },
     { key: "phoneCols", label: "Products per row on phones", options: [["2", "Two"], ["1", "One, bigger"]] },
     { key: "buttons", label: "Button shape", options: [["auto", "Auto"], ["pill", "Pill"], ["rounded", "Rounded"], ["square", "Square"]] },
+    { key: "menu", label: "Menu button position", visual: true, options: [
+      ["off", "Off"], ["top-left", "Top left"], ["top-right", "Top right"], ["bottom-left", "Bottom left"], ["bottom-right", "Bottom right"]] },
     { key: "look", label: "Page style", options: [
       ["auto", "Auto (by shop type)"], ["boutique", "Boutique"], ["studio", "Studio"], ["modern", "Modern"]] }
   ],
@@ -222,6 +224,12 @@ const ShopConfig = {
   BAR_ITEMS: [
     { key: "logo", label: "Logo" }, { key: "name", label: "Shop name" }, { key: "search", label: "Search button" },
     { key: "message", label: "Message button" }, { key: "saved", label: "Saved items" }, { key: "cart", label: "Cart" }
+  ],
+  // What can move off the page into the corner menu (the ⋯ button).
+  MENU_ITEMS: [
+    { key: "about", label: "About", title: "About us" },
+    { key: "faq", label: "FAQ", title: "Help and questions" },
+    { key: "contact", label: "How to buy and contact", title: "How to buy and contact" }
   ],
   // A brand-new shop starts with these (the page looks exactly as it did before).
   DESIGN_DEFAULTS: {
@@ -232,7 +240,10 @@ const ShopConfig = {
     bannerPhoto: "",       // the seller's own banner photo; empty = use the first product photo
     announce: "",          // one short line at the very top, like "Free delivery this week"
     announcePin: true,     // keep that line on screen while scrolling (inside the floating bar)
-    barItems: { logo: true, name: true, search: false, message: false, saved: true, cart: true }
+    barItems: { logo: true, name: true, search: false, message: false, saved: true, cart: true },
+    // The ⋯ menu: About, FAQ and Contact live in a corner menu instead of the page.
+    menu: "bottom-right",
+    menuItems: { about: true, faq: true, contact: true }
   },
   designDefaults() { return JSON.parse(JSON.stringify(ShopConfig.DESIGN_DEFAULTS)); },
 

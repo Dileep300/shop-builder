@@ -57,6 +57,9 @@ function fillDesignForm() {
   });
   document.querySelectorAll("[data-design-flag]").forEach(box => { box.checked = !!d[box.dataset.designFlag]; });
   document.querySelectorAll("[data-bar-item]").forEach(box => { box.checked = !!d.barItems[box.dataset.barItem]; });
+  document.querySelectorAll("[data-menu-item]").forEach(box => { box.checked = !!d.menuItems[box.dataset.menuItem]; });
+  $("menu-items-wrap").hidden = d.menu === "off";
+  renderSectionList();             // the Sections list marks what is in the menu
   if (document.activeElement !== $("f-announce")) $("f-announce").value = d.announce;
 
   // Banner photo: only for the Photo banner style.
@@ -96,6 +99,18 @@ function initDesignUi() {
     box.addEventListener("change", () => { shop.design.barItems[it.key] = box.checked; changed(); });
     label.append(box, " " + it.label);
     $("bar-items").appendChild(label);
+  });
+
+  // What goes into the ⋯ corner menu
+  ShopConfig.MENU_ITEMS.forEach(it => {
+    const label = document.createElement("label");
+    label.className = "check chip-check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.dataset.menuItem = it.key;
+    box.addEventListener("change", () => { shop.design.menuItems[it.key] = box.checked; renderSectionList(); changed(); });
+    label.append(box, " " + it.label);
+    $("menu-items").appendChild(label);
   });
 
   $("f-announce").addEventListener("input", e => { shop.design.announce = e.target.value; changed(); });

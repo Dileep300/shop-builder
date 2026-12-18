@@ -47,6 +47,7 @@ const ShopRender = (function () {
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
   };
@@ -86,6 +87,19 @@ const ShopRender = (function () {
   // The page look: the seller's pick, or the one that comes with the shop type.
   function lookOf(shop) { const l = design(shop).look; return l && l !== "auto" ? l : (page(shop).look || "modern"); }
   // Where the logo shows: "bar", "banner", both or neither.
+  // The ⋯ corner menu: which sections live in it instead of on the page.
+  // Only sections that are turned on (Page sections) and ticked for the menu.
+  function menuIds(shop) {
+    const d = design(shop);
+    if (d.menu === "off") return [];
+    return shop.sections.filter(s => s.enabled && d.menuItems[s.id]).map(s => s.id);
+  }
+  function inMenu(shop, id) { return menuIds(shop).includes(id); }
+  // "Message seller" buttons scroll to Contact, or open the menu at Contact if it lives there.
+  function toContact(shop) { return inMenu(shop, "contact") ? 'data-open-menu="contact"' : 'data-jump="contact"'; }
+  function menuButton(cls) {
+    return `<button type="button" class="${cls}" data-open-menu aria-label="More: about, help and contact">${ICONS.dots}</button>`;
+  }
   function logoIn(shop, where) { const l = design(shop).logo; return !!shop.logo && (l === "both" || l === where); }
 
   // Words for the cart. Tattoos say "Booking list" instead of "Cart" (config page.cart).
@@ -121,8 +135,8 @@ const ShopRender = (function () {
 
   // Buttons that scroll to another section. They are buttons, not links,
   // so the page address never changes (app.js handles the click).
-  function jump(target, label, cls) {
-    return `<button type="button" class="hbtn ${cls}" data-jump="${target}">${label}</button>`;
+  function jump(target, label, cls, attr) {
+    return `<button type="button" class="hbtn ${cls}" ${attr || `data-jump="${target}"`}>${label}</button>`;
   }
 
   // Short line under a product name, from the type's cardFields (e.g. "Marlowe · 1968").
@@ -152,12 +166,16 @@ const ShopRender = (function () {
     if (show.search && productsOn(shop) && shop.products.length >= 3) {
       actions += `<button type="button" class="ibtn" data-jump="products" data-focus-search aria-label="Search ${esc(itemWord(shop, 2))}">${ICONS.search}</button>`;
     }
-    if (show.message && canMessage(shop)) actions += `<button type="button" class="bar-msg" data-jump="contact">Message</button>`;
+    if (show.message && canMessage(shop)) actions += `<button type="button" class="bar-msg" ${toContact(shop)}>Message</button>`;
     if (show.saved) actions += `<button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="Show saved ${esc(itemWord(shop, 2))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>`;
     if (show.cart) actions += `<button type="button" class="ibtn" data-open-cart aria-label="${esc(w.title)}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>`;
+    // The ⋯ menu sits at either end of the bar when the seller picks a top corner.
+    const hasMenu = menuIds(shop).length > 0;
+    const menuLeft = hasMenu && d.menu === "top-left" ? menuButton("ibtn menu-btn") : "";
+    if (hasMenu && d.menu === "top-right") actions += menuButton("ibtn menu-btn");
     const pinned = d.announcePin ? announce(shop) : "";
     return `${d.announcePin ? "" : announce(shop)}<div class="sbar-wrap">${pinned}<header class="sbar">
-      <button type="button" class="sbar-brand" data-jump="top">${logo}${name}</button>
+      <div class="sbar-left">${menuLeft}<button type="button" class="sbar-brand" data-jump="top">${logo}${name}</button></div>
       <div class="top-actions">${actions}</div>
     </header></div>`;
   }
@@ -186,7 +204,7 @@ const ShopRender = (function () {
     const logo = wantLogo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
     let actions = "";
     if (productsOn(shop) && shop.products.length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
-    if (canMessage(shop)) actions += jump("contact", "Message seller", "line");
+    if (canMessage(shop)) actions += jump("contact", "Message seller", "line", toContact(shop));
     const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
     const words = esc(shop.name).split(" ").map(w => `<span>${w}</span>`).join(" ");
     // Photo banner: the seller's banner photo, or else their first product photo.
@@ -445,11 +463,41 @@ const ShopRender = (function () {
       </div></div>`;
   }
 
+  // The ⋯ menu: About, FAQ and How to buy / Contact, folded into one panel.
+  // `open` is the part to unfold first ("contact" when a Message button opened it).
+  function menuPanel(shop, open) {
+    const ids = menuIds(shop);
+    const first = ids.includes(open) ? open : ids[0];
+    const parts = {
+      about: () => `${shop.logo ? `<img class="about-logo" src="${esc(shop.logo)}" alt="">` : ""}<p class="about-text">${esc(shop.aboutText)}</p>`,
+      faq: () => {
+        const items = shop.faq.filter(f => f.q || f.a).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+        return items ? `<div class="faq-list">${items}</div>` : "<p class='s-empty'>No questions yet.</p>";
+      },
+      contact: () => {
+        const buttons = messageButtons(shop, null);
+        return buttons
+          ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
+             ${shop.products.length ? howToBuy(shop) : ""}<div class="contact-btns">${buttons}</div>`
+          : "<p class='s-empty'>No contact details yet.</p>";
+      }
+    };
+    const titles = { about: "About " + shop.name };
+    ShopConfig.MENU_ITEMS.forEach(it => { if (!titles[it.key]) titles[it.key] = it.title; });
+    const body = ids.map(id => `<details class="m-part m-${id}" ${id === first ? "open" : ""}>
+        <summary>${esc(titles[id])}</summary><div class="m-body">${parts[id]()}</div></details>`).join("");
+    return `<div class="sheet menu-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head"><h2 id="sheet-title" tabindex="-1">${esc(shop.name)}</h2>
+        <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
+      <div class="sheet-body">${body}</div></div>`;
+  }
+
   // The layer that holds the open panel. It sticks to the top of the visible area.
   function layer(shop) {
     const o = ShopBuyer.ui.overlay;
     let panel = "";
     if (o && o.kind === "cart") panel = cartPanel(shop);
+    if (o && o.kind === "menu" && menuIds(shop).length) panel = menuPanel(shop, o.open);
     if (o && o.kind === "product") {
       const p = shop.products.find(x => x.id === o.id);
       if (p) panel = productPanel(shop, p);
@@ -472,11 +520,14 @@ const ShopRender = (function () {
       d.announce.trim() && d.announcePin ? "has-announce" : ""].join(" ");
     const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
     const body = shop.sections
-      .filter(s => s.enabled && SECTION_RENDERERS[s.id])
+      .filter(s => s.enabled && SECTION_RENDERERS[s.id] && !inMenu(shop, s.id))
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
     const foot = `<footer class="shop-foot"><span>© ${esc(shop.name)}</span><span>Made with Shop Builder</span></footer>`;
-    return `<div class="shop ${classes}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
+    // Bottom corners: a round ⋯ button that floats above the page (and above the cart bar).
+    const fab = menuIds(shop).length && d.menu.startsWith("bottom")
+      ? `<div class="fab-wrap fab-${d.menu}">${menuButton("fab")}</div>` : "";
+    return `<div class="shop ${classes}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${fab}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
   return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };

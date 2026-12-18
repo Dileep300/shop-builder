@@ -353,6 +353,14 @@ function renderSectionList() {
     box.checked = sec.enabled;
     box.addEventListener("change", () => { sec.enabled = box.checked; changed(); });
     label.append(box, " " + sectionLabel(sec.id));
+    // Parts that live in the ⋯ corner menu (Layout) say so here.
+    const d = shop.design;
+    if (d && d.menu !== "off" && d.menuItems && d.menuItems[sec.id]) {
+      const tag = document.createElement("span");
+      tag.className = "in-menu";
+      tag.textContent = "in ⋯ menu";
+      label.appendChild(tag);
+    }
 
     const up = document.createElement("button");
     up.textContent = "↑";

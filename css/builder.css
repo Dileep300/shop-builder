@@ -461,6 +461,16 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .mini-logo-both b { box-shadow: 0 0 0 1px var(--ink), 47px 22px 0 4px var(--lime); }
 .mini-logo-banner b { top: 22px; left: calc(50% - 4px); width: 12px; height: 12px; }
 .mini-logo-none b { display: none; }
+/* menu sketches: <i> = page, <b> = the ⋯ button in its corner */
+.mini[class*="mini-menu-"] i { inset: 0; background: #fff; }
+.mini[class*="mini-menu-"] b { inset: auto; width: 12px; height: 12px; border-radius: 50%; background: var(--green); }
+.mini.mini-menu-top-left b { top: 5px; left: 5px; }
+.mini.mini-menu-top-right b { top: 5px; right: 5px; }
+.mini.mini-menu-bottom-left b { bottom: 5px; left: 5px; }
+.mini.mini-menu-bottom-right b { bottom: 5px; right: 5px; }
+.mini.mini-menu-off b { display: none; }
+.mini.mini-menu-off i { background: repeating-linear-gradient(180deg, #fff 0 9px, #ece8df 9px 12px); }
+.choice.visual:has(.mini-menu-off) .choice-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 label.check.toggle, label.chip-check { display: flex; align-items: center; gap: .55rem; margin: .8rem 0 0; font-weight: 500; font-size: .9rem; cursor: pointer; }
 label.check.toggle small { color: var(--muted); font-weight: 400; }
@@ -475,6 +485,7 @@ label.chip-check:has(input:checked) { border-color: var(--ink); background: var(
 .section-list { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .4rem; }
 .section-list li { display: flex; align-items: center; gap: .4rem; padding: .35rem .4rem .35rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: #fbfaf7; }
 .section-list li label.check { flex: 1; margin: 0; font-weight: 500; font-size: .95rem; cursor: pointer; display: flex; align-items: center; gap: .55rem; }
+.section-list .in-menu { font-family: var(--mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; color: var(--green); background: var(--mint); border-radius: 999px; padding: .1rem .5rem; }
 .section-list button { width: 2.3rem; height: 2.3rem; border: 1px solid var(--line-strong); border-radius: 50%; background: #fff; cursor: pointer; color: var(--ink); }
 .section-list button:hover:not(:disabled) { border-color: var(--ink); }
 .section-list button:disabled { opacity: .3; cursor: default; }
@@ -711,7 +722,7 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   .how-steps li { background: var(--page); padding: .2rem 0; }
   /* builder */
   .two, .field-grid, .choice-pair { grid-template-columns: 1fr; }
-  .choice.visual .choice-row { grid-template-columns: 1fr 1fr; }
+  .choice.visual .choice-row, .choice.visual:has(.mini-menu-off) .choice-row { grid-template-columns: 1fr 1fr; }
   .banner-photo-row { flex-direction: column; align-items: flex-start; }
   .themes { grid-template-columns: 1fr 1fr; }
   .fonts { grid-template-columns: 1fr 1fr; }
