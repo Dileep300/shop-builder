@@ -76,3 +76,13 @@ Each item: why, what must change, how hard.
 - **Why:** The demo was checked by hand and with scripts only. Screen-reader use and slow phones were not tested.
 - **Must change:** Test with a screen reader, add alt text for photos, and test on older phones.
 - **Difficulty:** Medium.
+
+## 16. Real cart, orders and saved items across devices
+- **Why:** The cart and the saved items (heart) live in the buyer's browser only, and "checkout" is a WhatsApp message (or a copied message for Instagram). The seller does not get an order list, and nothing reserves an item.
+- **Must change:** With a server (see 1 to 3): save orders, mark items as reserved when a buyer sends one, and let buyers keep saved items across devices. Payments are item 5; a public shop page is item 13.
+- **Difficulty:** Medium (orders), hard (with payments).
+
+## 17. Delivery and payment info on the shop
+- **Why:** Buyers often ask "do you ship to me?" and "how do I pay?" before they message.
+- **Must change:** Three optional seller fields (ships to, payment methods, returns) shown as small badges on the shop and in the cart. Idea only; not approved yet.
+- **Difficulty:** Easy.

@@ -272,6 +272,11 @@
         <div class="preview-bar">
           <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
           <span class="preview-note" id="preview-note">What buyers see</span>
+          <button type="button" class="full-open" id="full-open">Open full page <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="full-head" id="full-head" hidden>
+          <p><span class="dot" aria-hidden="true"></span>Full-page preview: what buyers see on a big screen</p>
+          <button type="button" class="btn small" id="full-exit">← Back to editor</button>
         </div>
         <div class="phone" id="phone"><div id="shop-root"></div></div>
       </aside>
@@ -293,6 +298,7 @@
   <script src="js/store.js"></script>
   <script src="js/images.js"></script>
   <script src="js/message.js"></script>
+  <script src="js/buyer.js"></script>
   <script src="js/render.js"></script>
   <script src="js/products-ui.js"></script>
   <script src="js/backup-ui.js"></script>

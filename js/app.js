@@ -18,6 +18,7 @@ function setPath(obj, path, value) {
 // ---- drawing and saving ----
 function drawPreview() {
   $("shop-root").innerHTML = ShopRender.renderShop(shop);
+  ShopBuyer.afterDraw($("shop-root"), shop);   // keep the buyer's search and filters
 }
 
 function saveNow() {
@@ -48,6 +49,7 @@ function changed() {
 
 // ---- screens ----
 function showChooser() {
+  if (shop && ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
   $("chooser").hidden = false;
   $("builder").hidden = true;
   $("start-over").hidden = true;
@@ -407,6 +409,7 @@ $("start-over").addEventListener("click", () => {
 $("tab-edit").onclick = () => setTab(false);
 $("tab-preview").onclick = () => setTab(true);
 function setTab(preview) {
+  if (ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);   // an open cart would lock the page
   document.body.classList.toggle("show-preview", preview);
   $("builder").classList.toggle("on-preview", preview);
   $("tab-edit").classList.toggle("active", !preview);
@@ -419,12 +422,30 @@ function setTab(preview) {
 initProductUi();
 initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
+ShopBuyer.bind($("shop-root"), () => shop);   // cart, saved items, search, pop-ups
+
+// Full-page view: the shop fills the whole screen, like the real website buyers
+// would see on a computer. The phone frame becomes the full screen.
+function setFullPage(on) {
+  if (ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
+  document.body.classList.toggle("full-shop", on);
+  $("full-head").hidden = !on;
+  $("phone").scrollTop = 0;
+  if (on) $("full-exit").focus(); else $("full-open").focus();
+}
+$("full-open").addEventListener("click", () => setFullPage(true));
+$("full-exit").addEventListener("click", () => setFullPage(false));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.body.classList.contains("full-shop") && !ShopBuyer.isOpen()) setFullPage(false);
+});
 
 // "See products" and "Message seller" in the shop banner scroll to that section.
 $("shop-root").addEventListener("click", e => {
   const btn = e.target.closest("[data-jump]");
   if (!btn) return;
-  const target = $("shop-root").querySelector('[data-section="' + btn.dataset.jump + '"]');
+  // The shop name in the top bar jumps to the top, even if the banner is turned off.
+  const target = $("shop-root").querySelector('[data-section="' + btn.dataset.jump + '"]') ||
+    (btn.dataset.jump === "top" ? $("shop-root").firstElementChild : null);
   if (!target) return;
   const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   // On a computer the preview is a phone frame with its own scroll bar: scroll only

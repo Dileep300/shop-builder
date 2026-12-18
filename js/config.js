@@ -8,6 +8,11 @@ const ShopConfig = {
   // input: "text" | "number" | "select"
   PRODUCT_TYPES: {
     watches: {
+      // How the buyer page looks and talks for this type (see render.js).
+      // look: "boutique" | "studio" | "modern". cardFields: shown under the name on a card.
+      // filterField: its values become the filter buttons above the products.
+      page: { look: "boutique", eyebrow: "Fine watches", collection: "The collection", about: "Our story",
+              cardFields: ["brand", "year"], filterField: "condition" },
       label: "Watches",
       itemName: "watch",              // one product, in the editor ("Add a watch")
       theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display" },
@@ -22,6 +27,8 @@ const ShopConfig = {
                 fields: { brand: "Tidewater", year: "1974", condition: "Good" } }
     },
     clothing: {
+      page: { look: "modern", eyebrow: "Clothing", collection: "New in", about: "About us",
+              cardFields: ["size", "condition"], filterField: "size" },
       label: "Clothing",
       itemName: "item",
       theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins" },
@@ -36,6 +43,8 @@ const ShopConfig = {
                 fields: { size: "M", condition: "Like new" } }
     },
     shoes: {
+      page: { look: "modern", eyebrow: "Shoes", collection: "Fresh pairs", about: "About us",
+              cardFields: ["brand", "size"], filterField: "brand" },
       label: "Shoes",
       itemName: "pair",
       theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat" },
@@ -50,6 +59,10 @@ const ShopConfig = {
                 fields: { size: "9", brand: "Northpeak", condition: "Good" } }
     },
     tattoos: {
+      page: { look: "studio", eyebrow: "Tattoo studio", collection: "Flash sheet", about: "The artist",
+              cardFields: ["style", "placement"], filterField: "style",
+              cart: { title: "Booking list", add: "Add to booking", added: "Added",
+                      send: "Send booking request", verb: "book" } },
       label: "Tattoos",
       itemName: "design",
       theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono" },
@@ -85,6 +98,8 @@ const ShopConfig = {
                           ink: "Black only", detail: "Medium", hours: "2" } }
     },
     general: {
+      page: { look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
+              cardFields: [], filterField: "" },
       label: "General",
       itemName: "product",
       fields: [],

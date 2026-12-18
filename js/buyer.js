@@ -1,0 +1,285 @@
+// buyer.js
+// Everything a BUYER does on the shop page: the cart, saved items (the heart),
+// search / filter / sort, the product pop-up and the Share button.
+//
+// There is no server, so:
+//  - the cart and saved items are kept in this browser only (localStorage);
+//  - "checkout" sends the cart to the seller as a WhatsApp message (or copies it
+//    for Instagram). Payment and delivery are agreed in the chat.
+//
+// render.js reads the state below to draw the page; bind() listens for clicks.
+
+const ShopBuyer = (function () {
+  const KEY = "shopbuilder.buyer.v1";
+
+  // What the buyer has picked. Each item is one-of-a-kind, so the cart is a list of
+  // product ids with no quantities.
+  const saved = load();
+
+  // What the buyer is looking at right now (not saved).
+  const ui = {
+    q: "",              // search words
+    chip: "",           // filter button value ("" = All)
+    avail: false,       // Available only
+    savedOnly: false,   // heart in the top bar: show saved items only
+    sort: "featured",
+    note: "",           // note added in the cart
+    overlay: null       // null, { kind: "cart" } or { kind: "product", id }
+  };
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const ids = v => Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, 200) : [];
+      return { cart: ids(d.cart), wish: ids(d.wish) };
+    } catch (e) {
+      return { cart: [], wish: [] };
+    }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage full: keep it in memory only */ }
+  }
+
+  function toggle(list, id) {
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    persist();
+    return i < 0;   // true = added
+  }
+
+  // Only products that still exist and are not sold count (the seller may have changed them).
+  function cartItems(shop) {
+    return saved.cart.map(id => shop.products.find(p => p.id === id)).filter(p => p && p.status !== "sold");
+  }
+  function inCart(id) { return saved.cart.includes(id); }
+  function isSaved(id) { return saved.wish.includes(id); }
+  function wishCount(shop) { return saved.wish.filter(id => shop.products.some(p => p.id === id)).length; }
+
+  // ---------- filter + sort (show/hide cards without redrawing them) ----------
+  function applyFilters(root, shop) {
+    const grid = root.querySelector(".grid");
+    if (!grid) return;
+    const q = ui.q.trim().toLowerCase();
+    const cards = Array.from(grid.querySelectorAll(".card"));
+    let shown = 0;
+    cards.forEach(card => {
+      const ok = (!q || q.split(/\s+/).every(w => card.dataset.search.includes(w))) &&
+        (!ui.chip || card.dataset.group === ui.chip) &&
+        (!ui.avail || card.dataset.sold !== "true") &&
+        (!ui.savedOnly || isSaved(card.dataset.id));
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    const by = {
+      featured: (a, b) => a.dataset.index - b.dataset.index,
+      low: (a, b) => a.dataset.price - b.dataset.price,
+      high: (a, b) => b.dataset.price - a.dataset.price,
+      name: (a, b) => a.querySelector(".name-btn").textContent.localeCompare(b.querySelector(".name-btn").textContent)
+    }[ui.sort] || (() => 0);
+    cards.slice().sort(by).forEach((c, i) => { c.style.order = i; });
+
+    const total = cards.length;
+    const word = ShopRender.itemWord(shop, total);
+    const count = root.querySelector("[data-results]");
+    if (count) count.textContent = shown === total ? total + " " + word : shown + " of " + total + " " + word;
+    const none = root.querySelector(".no-match");
+    if (none) none.hidden = shown > 0;
+    const savedBtn = root.querySelector("[data-saved-only]");
+    if (savedBtn) savedBtn.setAttribute("aria-pressed", String(ui.savedOnly));
+  }
+
+  function resetFilters() {
+    ui.q = ""; ui.chip = ""; ui.avail = false; ui.savedOnly = false; ui.sort = "featured";
+  }
+
+  // ---------- small redraws after a click ----------
+  // Update every Add / heart button, the badges, the cart bar and the open panel.
+  function refresh(root, shop) {
+    const w = ShopRender.cartWords(shop);
+    root.querySelectorAll("[data-add]").forEach(b => {
+      const on = inCart(b.dataset.add);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + escText(w.added)
+        : escText(w.add);
+    });
+    root.querySelectorAll("[data-wish]").forEach(b => {
+      const on = isSaved(b.dataset.wish);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+      const label = b.querySelector("span");
+      if (label) label.textContent = on ? "Saved" : "Save";
+    });
+    const n = cartItems(shop).length;
+    const cc = root.querySelector("[data-cart-count]");
+    if (cc) cc.textContent = n || "";
+    const wc = root.querySelector("[data-wish-count]");
+    if (wc) wc.textContent = wishCount(shop) || "";
+    const dock = root.querySelector(".dock");
+    if (dock) dock.outerHTML = ShopRender.dock(shop);
+    if (ui.overlay && ui.overlay.kind === "cart") redrawLayer(root, shop);
+    if (ui.savedOnly) applyFilters(root, shop);
+  }
+
+  function escText(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  function announce(root, text) {
+    const live = root.querySelector("[data-announce]");
+    if (!live) return;
+    live.textContent = "";
+    setTimeout(() => { live.textContent = text; }, 30);
+  }
+
+  // ---------- the pop-up layer (cart panel or product details) ----------
+  let opener = null;     // the button that opened the panel, to put focus back on close
+
+  // The scrolling box the shop sits in: the phone frame on a computer, the page on a phone.
+  function scroller(root) {
+    const frame = root.closest(".phone");
+    if (frame && getComputedStyle(frame).overflowY !== "visible" && frame.scrollHeight > frame.clientHeight + 1) return frame;
+    return null;
+  }
+
+  function redrawLayer(root, shop) {
+    const old = root.querySelector(".layer");
+    if (!old) return;
+    const shopEl = root.querySelector(".shop");
+    const frame = scroller(root);
+    // How tall the visible area is, so the panel fits on screen.
+    const h = frame ? frame.clientHeight : window.innerHeight - Math.max(0, shopEl.getBoundingClientRect().top);
+    shopEl.style.setProperty("--view-h", h + "px");
+    old.outerHTML = ShopRender.layer(shop);
+    const lock = frame || document.documentElement;
+    lock.classList.toggle("shop-locked", !!ui.overlay);
+  }
+
+  function open(root, shop, overlay, from) {
+    opener = from && from.closest("[data-open-cart]") ? "[data-open-cart]" :
+      from && from.dataset.view ? '.card[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
+    ui.overlay = overlay;
+    redrawLayer(root, shop);
+    const title = root.querySelector(".layer #sheet-title");
+    if (title) title.focus({ preventScroll: true });
+  }
+
+  function close(root, shop) {
+    if (!ui.overlay) return;
+    ui.overlay = null;
+    redrawLayer(root, shop);
+    document.querySelectorAll(".shop-locked").forEach(el => el.classList.remove("shop-locked"));
+    const back = opener && root.querySelector(opener);
+    if (back) back.focus({ preventScroll: true });
+  }
+
+  async function share(root, shop, id) {
+    const p = shop.products.find(x => x.id === id);
+    if (!p) return;
+    const text = ShopMessage.shareText(shop, p);
+    if (navigator.share) {
+      try { await navigator.share({ title: p.name, text }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const ok = await ShopMessage.copyText(text);
+    const btn = root.querySelector('[data-share="' + CSS.escape(id) + '"] span');
+    if (btn) { btn.textContent = ok ? "Copied!" : "Could not copy"; setTimeout(() => { btn.textContent = "Share"; }, 2000); }
+    announce(root, ok ? "Copied. Paste it anywhere to share." : "Could not copy.");
+  }
+
+  // One set of listeners on the shop area handles every buyer button, even after redraws.
+  // getShop() returns the current shop (it changes while the seller edits).
+  function bind(root, getShop) {
+    root.addEventListener("click", e => {
+      const shop = getShop();
+      if (!shop) return;
+      const t = e.target;
+      const add = t.closest("[data-add]");
+      if (add) {
+        const p = shop.products.find(x => x.id === add.dataset.add);
+        const added = toggle(saved.cart, add.dataset.add);
+        refresh(root, shop);
+        const w = ShopRender.cartWords(shop);
+        announce(root, (p ? p.name : "Item") + (added ? " added to " : " removed from ") + w.title.toLowerCase());
+        return;
+      }
+      const rm = t.closest("[data-remove]");
+      if (rm) { toggle(saved.cart, rm.dataset.remove); refresh(root, shop); announce(root, "Removed"); return; }
+      const wish = t.closest("[data-wish]");
+      if (wish) {
+        const on = toggle(saved.wish, wish.dataset.wish);
+        refresh(root, shop);
+        announce(root, on ? "Saved" : "Removed from saved");
+        return;
+      }
+      const view = t.closest("[data-view]");
+      if (view) { open(root, shop, { kind: "product", id: view.dataset.view }, view); return; }
+      const cart = t.closest("[data-open-cart]");
+      if (cart) { open(root, shop, { kind: "cart" }, cart); return; }
+      if (t.closest("[data-close]")) { close(root, shop); return; }
+      const sh = t.closest("[data-share]");
+      if (sh) { share(root, shop, sh.dataset.share); return; }
+      const chip = t.closest("[data-chip]");
+      if (chip) {
+        ui.chip = chip.dataset.chip;
+        root.querySelectorAll("[data-chip]").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+        applyFilters(root, shop);
+        return;
+      }
+      if (t.closest("[data-saved-only]")) {
+        ui.savedOnly = !ui.savedOnly;
+        applyFilters(root, shop);
+        const sec = root.querySelector('[data-section="products"]');
+        if (ui.savedOnly && sec) sec.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (t.closest("[data-reset]")) {
+        resetFilters();
+        const q = root.querySelector("[data-q]"); if (q) q.value = "";
+        const a = root.querySelector("[data-avail]"); if (a) a.checked = false;
+        const s = root.querySelector("[data-sort]"); if (s) s.value = "featured";
+        root.querySelectorAll("[data-chip]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.chip === "")));
+        applyFilters(root, shop);
+      }
+    });
+
+    root.addEventListener("input", e => {
+      const shop = getShop();
+      if (!shop) return;
+      if (e.target.matches("[data-q]")) { ui.q = e.target.value; applyFilters(root, shop); }
+      if (e.target.matches("[data-note]")) {
+        ui.note = e.target.value;
+        const send = root.querySelector("[data-send]");
+        if (send) send.innerHTML = ShopRender.sendButtons(shop);
+      }
+    });
+    root.addEventListener("change", e => {
+      const shop = getShop();
+      if (!shop) return;
+      if (e.target.matches("[data-avail]")) { ui.avail = e.target.checked; applyFilters(root, shop); }
+      if (e.target.matches("[data-sort]")) { ui.sort = e.target.value; applyFilters(root, shop); }
+    });
+
+    // Keyboard: Esc closes the panel; Tab stays inside the open panel.
+    root.addEventListener("keydown", e => {
+      if (!ui.overlay) return;
+      if (e.key === "Escape") { e.stopPropagation(); close(root, getShop()); return; }
+      if (e.key !== "Tab") return;
+      const items = Array.from(root.querySelectorAll(".layer .sheet a[href], .layer .sheet button:not([disabled]), .layer .sheet textarea, .layer .sheet summary"))
+        .filter(el => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !root.querySelector(".layer").contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  // After the whole shop is redrawn (the seller typed something), put filters back.
+  function afterDraw(root, shop) {
+    // The seller deleted the product that is open in the pop-up: close it.
+    if (ui.overlay && ui.overlay.kind === "product" && !shop.products.some(p => p.id === ui.overlay.id)) ui.overlay = null;
+    applyFilters(root, shop);
+    if (!ui.overlay) document.querySelectorAll(".shop-locked").forEach(el => el.classList.remove("shop-locked"));
+  }
+
+  function isOpen() { return !!ui.overlay; }
+
+  return { ui, cartItems, inCart, isSaved, wishCount, bind, afterDraw, isOpen, close };
+})();
