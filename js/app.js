@@ -80,6 +80,7 @@ function fillForm() {
   updateMeter();
   renderSectionList();
   renderFaqList();
+  fillDesignForm();
   closeProductEditor();
   renderProductList();
   const hasLogo = !!shop.logo;
@@ -420,6 +421,7 @@ function setTab(preview) {
 }
 
 initProductUi();
+initDesignUi();
 initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
 ShopBuyer.bind($("shop-root"), () => shop);   // cart, saved items, search, pop-ups
@@ -490,6 +492,11 @@ $("shop-root").addEventListener("click", e => {
     frame.scrollTo({ top, behavior });
   } else {
     target.scrollIntoView({ behavior, block: "start" });
+  }
+  // The search button in the floating bar also puts the cursor in the search box.
+  if (btn.hasAttribute("data-focus-search")) {
+    const q = target.querySelector("[data-q]");
+    if (q) q.focus({ preventScroll: true });
   }
 });
 
