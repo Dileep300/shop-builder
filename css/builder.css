@@ -693,8 +693,10 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   /* "clip" (not "auto") so the phone frame is not its own scroll box here: the shop's
      top bar, cart bar and pop-ups then stick to the real screen while the page scrolls. */
   body:not(.full-shop) .phone { overflow: clip; }
-  /* Lift the shop's cart bar above the floating Edit / Preview switch */
-  body:not(.full-shop) #shop-root .dock { bottom: 70px; }
+  /* Lift the shop's cart bar and the round ⋯ menu button above the floating
+     Edit / Preview switch (phone preview only: the laptop frame is its own screen). */
+  body:not(.full-shop):not(.device-laptop) #shop-root .dock,
+  body:not(.full-shop):not(.device-laptop) #shop-root .fab-wrap { bottom: 70px; }
   .btn { min-height: 44px; }
   .section-list button { width: 2.8rem; height: 2.8rem; }
   input[type=text], input[type=tel], input[type=number], select, textarea { font-size: 16px; }

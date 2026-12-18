@@ -85,6 +85,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M20 Suggested design: a new shop starts with colours, font, banner, bar, layout and corner menu picked for its type (marked with a dot, one tap to go back). Shop name, banner line, About and FAQ answers start empty, with examples as hints. [Screenshots](docs/screenshots/defaults/)
 - [x] M21 Starter looks: 3 complete looks per shop type (colours, heading font + text font, banner and layout), one tap each. New heading font picker with 5 extra free Google Fonts. [Screenshots](docs/screenshots/starter-looks/)
 - [x] M22 Plain and honest design: "Open" product cards (no box, name and price on one line), quieter Modern look (normal-case section labels with a small mark per shop type, plain facts strip, no hover lift), a footer signed with the shop name and contact links, and a plain-words tip that flags tired words like "curated" or "premium" in the seller's own text. [Screenshots](docs/screenshots/plain-design/)
+- [x] M23 Polish pass over all 9 demo shops and the editor (phone and laptop): the ⋯ button no longer covers the cart bar or the Edit/Preview switch on phones, long shop names wrap instead of being cut off, tattoo flash cards stay centred on phones and inside the page on tablets, and a starter look with one font shows its name once. No new features. [Before and after](docs/screenshots/polish/)
 
 ## How the code is organised
 

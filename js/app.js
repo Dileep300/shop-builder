@@ -317,7 +317,7 @@ function buildStarterLooks() {
     const line = document.createElement("span");
     line.className = "sl-line";
     line.style.fontFamily = body.css;
-    line.textContent = head.name + " + " + body.name;
+    line.textContent = head.name === body.name ? head.name : head.name + " + " + body.name;
     const btn = document.createElement("span");
     btn.className = "sl-btn sl-btn-" + (l.design.buttons || "auto");
     btn.style.background = l.colors.primary;
