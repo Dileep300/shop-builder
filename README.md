@@ -83,6 +83,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M18 Basic seller dashboard: real shop numbers and a listing checklist, clicks counted in this browser only, and sample charts clearly marked as sample data until shops are online
 - [x] M19 Corner menu: About, FAQ and How to buy move into a ⋯ button in a corner the seller picks (or Off to keep them on the page)
 - [x] M20 Suggested design: a new shop starts with colours, font, banner, bar, layout and corner menu picked for its type (marked with a dot, one tap to go back). Shop name, banner line, About and FAQ answers start empty, with examples as hints. [Screenshots](docs/screenshots/defaults/)
+- [x] M21 Starter looks: 3 complete looks per shop type (colours, heading font + text font, banner and layout), one tap each. New heading font picker with 5 extra free Google Fonts. [Screenshots](docs/screenshots/starter-looks/)
 
 ## How the code is organised
 

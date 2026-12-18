@@ -110,6 +110,7 @@ function fillTypeWords() {
   $("look-suggest-text").textContent = "We picked colours, a font and a layout that suit " + kind + ".";
   $("layout-suggest-text").textContent = "Already set up for " + kind + ".";
   buildSuggestedTheme();
+  buildStarterLooks();
 }
 
 // ---- progress: four main steps that tick off as the seller fills them in ----
@@ -117,7 +118,7 @@ function startingShop() { return ShopConfig.createDefaultShop(shop.type); }
 function stepsDone() {
   const start = startingShop();
   const c = shop.colors, s0 = start.colors;
-  const lookChanged = !!shop.logo || shop.font !== start.font ||
+  const lookChanged = !!shop.logo || shop.font !== start.font || shop.headFont !== start.headFont ||
     c.primary !== s0.primary || c.background !== s0.background || c.text !== s0.text;
   return {
     basics: shop.name.trim() !== "" && shop.name !== start.name && shop.aboutText.trim() !== "" && shop.aboutText !== start.aboutText,
@@ -239,36 +240,117 @@ function markTheme() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
   });
+  markStarterLooks();
 }
 ["c-primary", "c-bg", "c-text"].forEach(id => $(id).addEventListener("input", () => { markTheme(); updateLookButtons(); }));
 
-ShopConfig.FONTS.forEach((f, i) => {
-  const label = document.createElement("label");
-  label.className = "font-card";
-  const r = document.createElement("input");
-  r.type = "radio"; r.name = "font"; r.value = f.name; r.className = "sr-only";
-  r.addEventListener("change", () => { shop.font = f.name; markFont(); changed(); });
-  const aa = document.createElement("span");
-  aa.className = "aa";
-  aa.style.fontFamily = f.css;
-  aa.setAttribute("aria-hidden", "true");
-  aa.textContent = "Aa";
-  const name = document.createElement("span");
-  name.textContent = f.name;
-  label.append(r, aa, name);
-  $("font-list").appendChild(label);
-});
+// Font cards: one list for headings (all fonts) and one for text (body fonts only).
+// key is "headFont" or "font" in the shop.
+function buildFontCards(listId, fonts, key) {
+  fonts.forEach(f => {
+    const label = document.createElement("label");
+    label.className = "font-card";
+    const r = document.createElement("input");
+    r.type = "radio"; r.name = listId; r.value = f.name; r.className = "sr-only";
+    r.addEventListener("change", () => { shop[key] = f.name; markFont(); changed(); });
+    const aa = document.createElement("span");
+    aa.className = "aa";
+    aa.style.fontFamily = f.css;
+    aa.setAttribute("aria-hidden", "true");
+    aa.textContent = "Aa";
+    const name = document.createElement("span");
+    name.textContent = f.name;
+    label.append(r, aa, name);
+    $(listId).appendChild(label);
+  });
+}
+buildFontCards("head-font-list", ShopConfig.FONTS, "headFont");
+buildFontCards("font-list", ShopConfig.bodyFonts(), "font");
+
 function markFont() {
-  const suggested = shop ? ShopConfig.themeFor(shop.type).font : "";
-  document.querySelectorAll('#font-list input').forEach(r => {
-    r.checked = r.value === shop.font;
-    const card = r.closest(".font-card");
-    card.classList.toggle("on", r.checked);
-    const dot = card.querySelector(".sug-dot");
-    if (r.value === suggested && !dot) card.appendChild(sugDot());
-    if (r.value !== suggested && dot) dot.remove();
+  const t = shop ? ShopConfig.themeFor(shop.type) : {};
+  [["head-font-list", "headFont"], ["font-list", "font"]].forEach(([listId, key]) => {
+    document.querySelectorAll("#" + listId + " input").forEach(r => {
+      r.checked = r.value === shop[key];
+      const card = r.closest(".font-card");
+      card.classList.toggle("on", r.checked);
+      const dot = card.querySelector(".sug-dot");
+      if (r.value === t[key] && !dot) card.appendChild(sugDot());
+      if (r.value !== t[key] && dot) dot.remove();
+    });
   });
   updateLookButtons();
+  markStarterLooks();
+}
+
+// ---- starter looks: complete looks (colours, fonts, layout) in one tap ----
+function sameLook(l) {
+  const c = shop.colors, k = x => [x.primary, x.background, x.text].join().toLowerCase();
+  const plain = d => JSON.stringify(Object.assign({}, d, { bannerPhoto: "", announce: "" }));
+  return k(c) === k(l.colors) && shop.font === l.font && shop.headFont === l.headFont &&
+    plain(Object.assign(ShopConfig.designFor(shop.type), shop.design)) === plain(l.design);
+}
+function buildStarterLooks() {
+  const box = $("starter-looks");
+  box.innerHTML = "";
+  ShopConfig.PRODUCT_TYPES[shop.type].looks.forEach((_, i) => {
+    const l = ShopConfig.lookFor(shop.type, i);
+    const head = ShopConfig.FONTS.find(f => f.name === l.headFont);
+    const body = ShopConfig.FONTS.find(f => f.name === l.font);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "starter-look";
+    b.dataset.look = i;
+    b.setAttribute("aria-pressed", "false");
+    // A tiny drawing of the look: its background, a heading in its heading font, its button.
+    const mini = document.createElement("span");
+    mini.className = "sl-mini";
+    mini.setAttribute("aria-hidden", "true");
+    mini.style.background = l.colors.background;
+    mini.style.color = l.colors.text;
+    const h = document.createElement("span");
+    h.className = "sl-head";
+    h.style.fontFamily = head.css;
+    if (head.single) h.style.fontWeight = "400";
+    h.textContent = l.name;
+    const line = document.createElement("span");
+    line.className = "sl-line";
+    line.style.fontFamily = body.css;
+    line.textContent = head.name + " + " + body.name;
+    const btn = document.createElement("span");
+    btn.className = "sl-btn sl-btn-" + (l.design.buttons || "auto");
+    btn.style.background = l.colors.primary;
+    mini.append(h, line, btn);
+    const words = document.createElement("span");
+    words.className = "sl-words";
+    const name = document.createElement("strong");
+    name.textContent = l.name;
+    if (i === 0) name.appendChild(sugDot());
+    const note = document.createElement("span");
+    note.textContent = l.note;
+    words.append(name, note);
+    b.append(mini, words);
+    b.addEventListener("click", () => {
+      const keep = { bannerPhoto: shop.design.bannerPhoto, announce: shop.design.announce };
+      shop.colors = Object.assign({}, l.colors);
+      shop.font = l.font;
+      shop.headFont = l.headFont;
+      shop.design = Object.assign(JSON.parse(JSON.stringify(l.design)), keep);
+      shop.lookKept = true;
+      fillForm();
+      changed();
+    });
+    box.appendChild(b);
+  });
+  markStarterLooks();
+}
+function markStarterLooks() {
+  if (!shop) return;
+  document.querySelectorAll(".starter-look").forEach(b => {
+    const on = sameLook(ShopConfig.lookFor(shop.type, Number(b.dataset.look)));
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
 }
 
 // "Keep this look" ticks off the Look step without changing anything.
@@ -276,7 +358,7 @@ function markFont() {
 function updateLookButtons() {
   if (!shop) return;
   const t = ShopConfig.themeFor(shop.type), c = shop.colors;
-  const isSuggested = shop.font === t.font &&
+  const isSuggested = shop.font === t.font && shop.headFont === t.headFont &&
     [c.primary, c.background, c.text].join().toLowerCase() === [t.colors.primary, t.colors.background, t.colors.text].join().toLowerCase();
   $("look-restore").hidden = isSuggested;
   $("look-keep").hidden = !!shop.lookKept;
@@ -290,6 +372,7 @@ $("look-restore").addEventListener("click", () => {
   const t = ShopConfig.themeFor(shop.type);
   shop.colors = Object.assign({}, t.colors);
   shop.font = t.font;
+  shop.headFont = t.headFont;
   fillForm();
   changed();
 });
@@ -373,9 +456,10 @@ $("f-type").addEventListener("change", e => {
   if (shop.bannerText === oldCfg.defaultBanner) shop.bannerText = newCfg.defaultBanner;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const oldTheme = ShopConfig.themeFor(oldType), newTheme = ShopConfig.themeFor(newType);
-  if (same(shop.colors, oldTheme.colors) && shop.font === oldTheme.font) {
+  if (same(shop.colors, oldTheme.colors) && shop.font === oldTheme.font && shop.headFont === oldTheme.headFont) {
     shop.colors = Object.assign({}, newTheme.colors);
     shop.font = newTheme.font;
+    shop.headFont = newTheme.headFont;
   }
   // Compare the layout without the seller's own photo and announcement.
   const plain = d => Object.assign({}, d, { bannerPhoto: "", announce: "" });

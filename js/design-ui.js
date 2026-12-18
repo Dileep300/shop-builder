@@ -66,6 +66,7 @@ function fillDesignForm() {
   document.querySelectorAll("[data-menu-item]").forEach(box => { box.checked = !!d.menuItems[box.dataset.menuItem]; });
   $("menu-items-wrap").hidden = d.menu === "off";
   renderSectionList();             // the Sections list marks what is in the menu
+  if (typeof markStarterLooks === "function") markStarterLooks();
   if (document.activeElement !== $("f-announce")) $("f-announce").value = d.announce;
 
   // Banner photo: only for the Photo banner style.

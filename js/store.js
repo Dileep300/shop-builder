@@ -42,7 +42,10 @@ const ShopStore = (function () {
       background: color(c.background, shop.colors.background),
       text: color(c.text, shop.colors.text)
     };
-    shop.font = ShopConfig.FONTS.some(f => f.name === raw.font) ? raw.font : shop.font;
+    shop.font = ShopConfig.bodyFonts().some(f => f.name === raw.font) ? raw.font : shop.font;
+    // Older shops had one font for everything: their headings keep using it.
+    shop.headFont = ShopConfig.FONTS.some(f => f.name === raw.headFont) ? raw.headFont
+      : (typeof raw.font === "string" && ShopConfig.FONTS.some(f => f.name === raw.font) ? shop.font : shop.headFont);
     if (typeof raw.bannerText === "string") shop.bannerText = str(raw.bannerText, 80);
     if (typeof raw.aboutText === "string") shop.aboutText = str(raw.aboutText, 600);
     shop.lookKept = raw.lookKept === true;

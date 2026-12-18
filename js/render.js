@@ -519,14 +519,15 @@ const ShopRender = (function () {
   // Build the whole page, in the order the seller chose, skipping sections turned off.
   function renderShop(shop) {
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
+    const head = ShopConfig.FONTS.find(f => f.name === shop.headFont) || font;
     const c = shop.colors;
     const look = lookOf(shop);
     const d = design(shop);
     // Layout choices become classes on the page; shop.css does the rest.
     const classes = [`look-${look}`, `banner-${d.banner}`, `align-${d.align}`, `height-${d.height}`, `bar-${d.bar}`,
       `logo-${d.logoShape}`, `photo-${d.photoShape}`, `cols-${d.phoneCols}`, `btn-${d.buttons}`,
-      d.announce.trim() && d.announcePin ? "has-announce" : ""].join(" ");
-    const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
+      d.announce.trim() && d.announcePin ? "has-announce" : "", head.single ? "head-single" : ""].join(" ");
+    const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};--head:${head.css};`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id] && !inMenu(shop, s.id))
       .map(s => SECTION_RENDERERS[s.id](shop))
