@@ -23,6 +23,7 @@ function drawPreview() {
 function saveNow() {
   const result = ShopStore.saveShop(shop);
   $("save-status").textContent = result.ok ? "Saved" : result.error;
+  $("save-status").classList.remove("busy");
   updateMeter();
 }
 
@@ -38,6 +39,7 @@ function changed() {
   checkContact();
   drawPreview();
   $("save-status").textContent = "Saving...";
+  $("save-status").classList.add("busy");
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 300);
 }
@@ -107,6 +109,9 @@ $("demo-btn").addEventListener("click", () => {
   saveNow();
   showBuilder();
 });
+
+// The hero's "See a demo shop" does the same as the demo card below.
+$("hero-demo").addEventListener("click", () => $("demo-btn").click());
 
 // ---- step 2: fill dropdowns from config ----
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
@@ -276,6 +281,19 @@ $("shop-root").addEventListener("click", e => {
     target.scrollIntoView({ behavior, block: "start" });
   }
 });
+
+// Quick links: mark the part of the form you are looking at.
+(function highlightJumpLinks() {
+  if (!("IntersectionObserver" in window)) return;
+  const links = Array.from(document.querySelectorAll(".jump a"));
+  const seen = new Map();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => seen.set(en.target.id, en.isIntersecting));
+    const current = links.find(a => seen.get(a.getAttribute("href").slice(1)));
+    links.forEach(a => a.classList.toggle("on", a === current));
+  }, { rootMargin: "-20% 0px -55% 0px" });
+  links.forEach(a => { const g = document.querySelector(a.getAttribute("href")); if (g) io.observe(g); });
+})();
 
 // ---- go ----
 if (shop) showBuilder(); else showChooser();

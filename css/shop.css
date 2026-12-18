@@ -13,6 +13,7 @@
   --tint: rgba(128,128,128,.1);
   --tint: color-mix(in srgb, var(--primary) 10%, var(--bg));
   --radius: 14px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
   background: var(--bg); color: var(--text); min-height: 100%;
   line-height: 1.5; font-size: 15px;
   container-type: inline-size;
@@ -40,7 +41,10 @@
   border: 2px solid var(--on-primary); }
 .hbtn.solid { background: var(--on-primary); color: var(--primary); }
 .hbtn.line { background: transparent; color: var(--on-primary); }
-.hbtn:hover { opacity: .88; }
+.hbtn { transition: transform .12s var(--ease-out), box-shadow .15s, background .15s, color .15s; }
+.hbtn:hover { box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.hbtn.line:hover { background: var(--on-primary); color: var(--primary); }
+.hbtn:active { transform: scale(.97); }
 .hero-meta { margin: 1rem 0 0; font-size: .8rem; opacity: .8; letter-spacing: .02em; }
 
 /* ---- How to buy (three steps above the products) ---- */
@@ -53,7 +57,15 @@
 /* ---- Products ---- */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0;
-  background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  transition: transform .25s var(--ease-out), box-shadow .25s, border-color .25s; }
+/* Product card motion and stock line adapted from 21st.dev "Product Card" (chatcn) */
+@media (hover: hover) {
+  .card:not(.is-sold):hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.12);
+    border-color: color-mix(in srgb, var(--text) 28%, transparent); }
+  .card:not(.is-sold):hover .photo img { transform: scale(1.04); }
+}
+.photo img { transition: transform .5s var(--ease-out); }
 .photo { position: relative; background: var(--soft); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: .8rem; }
 .photo > span { opacity: .6; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -63,7 +75,10 @@
 .card.is-sold .card-body { opacity: .7; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: .7rem .7rem .75rem; min-width: 0; }
 .card h3 { margin: 0 0 .15rem; font-size: 1rem; overflow-wrap: anywhere; }
-.price { font-weight: 700; color: var(--accent); margin: 0 0 .45rem; font-size: 1.02rem; }
+.price-row { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; margin: 0 0 .45rem; }
+.price { font-weight: 700; color: var(--accent); margin: 0; font-size: 1.02rem; }
+.stock { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 600; opacity: .8; }
+.stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2da44e; box-shadow: 0 0 0 2px rgba(45,164,78,.2); }
 .details { list-style: none; margin: 0; padding: 0; font-size: .78rem; display: grid; gap: .1rem; }
 .details span { opacity: .6; margin-right: .3rem; }
 .notes { font-size: .8rem; margin: .45rem 0 0; opacity: .85; overflow-wrap: anywhere; }
@@ -71,14 +86,20 @@
 /* Message buttons (in a product card and in Contact) */
 .mbtn { display: block; width: 100%; text-align: center; text-decoration: none; border: 2px solid var(--accent); border-radius: 999px; padding: .6rem .7rem; margin: .45rem 0;
   min-height: 44px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
-.mbtn:hover { opacity: .9; }
+.mbtn { transition: transform .12s var(--ease-out), opacity .15s, box-shadow .15s; }
+.mbtn:hover { opacity: .92; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.mbtn:active { transform: scale(.97); }
 .mbtn.alt { background: transparent; color: var(--text); border-color: var(--line); border-color: color-mix(in srgb, var(--text) 35%, transparent); }
 .mnote { font-size: .75rem; opacity: .7; margin: .25rem 0 0; }
 .shop details.msg { padding: .6rem 0 0; margin-top: auto; }
 .shop details.msg summary { cursor: pointer; text-align: center; border: 2px solid var(--accent); border-radius: 999px; padding: .5rem .4rem; min-height: 40px;
   font-size: .85rem; font-weight: 600; background: var(--primary); color: var(--on-primary); list-style: none; display: block; }
 .shop details.msg summary::-webkit-details-marker { display: none; }
+.shop details.msg summary { transition: transform .12s var(--ease-out), background .15s, color .15s; }
+.shop details.msg summary:active { transform: scale(.97); }
 .shop details.msg[open] summary { background: transparent; color: var(--accent); }
+.shop details.msg[open] > :not(summary) { animation: shop-rise .3s var(--ease-out) both; }
+@keyframes shop-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* ---- About ---- */
 .about-card { background: var(--tint); border-radius: var(--radius); padding: 1.3rem 1.2rem; }
@@ -92,7 +113,10 @@
 .faq-list summary::-webkit-details-marker { display: none; }
 .faq-list summary::after { content: "+"; position: absolute; right: .2rem; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 400; color: var(--accent); }
 .faq-list details[open] summary::after { content: "−"; }
+.faq-list summary::after { transition: transform .2s var(--ease-out); }
+.faq-list details[open] summary::after { transform: translateY(-50%) rotate(180deg); }
 .faq-list details p { margin: 0; padding: 0 0 .9rem; opacity: .85; overflow-wrap: anywhere; }
+.faq-list details[open] p { animation: shop-rise .3s var(--ease-out) both; }
 
 /* ---- Contact ---- */
 .contact-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.2rem; text-align: center; background: var(--soft); }
@@ -117,5 +141,11 @@
   .banner h1 { font-size: 2.8rem; }
   .grid { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
   .steps { grid-template-columns: repeat(3, 1fr); }
+  .steps li { flex-direction: column; text-align: center; }
   .contact-card .mbtn { max-width: 340px; margin-left: auto; margin-right: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop *, .shop *::after { transition: none !important; animation: none !important; }
+  .card:hover, .card:hover .photo img { transform: none !important; }
 }

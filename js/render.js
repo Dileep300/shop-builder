@@ -107,7 +107,7 @@ const ShopRender = (function () {
       <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span>No photo</span>"}${sold ? '<em class="tag">Sold</em>' : ""}</div>
       <div class="card-body">
         <h3>${esc(p.name)}</h3>
-        <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
+        <div class="price-row"><p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>${sold ? "" : '<span class="stock">Available</span>'}</div>
         ${rows ? `<ul class="details">${rows}</ul>` : ""}
         ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
         ${buttons ? `<details class="msg"><summary>Message seller</summary>${buttons}</details>` : ""}

@@ -11,8 +11,14 @@ customizes it, and gets a shop page. Buyers message the seller to buy.
 | **What I built** | A free, phone-friendly shop builder: pick a product type, add products, and buyers tap one button to message the seller on WhatsApp or Instagram. |
 | **Where it stands** | Version 1 demo is live. Next: test with real sellers and add a public shop link (see [LATER.md](LATER.md)). |
 
+**30-second demo** ([watch the MP4](docs/demo/shop-builder-demo.mp4)):
+
 <p>
-  <img src="docs/screenshots/start-desktop.png" alt="The Shop Builder start screen: a large serif headline, colour tiles, and four cards to pick what you sell" width="560">
+  <img src="docs/demo/shop-builder-demo.gif" alt="A 30-second demo: pick what you sell, add products with a live phone preview, and a buyer taps Message seller" width="640">
+</p>
+
+<p>
+  <img src="docs/screenshots/start-desktop.png" alt="The Shop Builder start screen: a large serif headline with Start building and See a demo shop buttons, three quick facts, and colour tiles" width="560">
 </p>
 <p>
   <img src="docs/screenshots/editor-desktop.png" alt="The Shop Builder editor on a computer, with the form on the left and a live phone preview of the demo watch shop on the right" width="560">
@@ -60,6 +66,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M7 Demo and launch
 - [x] M8 UI/UX refresh: new start screen, numbered form cards with quick links, calmer colours and fonts
 - [x] M9 Shop page refresh: a banner with "See products" and "Message seller" buttons, a 3-step "How to buy" guide, cleaner product cards, and new About, FAQ and Contact styles that follow each seller's colours and font
+- [x] M10 Interactive polish: start screen with clear buttons, quick facts and a "How it works" section; product cards that lift on hover with an "Available" label; press feedback on every button; quick links that show where you are in the form; and a 30-second demo video (made with HyperFrames)
 
 ## How the code is organised
 
@@ -123,6 +130,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M6: Data that comes from outside (a backup file) must be checked field by field, even if you made the file yourself. A save that can fail should never lose the old data.
 - M7: Test on a real small phone width (320 px) and make tap targets big enough. Drawn images made by code avoid any photo licence worry.
 - M9: A shop page must look good in any colours a seller picks, so lines and soft fills are mixed from the seller's own text colour (`color-mix`) instead of fixed greys. Buttons that only scroll the page are buttons, not links, so the page address never changes.
+- M10: Component libraries such as 21st.dev are written for React and Tailwind, but the useful part is the layout and the motion, which plain CSS can copy. Every animation is switched off for people who ask their device for reduced motion. A demo video can be made from HTML too (HyperFrames renders a web page to MP4), so it reuses the real screenshots.
 
 ## Message button links (checked in the official docs)
 
