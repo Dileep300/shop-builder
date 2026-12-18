@@ -97,6 +97,85 @@ const ShopConfig = {
                 fields: { style: "Blackwork", tsize: "Small (2 to 4 in)", placement: "Forearm",
                           ink: "Black only", detail: "Medium", hours: "2" } }
     },
+    jewelry: {
+      page: { look: "boutique", eyebrow: "Handpicked jewelry", collection: "The pieces", about: "Our story",
+              cardFields: ["material", "stone"], filterField: "piece" },
+      label: "Jewelry",
+      itemName: "piece",
+      productsHeading: "Jewelry",
+      theme: { colors: { primary: "#3d2f4f", background: "#fbf8f4", text: "#231d29" }, font: "Lora" },
+      fields: [
+        { key: "piece", label: "Piece", input: "select",
+          options: ["Ring", "Necklace", "Earrings", "Bracelet", "Anklet", "Set"] },
+        { key: "material", label: "Metal", input: "select",
+          options: ["Sterling silver", "Gold plated", "Solid gold", "Rose gold", "Stainless steel", "Brass", "Beads"] },
+        { key: "stone", label: "Stone", input: "text" },
+        { key: "fit", label: "Size or length", input: "text" }
+      ],
+      defaultBanner: "Small-batch jewelry, made to be worn every day",
+      sample: { name: "Pearl drop earrings", price: 38,
+                fields: { piece: "Earrings", material: "Gold plated", stone: "Freshwater pearl", fit: "3 cm drop" } }
+    },
+    beauty: {
+      page: { look: "modern", eyebrow: "Beauty and skincare", collection: "Shop the shelf", about: "About us",
+              cardFields: ["category", "volume"], filterField: "category" },
+      label: "Beauty",
+      itemName: "product",
+      theme: { colors: { primary: "#b04a6a", background: "#fff7f8", text: "#2b1d22" }, font: "Poppins" },
+      fields: [
+        { key: "category", label: "Category", input: "select",
+          options: ["Skincare", "Makeup", "Hair", "Body", "Fragrance"] },
+        { key: "skin", label: "Best for", input: "select",
+          options: ["All skin types", "Dry skin", "Oily skin", "Combination skin", "Sensitive skin"] },
+        { key: "volume", label: "Size", input: "text" },
+        { key: "expiry", label: "Use by", input: "text" }
+      ],
+      detailsLabel: "Ingredients and how to use",
+      defaultBanner: "Gentle skincare and makeup, sold by message",
+      sample: { name: "Rose face oil", price: 24,
+                fields: { category: "Skincare", skin: "Dry skin", volume: "30 ml", expiry: "12 months after opening" } }
+    },
+    handmade: {
+      page: { look: "modern", eyebrow: "Handmade", collection: "From the workshop", about: "The maker",
+              cardFields: ["material", "made"], filterField: "material" },
+      label: "Handmade",
+      itemName: "piece",
+      productsHeading: "Pieces",
+      theme: { colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" }, font: "Lora" },
+      fields: [
+        { key: "material", label: "Material", input: "select",
+          options: ["Ceramic", "Wood", "Textile", "Yarn", "Paper", "Glass", "Wax", "Mixed"] },
+        { key: "made", label: "Availability", input: "select",
+          options: ["Ready to ship", "Made to order"] },
+        { key: "dimensions", label: "Size", input: "text" },
+        { key: "colour", label: "Colour", input: "text" }
+      ],
+      defaultBanner: "Handmade home goods, one batch at a time",
+      sample: { name: "Speckled vase", price: 42,
+                fields: { material: "Ceramic", made: "Ready to ship", dimensions: "18 cm tall", colour: "Oat" } }
+    },
+    bakes: {
+      page: { look: "modern", eyebrow: "Home bakery", collection: "This week's bakes", about: "The baker",
+              cardFields: ["serves", "dietary"], filterField: "kind",
+              cart: { title: "Your order", add: "Add to order", added: "Added", send: "Send order", verb: "order" } },
+      label: "Home bakes",
+      itemName: "bake",
+      productsHeading: "Bakes",
+      theme: { colors: { primary: "#8a4b2c", background: "#fff9f0", text: "#2b2018" }, font: "Poppins" },
+      fields: [
+        { key: "kind", label: "Kind", input: "select",
+          options: ["Cake", "Cupcakes", "Cookies", "Brownies", "Bread", "Pastries", "Other"] },
+        { key: "serves", label: "Serves or pieces", input: "text" },
+        { key: "dietary", label: "Dietary", input: "select",
+          options: ["Regular", "Eggless", "Vegan", "Gluten-free", "Nut-free"] },
+        { key: "notice", label: "Order ahead", input: "select",
+          options: ["Same day", "1 day", "2 days", "3 or more days"] }
+      ],
+      detailsLabel: "Flavour and ingredients",
+      defaultBanner: "Fresh home bakes, made to order",
+      sample: { name: "Chocolate fudge cake", price: 35,
+                fields: { kind: "Cake", serves: "8 to 10", dietary: "Eggless", notice: "2 days" } }
+    },
     general: {
       page: { look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
