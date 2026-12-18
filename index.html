@@ -271,14 +271,25 @@
       <aside class="preview-wrap" aria-label="Live preview">
         <div class="preview-bar">
           <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
-          <span class="preview-note" id="preview-note">What buyers see</span>
+          <span class="preview-note" id="preview-note">What buyers see on a phone</span>
           <button type="button" class="full-open" id="full-open">Open full page <span aria-hidden="true">↗</span></button>
+        </div>
+        <!-- Pick the device to preview on. The choice is remembered in this browser. -->
+        <div class="device-pick" role="group" aria-label="Preview on">
+          <button type="button" data-device="phone" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Phone</button>
+          <button type="button" data-device="laptop" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 18h18"/></svg>Laptop</button>
         </div>
         <div class="full-head" id="full-head" hidden>
           <p><span class="dot" aria-hidden="true"></span>Full-page preview: what buyers see on a big screen</p>
           <button type="button" class="btn small" id="full-exit">← Back to editor</button>
         </div>
-        <div class="phone" id="phone"><div id="shop-root"></div></div>
+        <div class="device-stage" id="device-stage">
+          <div class="device" id="device">
+            <div class="phone" id="phone"><div id="shop-root"></div></div>
+            <div class="laptop-base" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="laptop-hint">Shrunk to fit. Use <strong>Open full page</strong> to see it at real size.</p>
       </aside>
     </div>
 

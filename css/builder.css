@@ -429,6 +429,36 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .motion .phone.flash { box-shadow: 0 30px 60px rgba(30,30,20,.18), 0 0 0 6px rgba(143,195,161,.55); transition-duration: .1s; }
 .tabs { display: none; }
 
+/* ---- Phone / Laptop choice for the preview ---- */
+.device-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 390px; margin: 0 auto .9rem; padding: 4px;
+  border-radius: 999px; background: #ece8df; }
+.device-pick button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; border: 0; border-radius: 999px;
+  background: transparent; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.device-pick button:hover { color: var(--ink); }
+.device-pick button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.device-pick svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.laptop-base, .laptop-hint { display: none; }
+body.device-laptop .laptop-hint { display: block; margin: .4rem 0 0; text-align: center; font-size: .78rem; color: var(--muted); }
+
+/* Laptop: the shop is drawn at a real laptop width (1280 x 800) and shrunk to fit
+   the preview column (app.js sets --scale). The shop's own layout sees 1280 px, so
+   it shows the same wide layout a buyer gets on a computer. */
+body.device-laptop .workspace { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.35fr); }
+body.device-laptop .preview-bar, body.device-laptop .device-pick { max-width: none; }
+body.device-laptop .device-stage { position: relative; overflow: hidden; height: var(--stage-h, 520px); }
+body.device-laptop .device { position: absolute; top: 0; left: 50%; width: 1308px; transform: translateX(-50%) scale(var(--scale, .5)); transform-origin: top center; }
+body.device-laptop:not(.full-shop) .phone { width: 1308px; max-width: none; height: 800px; min-height: 0; max-height: none; overflow-y: auto;
+  border: 14px solid #1b1b1b; border-bottom-width: 18px; border-radius: 22px 22px 0 0; }
+body.device-laptop .laptop-base { display: block; height: 22px; margin: 0 -60px; border-radius: 0 0 26px 26px; background: linear-gradient(#d9d6cf, #b9b5ad);
+  box-shadow: 0 18px 40px rgba(30,30,20,.18); position: relative; }
+body.device-laptop .laptop-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 160px; height: 8px; transform: translateX(-50%); border-radius: 0 0 10px 10px; background: #a7a39b; }
+@media (max-width: 1100px) {
+  body.device-laptop .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 860px) {
+  body.device-laptop .workspace { grid-template-columns: 1fr; }
+}
+
 /* "Open full page": the preview fills the screen, like the real website on a computer */
 .full-open { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: .3rem .75rem; min-height: 34px;
   font: inherit; font-size: .78rem; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
@@ -441,7 +471,9 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .full-head[hidden] { display: none; }
 body.full-shop { overflow: hidden; }
 body.full-shop .preview-wrap { position: fixed; inset: 0; z-index: 100; display: block !important; padding: 0 !important; background: #fff; animation: none !important; }
-body.full-shop .preview-bar, body.full-shop .tabs { display: none !important; }
+body.full-shop .preview-bar, body.full-shop .tabs, body.full-shop .device-pick, body.full-shop .laptop-hint, body.full-shop .laptop-base { display: none !important; }
+body.full-shop .device-stage { height: auto !important; overflow: visible; }
+body.full-shop .device { position: static; width: auto; transform: none !important; }
 body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: calc(100dvh - 52px); min-height: 0; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---- Reveal the form cards when the builder opens ---- */

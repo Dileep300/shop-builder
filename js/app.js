@@ -424,6 +424,38 @@ initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
 ShopBuyer.bind($("shop-root"), () => shop);   // cart, saved items, search, pop-ups
 
+// ---- Phone / Laptop preview ----
+// The seller picks which device to preview on. Laptop draws the shop at 1280 x 800
+// (a common laptop size) and shrinks it to fit the preview column, so it shows the
+// same wide layout a buyer would get on a computer.
+const LAPTOP = { width: 1308, height: 840 };   // screen plus frame and base, in px
+const DEVICE_KEY = "shopbuilder.previewDevice";
+
+function fitLaptop() {
+  if (!document.body.classList.contains("device-laptop")) return;
+  const stage = $("device-stage");
+  const w = stage.clientWidth;
+  if (!w) return;                                 // preview hidden (phone Edit tab)
+  const scale = Math.min(1, w / (LAPTOP.width + 120));
+  stage.style.setProperty("--scale", scale.toFixed(4));
+  stage.style.setProperty("--stage-h", Math.ceil(LAPTOP.height * scale + 10) + "px");
+}
+
+function setDevice(device) {
+  const laptop = device === "laptop";
+  document.body.classList.toggle("device-laptop", laptop);
+  document.querySelectorAll("[data-device]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.device === device)));
+  $("preview-note").textContent = laptop ? "What buyers see on a laptop" : "What buyers see on a phone";
+  if (ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
+  $("phone").scrollTop = 0;
+  try { localStorage.setItem(DEVICE_KEY, device); } catch (e) { /* not saved: fine */ }
+  fitLaptop();
+}
+document.querySelectorAll("[data-device]").forEach(b => b.addEventListener("click", () => setDevice(b.dataset.device)));
+if ("ResizeObserver" in window) new ResizeObserver(fitLaptop).observe($("device-stage"));
+window.addEventListener("resize", fitLaptop);
+setDevice((function () { try { return localStorage.getItem(DEVICE_KEY); } catch (e) { return null; } })() === "laptop" ? "laptop" : "phone");
+
 // Full-page view: the shop fills the whole screen, like the real website buyers
 // would see on a computer. The phone frame becomes the full screen.
 function setFullPage(on) {
@@ -452,7 +484,9 @@ $("shop-root").addEventListener("click", e => {
   // that, so the editing form beside it stays where it is.
   const frame = target.closest(".phone");
   if (frame && frame.scrollHeight > frame.clientHeight + 1) {
-    const top = frame.scrollTop + target.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+    // The laptop preview is shrunk, so screen distances are divided by its scale.
+    const scale = frame.getBoundingClientRect().width / frame.offsetWidth || 1;
+    const top = frame.scrollTop + (target.getBoundingClientRect().top - frame.getBoundingClientRect().top) / scale;
     frame.scrollTo({ top, behavior });
   } else {
     target.scrollIntoView({ behavior, block: "start" });
