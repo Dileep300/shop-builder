@@ -17,6 +17,7 @@ const ShopStore = (function () {
   const MAX_FAQ = ShopConfig.MAX_FAQ;
   const MAX_LOGO_CHARS = 200000;
   const MAX_PHOTO_CHARS = 600000;
+  const MAX_BANNER_CHARS = 700000;
 
   // ---------- cleaning data ----------
   // Backup files come from outside, so we never trust them. sanitizeShop builds a
@@ -66,6 +67,19 @@ const ShopStore = (function () {
     });
     known.forEach(id => { if (!seen.includes(id)) sections.push({ id, enabled: true }); });
     shop.sections = sections;
+
+    // Layout choices: only values listed in ShopConfig.DESIGN_CHOICES are kept.
+    const d = raw.design && typeof raw.design === "object" ? raw.design : {};
+    const design = ShopConfig.designDefaults();
+    ShopConfig.DESIGN_CHOICES.forEach(ch => {
+      if (ch.options.some(o => o[0] === d[ch.key])) design[ch.key] = d[ch.key];
+    });
+    ["heroArt", "trust", "announcePin"].forEach(k => { if (typeof d[k] === "boolean") design[k] = d[k]; });
+    design.bannerPhoto = image(d.bannerPhoto, MAX_BANNER_CHARS);
+    design.announce = str(d.announce, 80);
+    const bi = d.barItems && typeof d.barItems === "object" ? d.barItems : {};
+    ShopConfig.BAR_ITEMS.forEach(it => { if (typeof bi[it.key] === "boolean") design.barItems[it.key] = bi[it.key]; });
+    shop.design = design;
 
     // Products. Field keys must exist in some product type's config.
     const fieldKeys = [];

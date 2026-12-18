@@ -111,9 +111,10 @@
         </ol>
         <p class="rail-title">Extras</p>
         <ol class="rail-list extras">
-          <li><a href="#g-sections"><span class="tick" aria-hidden="true">5</span><span class="rail-text"><b>Sections</b><small>Order of the page</small></span></a></li>
-          <li><a href="#g-faq"><span class="tick" aria-hidden="true">6</span><span class="rail-text"><b>FAQ</b><small>Common questions</small></span></a></li>
-          <li><a href="#g-backup"><span class="tick" aria-hidden="true">7</span><span class="rail-text"><b>Backup</b><small>Keep a copy</small></span></a></li>
+          <li><a href="#g-layout"><span class="tick" aria-hidden="true">5</span><span class="rail-text"><b>Layout</b><small>Banner, bar, logo</small></span></a></li>
+          <li><a href="#g-sections"><span class="tick" aria-hidden="true">6</span><span class="rail-text"><b>Sections</b><small>Order of the page</small></span></a></li>
+          <li><a href="#g-faq"><span class="tick" aria-hidden="true">7</span><span class="rail-text"><b>FAQ</b><small>Common questions</small></span></a></li>
+          <li><a href="#g-backup"><span class="tick" aria-hidden="true">8</span><span class="rail-text"><b>Backup</b><small>Keep a copy</small></span></a></li>
         </ol>
       </nav>
 
@@ -241,19 +242,68 @@
 
         <div class="extras-divider"><span>Extras</span></div>
 
+        <!-- Layout: banner style, floating bar, logo placement and product layout.
+             The buttons are built by design-ui.js from ShopConfig.DESIGN_CHOICES. -->
+        <section class="group" id="g-layout" aria-labelledby="h-layout">
+          <div class="group-head"><span class="num" aria-hidden="true">05</span><div><h2 id="h-layout">Banner and layout</h2><p class="group-sub">Choose how the top of your page looks, what the floating bar shows, where your logo sits and how products are laid out.</p></div></div>
+
+          <h3 class="sub-head">Banner</h3>
+          <div data-choice="banner"></div>
+          <div class="banner-photo-row" id="banner-photo-row" hidden>
+            <label class="drop wide" for="f-banner-photo">
+              <img id="banner-photo-thumb" alt="" hidden>
+              <span class="drop-empty" id="banner-photo-empty"><span class="drop-icon" aria-hidden="true">+</span><span>Add a banner photo</span></span>
+              <input class="sr-file" type="file" id="f-banner-photo" accept="image/*">
+            </label>
+            <div>
+              <p class="logo-text" id="banner-photo-text">No banner photo yet, so your first product photo is used.</p>
+              <button class="btn ghost small" id="banner-photo-remove" hidden>Remove banner photo</button>
+            </div>
+          </div>
+          <p class="error" id="banner-photo-error" hidden></p>
+          <div class="choice-pair"><div data-choice="align"></div><div data-choice="height"></div></div>
+          <label class="check toggle"><input type="checkbox" data-design-flag="heroArt"> Show product photos beside the banner title <small>(Boutique and Studio styles)</small></label>
+          <label class="check toggle"><input type="checkbox" data-design-flag="trust"> Show the facts strip under the banner</label>
+
+          <h3 class="sub-head">Floating bar</h3>
+          <p class="hint top">The bar that stays at the top of the screen while buyers scroll.</p>
+          <div data-choice="bar"></div>
+          <p class="label-like" id="bar-items-label">Show in the bar</p>
+          <div class="bar-items" id="bar-items" role="group" aria-labelledby="bar-items-label"></div>
+          <label for="f-announce">Announcement line <span class="optional">optional</span></label>
+          <input type="text" id="f-announce" maxlength="80" placeholder="Free delivery this week">
+          <p class="hint">One short line above the bar, for news or offers. Leave it empty to hide it.</p>
+          <label class="check toggle"><input type="checkbox" data-design-flag="announcePin"> Keep the announcement on screen while scrolling</label>
+
+          <h3 class="sub-head">Logo</h3>
+          <div data-choice="logo"></div>
+          <div data-choice="logoShape"></div>
+          <p class="hint" id="logo-none-hint" hidden>Add a logo in Look (step 3) to see these choices on the page.</p>
+
+          <h3 class="sub-head">Products and buttons</h3>
+          <div data-choice="photoShape"></div>
+          <div class="choice-pair"><div data-choice="phoneCols"></div><div data-choice="buttons"></div></div>
+
+          <h3 class="sub-head">Page style</h3>
+          <div data-choice="look"></div>
+          <p class="hint">Auto uses the style made for your shop type. Boutique is quiet and premium, Studio is bold with heavy outlines, Modern is soft and rounded.</p>
+
+          <button class="btn ghost small reset-layout" id="layout-reset">Reset layout to the starting choices</button>
+        </section>
+
         <section class="group" id="g-sections" aria-labelledby="h-sections">
-          <div class="group-head"><span class="num" aria-hidden="true">05</span><div><h2 id="h-sections">Page sections</h2><p class="group-sub">Turn parts of the page on or off and change their order.</p></div></div>
+          <div class="group-head"><span class="num" aria-hidden="true">06</span><div><h2 id="h-sections">Page sections</h2><p class="group-sub">Turn parts of the page on or off and change their order.</p></div></div>
           <ul class="section-list" id="section-list"></ul>
         </section>
 
         <section class="group" id="g-faq" aria-labelledby="h-faq">
-          <div class="group-head"><span class="num" aria-hidden="true">06</span><div><h2 id="h-faq">FAQ questions</h2><p class="group-sub">Answer what buyers always ask, like shipping or booking.</p></div></div>
+          <div class="group-head"><span class="num" aria-hidden="true">07</span><div><h2 id="h-faq">FAQ questions</h2><p class="group-sub">Answer what buyers always ask, like shipping or booking.</p></div></div>
           <div id="faq-list"></div>
           <button class="btn ghost small" id="faq-add">+ Add question</button>
         </section>
 
         <section class="group" id="g-backup" aria-labelledby="h-backup">
-          <div class="group-head"><span class="num" aria-hidden="true">07</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Keep a copy.</p></div></div>
+          <div class="group-head"><span class="num" aria-hidden="true">08</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Keep a copy.</p></div></div>
           <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
           <p class="hint" id="meter-text"></p>
           <p class="hint">Export a backup file regularly, and before clearing browser data.</p>
@@ -309,6 +359,7 @@
   <script src="js/buyer.js"></script>
   <script src="js/render.js"></script>
   <script src="js/products-ui.js"></script>
+  <script src="js/design-ui.js"></script>
   <script src="js/backup-ui.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/demo-more.js"></script>

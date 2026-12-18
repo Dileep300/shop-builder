@@ -81,6 +81,12 @@ const ShopRender = (function () {
 
   function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
   function page(shop) { return typeOf(shop).page || {}; }
+  // The seller's layout choices (Layout section in the editor), with defaults filled in.
+  function design(shop) { return Object.assign(ShopConfig.designDefaults(), shop.design); }
+  // The page look: the seller's pick, or the one that comes with the shop type.
+  function lookOf(shop) { const l = design(shop).look; return l && l !== "auto" ? l : (page(shop).look || "modern"); }
+  // Where the logo shows: "bar", "banner", both or neither.
+  function logoIn(shop, where) { const l = design(shop).logo; return !!shop.logo && (l === "both" || l === where); }
 
   // Words for the cart. Tattoos say "Booking list" instead of "Cart" (config page.cart).
   function cartWords(shop) {
@@ -127,26 +133,40 @@ const ShopRender = (function () {
     return keys.map(k => p.fields && p.fields[k]).filter(Boolean).map(short).join(" · ");
   }
 
-  // ---------- top bar (sticks to the top while scrolling) ----------
+  // ---------- floating top bar (sticks to the top while scrolling) ----------
+  // The seller picks what it shows (Layout > Floating bar), and can add a one-line
+  // announcement that either stays on screen with the bar or scrolls away.
+  function announce(shop) {
+    const text = design(shop).announce.trim();
+    return text ? `<p class="announce">${esc(text)}</p>` : "";
+  }
+
   function topbar(shop) {
-    const logo = shop.logo ? `<img class="mini-logo" src="${esc(shop.logo)}" alt="">` : "";
+    const d = design(shop), show = d.barItems;
+    const logo = show.logo && logoIn(shop, "bar") ? `<img class="mini-logo" src="${esc(shop.logo)}" alt="">` : "";
+    const name = show.name ? `<span>${esc(shop.name)}</span>` : `<span class="sr-only">${esc(shop.name)}</span>`;
     const saved = ShopBuyer.wishCount(shop);
     const n = ShopBuyer.cartItems(shop).length;
     const w = cartWords(shop);
-    return `<header class="sbar">
-      <button type="button" class="sbar-brand" data-jump="top">${logo}<span>${esc(shop.name)}</span></button>
-      <div class="top-actions">
-        <button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="Show saved ${esc(itemWord(shop, 2))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>
-        <button type="button" class="ibtn" data-open-cart aria-label="${esc(w.title)}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>
-      </div>
-    </header>`;
+    let actions = "";
+    if (show.search && productsOn(shop) && shop.products.length >= 3) {
+      actions += `<button type="button" class="ibtn" data-jump="products" data-focus-search aria-label="Search ${esc(itemWord(shop, 2))}">${ICONS.search}</button>`;
+    }
+    if (show.message && canMessage(shop)) actions += `<button type="button" class="bar-msg" data-jump="contact">Message</button>`;
+    if (show.saved) actions += `<button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="Show saved ${esc(itemWord(shop, 2))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>`;
+    if (show.cart) actions += `<button type="button" class="ibtn" data-open-cart aria-label="${esc(w.title)}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>`;
+    const pinned = d.announcePin ? announce(shop) : "";
+    return `${d.announcePin ? "" : announce(shop)}<div class="sbar-wrap">${pinned}<header class="sbar">
+      <button type="button" class="sbar-brand" data-jump="top">${logo}${name}</button>
+      <div class="top-actions">${actions}</div>
+    </header></div>`;
   }
 
   // ---------- banner (hero) ----------
   // The art beside the title: an arched photo (boutique) or fanned flash cards (studio).
   function heroArt(shop, look) {
     const pics = shop.products.filter(p => p.photo && p.status !== "sold");
-    if (!pics.length || !productsOn(shop)) return "";
+    if (!pics.length || !productsOn(shop) || !design(shop).heroArt) return "";
     if (look === "studio") {
       return `<div class="hero-art fan" aria-hidden="true">${pics.slice(0, 3).map(p =>
         `<span class="flash"><img src="${esc(p.photo)}" alt=""></span>`).join("")}</div>`;
@@ -159,14 +179,24 @@ const ShopRender = (function () {
 
   function banner(shop) {
     const pg = page(shop);
-    const look = pg.look || "modern";
-    const logo = shop.logo && look !== "studio" ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
+    const look = lookOf(shop);
+    // The studio look normally leaves the logo out of the banner; picking "Banner only"
+    // or "Bar and banner" on purpose still shows it.
+    const wantLogo = logoIn(shop, "banner") && (look !== "studio" || design(shop).logo !== "both");
+    const logo = wantLogo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
     let actions = "";
     if (productsOn(shop) && shop.products.length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
     if (canMessage(shop)) actions += jump("contact", "Message seller", "line");
     const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
     const words = esc(shop.name).split(" ").map(w => `<span>${w}</span>`).join(" ");
-    return `<section class="sec banner" data-section="top">
+    // Photo banner: the seller's banner photo, or else their first product photo.
+    let bg = "";
+    if (design(shop).banner === "photo") {
+      const first = shop.products.find(p => p.photo);
+      const src = design(shop).bannerPhoto || (first && first.photo);
+      if (src) bg = ` style="--hero-img:url('${esc(src)}')"`;
+    }
+    return `<section class="sec banner ${bg ? "has-photo" : ""}" data-section="top"${bg}>
       <div class="hero-copy">
         ${logo}
         <p class="kicker">${esc(pg.eyebrow || typeOf(shop).label)}</p>
@@ -176,7 +206,7 @@ const ShopRender = (function () {
         ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
       </div>
       ${heroArt(shop, look)}
-    </section>${look === "studio" ? ticker(shop) : ""}${trust(shop)}`;
+    </section>${look === "studio" ? ticker(shop) : ""}${design(shop).trust ? trust(shop) : ""}`;
   }
 
   // Studio look: a moving strip of design names under the hero (still if motion is off).
@@ -208,7 +238,7 @@ const ShopRender = (function () {
   }
 
   function productCard(shop, p, i) {
-    const look = page(shop).look;
+    const look = lookOf(shop);
     const sold = p.status === "sold";
     const saved = ShopBuyer.isSaved(p.id);
     const meta = metaLine(shop, p);
@@ -434,14 +464,19 @@ const ShopRender = (function () {
   function renderShop(shop) {
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
     const c = shop.colors;
-    const look = page(shop).look || "modern";
+    const look = lookOf(shop);
+    const d = design(shop);
+    // Layout choices become classes on the page; shop.css does the rest.
+    const classes = [`look-${look}`, `banner-${d.banner}`, `align-${d.align}`, `height-${d.height}`, `bar-${d.bar}`,
+      `logo-${d.logoShape}`, `photo-${d.photoShape}`, `cols-${d.phoneCols}`, `btn-${d.buttons}`,
+      d.announce.trim() && d.announcePin ? "has-announce" : ""].join(" ");
     const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id])
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
     const foot = `<footer class="shop-foot"><span>© ${esc(shop.name)}</span><span>Made with Shop Builder</span></footer>`;
-    return `<div class="shop look-${look}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
+    return `<div class="shop ${classes}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
   return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };

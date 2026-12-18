@@ -198,6 +198,44 @@ const ShopConfig = {
     { id: "contact", label: "Contact" }
   ],
 
+  // ---- Banner and layout choices (editor section "Layout") ----
+  // Every choice the seller can make about how the page is laid out. The editor
+  // builds its buttons from this list and store.js checks saved values against it,
+  // so adding an option here is all it takes. "auto" = what the shop type does.
+  DESIGN_CHOICES: [
+    { key: "banner", label: "Banner style", visual: true, options: [
+      ["solid", "Solid colour"], ["gradient", "Gradient"], ["photo", "Photo"], ["light", "Light"]] },
+    { key: "align", label: "Banner text", options: [["center", "Centred"], ["left", "Left"]] },
+    { key: "height", label: "Banner height", options: [["compact", "Compact"], ["normal", "Normal"], ["tall", "Tall"]] },
+    { key: "bar", label: "Floating bar style", options: [["glass", "Frosted"], ["solid", "Shop colour"], ["plain", "Plain"]] },
+    { key: "logo", label: "Logo placement", visual: true, options: [
+      ["both", "Bar and banner"], ["bar", "Bar only"], ["banner", "Banner only"], ["none", "Hidden"]] },
+    { key: "logoShape", label: "Logo shape", options: [["circle", "Circle"], ["rounded", "Rounded"], ["square", "Square"]] },
+    { key: "photoShape", label: "Product photo shape", options: [
+      ["auto", "Auto"], ["square", "Square"], ["portrait", "Tall"], ["landscape", "Wide"]] },
+    { key: "phoneCols", label: "Products per row on phones", options: [["2", "Two"], ["1", "One, bigger"]] },
+    { key: "buttons", label: "Button shape", options: [["auto", "Auto"], ["pill", "Pill"], ["rounded", "Rounded"], ["square", "Square"]] },
+    { key: "look", label: "Page style", options: [
+      ["auto", "Auto (by shop type)"], ["boutique", "Boutique"], ["studio", "Studio"], ["modern", "Modern"]] }
+  ],
+  // What the floating bar at the top of the page can show (on/off each).
+  BAR_ITEMS: [
+    { key: "logo", label: "Logo" }, { key: "name", label: "Shop name" }, { key: "search", label: "Search button" },
+    { key: "message", label: "Message button" }, { key: "saved", label: "Saved items" }, { key: "cart", label: "Cart" }
+  ],
+  // A brand-new shop starts with these (the page looks exactly as it did before).
+  DESIGN_DEFAULTS: {
+    banner: "solid", align: "center", height: "normal", bar: "glass", logo: "both", logoShape: "circle",
+    photoShape: "auto", phoneCols: "2", buttons: "auto", look: "auto",
+    heroArt: true,         // product photos beside the banner title (boutique and studio looks)
+    trust: true,           // the strip of facts under the banner
+    bannerPhoto: "",       // the seller's own banner photo; empty = use the first product photo
+    announce: "",          // one short line at the very top, like "Free delivery this week"
+    announcePin: true,     // keep that line on screen while scrolling (inside the floating bar)
+    barItems: { logo: true, name: true, search: false, message: false, saved: true, cart: true }
+  },
+  designDefaults() { return JSON.parse(JSON.stringify(ShopConfig.DESIGN_DEFAULTS)); },
+
   // Ready-made colour sets the seller can pick with one tap (Look section).
   THEMES: [
     { name: "Forest", colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" } },
@@ -280,6 +318,7 @@ const ShopConfig = {
       ],
       contact: { instagram: "", whatsapp: "" },
       sections: ShopConfig.SECTIONS.map(s => ({ id: s.id, enabled: true })),
+      design: ShopConfig.designDefaults(),   // banner, floating bar, logo and layout choices
       products: []
     };
   }
