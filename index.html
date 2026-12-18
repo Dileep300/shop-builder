@@ -21,6 +21,7 @@
     <div class="topbar-inner">
       <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shop Builder <span class="brand-tag">demo</span></span>
       <span class="status" id="save-status" role="status" aria-live="polite"></span>
+      <button class="btn small dash-btn" id="dash-btn" aria-pressed="false" hidden>Dashboard</button>
       <button class="btn outline" id="start-over" hidden>Start over</button>
     </div>
   </header>
@@ -300,6 +301,18 @@
       <button id="tab-preview" aria-pressed="false">Preview</button>
     </div>
   </div>
+  <!-- Seller dashboard (dashboard.js). Basic first version: real shop numbers,
+       clicks counted in this browser, and clearly labelled sample charts. -->
+  <main class="dash" id="dashboard" hidden aria-labelledby="dash-title">
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Seller dashboard <span class="pill-new">Early version</span></span>
+        <h1 id="dash-title" tabindex="-1">How <em id="dash-name">your shop</em> is doing</h1>
+        <p class="lede">Each part says where its numbers come from. Only the first two are real.</p>
+      </div>
+    </header>
+    <div id="dash-body"></div>
+  </main>
   </div>
 
   <input type="file" id="import-file" accept=".json,application/json" hidden>
@@ -316,5 +329,7 @@
   <script src="js/demo.js"></script>
   <script src="js/app.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>
