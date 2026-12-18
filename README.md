@@ -1,13 +1,15 @@
 # Shop Builder
 
+**▶ Open the live site: [dileep300.github.io/shop-builder](https://dileep300.github.io/shop-builder/)** (works on any phone or computer, nothing to install)
+
 A free website builder for small sellers on Instagram and TikTok who have no website.
-A seller picks a template for their product type (watches, clothing, shoes, general),
-customizes it, and gets a shop page. Buyers message the seller to buy.
+A seller picks a template for their product type (watches, clothing, shoes, tattoos, jewelry,
+beauty, handmade, home bakes or general), customizes it, and gets a shop page. Buyers message the seller to buy.
 
 | | |
 | --- | --- |
 | **Problem** | Many small sellers on Instagram and TikTok have no website, so buyers have no single page with prices, details and a way to ask to buy. |
-| **Who it's for** | Small sellers with no coding skills, selling watches, clothing, shoes or general items from their phone. |
+| **Who it's for** | Small sellers with no coding skills, selling things like watches, clothes, shoes, tattoos, jewelry, beauty products, handmade goods or home bakes from their phone. |
 | **What I built** | A free, phone-friendly shop builder: pick a product type, add products, and buyers tap one button to message the seller on WhatsApp or Instagram. |
 | **Where it stands** | Version 1 demo is live. Next: test with real sellers and add a public shop link (see [LATER.md](LATER.md)). |
 
@@ -26,29 +28,33 @@ customizes it, and gets a shop page. Buyers message the seller to buy.
 </p>
 
 **Status:** Version 1 demo, finished. No login, no payments. Data is saved in the browser only.
-**Live demo:** https://dileep300.github.io/shop-builder/ (tap **Load demo shop** to see a finished, made-up watch shop).
+**Live site:** [dileep300.github.io/shop-builder](https://dileep300.github.io/shop-builder/). Every shop type has a **See a demo shop** link under its tile that opens a finished, made-up shop.
 
 ## What it does
 
-1. Pick a product type: watches, clothing, shoes or general. Each type asks for different product details.
+1. Pick a product type: watches, clothing, shoes, tattoos, jewelry, beauty, handmade, home bakes or general. Each type asks for different product details and has its own demo shop.
 2. Customize the shop: name, logo, colors, font, banner text, about text, FAQ and contact details.
 3. Turn page sections on or off and move them up or down with buttons.
-4. Add, edit and delete products, each with a photo, name, price, details and Available/Sold.
-5. Watch a live preview that works on a phone screen.
-6. Buyers tap **Message seller**: WhatsApp opens with the message already typed; Instagram opens the chat and offers a **Copy message** button.
-7. Everything saves in the browser. Export and Import backup files keep it safe.
+4. Add, edit and delete products, each with up to 5 photos (buyers swipe through them on the card), name, price, details and Available/Sold.
+5. Choose the layout: banner style, what the floating top bar shows, an announcement line, logo placement, product layout, and a ⋯ corner menu for About, FAQ and How to buy.
+6. See a basic seller dashboard: real numbers from the shop, clicks counted in this browser, and clearly labelled sample charts.
+7. Watch a live preview on a phone or laptop frame.
+8. Buyers tap **Message seller**: WhatsApp opens with the message already typed; Instagram opens the chat and offers a **Copy message** button.
+9. Everything saves in the browser. Export and Import backup files keep it safe.
 
 All shops, brands, products, names and pictures in the demo are made up. The watch pictures are drawn by the code itself, so there are no photos to license.
 
 ## How to run
 
-Open a Terminal in this folder and run:
+**Just want to use it?** Open the live site: [dileep300.github.io/shop-builder](https://dileep300.github.io/shop-builder/). No setup needed.
+
+**Running it on your own computer (for editing the code):** open a Terminal in this folder and run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 in your browser. Press Ctrl+C in the Terminal to stop.
+Then type `localhost:8000` into your browser's address bar. This address only works on your own computer, and only while that Terminal command is running. Press Ctrl+C in the Terminal to stop.
 
 ## Tech
 
@@ -71,6 +77,11 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M12 Editor redesign: the screen after picking a shop type now has a heading with the shop's name, a progress card ("2 of 4 main steps done" with a Next button), a steps column that ticks off Basics, Products, Look and Contact, a friendly empty state, product cards with Available/Sold labels, a photo tile instead of the browser's file button, a two-column product editor, a green price-guide card for tattoos, one-tap colour sets and font cards, a starting look per shop type, and a floating Edit/Preview switch on phones. Plain CSS and JavaScript; all movement turns off for reduced motion
 - [x] M13 Buyer shop page upgrade: each shop type gets its own look (a quiet "boutique" for watches, a "flash sheet" studio for tattoos with numbered designs and fanned flash cards, a soft "modern" look for the rest), a sticky top bar, a fact-only trust strip, and smaller product cards. New buyer features: **Add to cart** with a cart panel, a total and an optional note, sent to the seller as one WhatsApp message (or copied for Instagram), since there is no backend or online payment; a **product pop-up** with a big photo and all details; **search, filter buttons, Available only and sort**; a **heart (saved items)**; a **Share** button; and an **Open full page** button in the editor so the shop can be seen as a full website on a computer. Cart and saved items stay in the buyer's browser only. Screenshots in `docs/screenshots/shop/`
 - [x] M14 Phone / Laptop preview: a switch above the live preview lets the seller choose the device. Laptop draws the shop at a real laptop width (1280 px) inside a laptop frame, shrunk to fit, so the wide layout buyers get on a computer is visible while editing. The choice is remembered in the browser; Open full page still shows it at real size. Screenshots in `docs/screenshots/preview/`
+- [x] M15 Multiple photos per product: up to 5 photos each, reorder or remove them in the editor, and buyers swipe through them right on the shop card (plain CSS scroll-snap), with dots, mouse arrows and thumbnails in the product pop-up
+- [x] M16 More shop types and a demo for every type: Jewelry, Beauty, Handmade and Home bakes, and a **See a demo shop** link under every type tile (9 made-up demo shops, pictures drawn by the code)
+- [x] M17 Banner and layout options: banner style (solid, gradient, photo, light), text position and height, floating bar style and contents, an announcement line, logo placement and shape, product photo shape, products per row on phones, button shape and page style
+- [x] M18 Basic seller dashboard: real shop numbers and a listing checklist, clicks counted in this browser only, and sample charts clearly marked as sample data until shops are online
+- [x] M19 Corner menu: About, FAQ and How to buy move into a ⋯ button in a corner the seller picks (or Off to keep them on the page)
 
 ## How the code is organised
 
@@ -82,7 +93,9 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
 - `js/backup-ui.js`: the storage meter and the Export / Import buttons.
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
-- `js/demo.js`: builds the made-up demo shops (watches and a tattoo artist) and draws their pictures.
+- `js/demo.js`: builds the made-up watch and tattoo demo shops and draws their pictures. `js/demo-more.js`: the other 7 demo shops.
+- `js/design-ui.js`: the Banner and layout part of the edit screen (choices come from `ShopConfig.DESIGN_CHOICES`).
+- `js/stats.js` and `js/dashboard.js`: counts buyer clicks in this browser and draws the seller dashboard.
 - `js/motion.js`: the start screen's movement. Runs only if the device does not ask for reduced motion.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen.
