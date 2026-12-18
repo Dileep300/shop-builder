@@ -36,6 +36,25 @@ const ShopMessage = (function () {
     return "Hi " + shop.name + "! I found your shop and have a question.";
   }
 
+  // The message for a whole cart: one line per item, the total, and the buyer's note.
+  // verb is "order" for most shops and "book" for tattoos (from config page.cart).
+  function orderText(shop, items, note, verb) {
+    const lines = items.map((p, i) => (i + 1) + ". " + p.name + " (" + ShopConfig.formatPrice(p.price) + ")");
+    const total = items.reduce((sum, p) => sum + Number(p.price || 0), 0);
+    let msg = "Hi " + shop.name + "! I'd like to " + (verb || "order") + ":\n" + lines.join("\n") +
+      "\nTotal: " + ShopConfig.formatPrice(total);
+    if (note && note.trim()) msg += "\nNote: " + note.trim();
+    return msg + (verb === "book" ? "\nWhat dates do you have free?" : "\nIs everything still available?");
+  }
+
+  // Text for the Share button. There is no public shop link yet (see LATER.md),
+  // so we share the item and the seller's WhatsApp or Instagram link instead.
+  function shareText(shop, product) {
+    const where = whatsappUrl(shop, text(shop, product)) || instagramUrl(shop);
+    return product.name + " (" + ShopConfig.formatPrice(product.price) + ") from " + shop.name +
+      (where ? ". Message the seller: " + where : "");
+  }
+
   function whatsappUrl(shop, message) {
     const n = cleanWhatsapp(shop.contact.whatsapp);
     return n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(message) : "";
@@ -79,5 +98,5 @@ const ShopMessage = (function () {
     });
   }
 
-  return { cleanWhatsapp, cleanInstagram, text, whatsappUrl, instagramUrl, copyText, bindCopy };
+  return { cleanWhatsapp, cleanInstagram, text, orderText, shareText, whatsappUrl, instagramUrl, copyText, bindCopy };
 })();

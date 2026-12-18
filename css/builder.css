@@ -417,7 +417,7 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 
 /* ---- Phone preview ---- */
 .preview-wrap { position: sticky; top: 1rem; align-self: start; }
-.preview-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 auto .8rem; max-width: 390px; }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 auto .8rem; max-width: 390px; }
 .preview-label { display: flex; align-items: center; gap: .45rem; margin: 0; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
 .preview-label .dot { width: 7px; height: 7px; border-radius: 50%; background: #2da44e; box-shadow: 0 0 0 3px rgba(45,164,78,.18); }
 .motion .preview-label .dot { animation: pulse 2s ease-in-out infinite; }
@@ -428,6 +428,21 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .phone::-webkit-scrollbar { display: none; }
 .motion .phone.flash { box-shadow: 0 30px 60px rgba(30,30,20,.18), 0 0 0 6px rgba(143,195,161,.55); transition-duration: .1s; }
 .tabs { display: none; }
+
+/* "Open full page": the preview fills the screen, like the real website on a computer */
+.full-open { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: .3rem .75rem; min-height: 34px;
+  font: inherit; font-size: .78rem; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.full-open:hover { border-color: var(--ink); }
+.full-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; height: 52px; box-sizing: border-box; padding: 0 .8rem 0 1rem;
+  background: #1b1b1b; color: #fff; font-size: .8rem; }
+.full-head p { margin: 0; display: flex; align-items: center; gap: .5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.full-head .dot { width: 7px; height: 7px; border-radius: 50%; background: #2da44e; flex: 0 0 auto; }
+.full-head .btn { background: #fff; color: #1b1b1b; border-color: #fff; }
+.full-head[hidden] { display: none; }
+body.full-shop { overflow: hidden; }
+body.full-shop .preview-wrap { position: fixed; inset: 0; z-index: 100; display: block !important; padding: 0 !important; background: #fff; animation: none !important; }
+body.full-shop .preview-bar, body.full-shop .tabs { display: none !important; }
+body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: calc(100dvh - 52px); min-height: 0; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---- Reveal the form cards when the builder opens ---- */
 .motion .builder:not([hidden]) .b-head > *, .motion .builder:not([hidden]) .group, .motion .builder:not([hidden]) .preview-wrap { animation: rise .6s var(--ease-out) both; }
@@ -481,6 +496,11 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
   .preview-wrap { position: static; padding: 0 0 1rem; }
   #shop-root .sec { scroll-margin-top: 1rem; }
   .phone { height: auto; max-height: none; min-height: 70vh; border-width: 6px; border-radius: 28px; }
+  /* "clip" (not "auto") so the phone frame is not its own scroll box here: the shop's
+     top bar, cart bar and pop-ups then stick to the real screen while the page scrolls. */
+  body:not(.full-shop) .phone { overflow: clip; }
+  /* Lift the shop's cart bar above the floating Edit / Preview switch */
+  body:not(.full-shop) #shop-root .dock { bottom: 70px; }
   .btn { min-height: 44px; }
   .section-list button { width: 2.8rem; height: 2.8rem; }
   input[type=text], input[type=tel], input[type=number], select, textarea { font-size: 16px; }

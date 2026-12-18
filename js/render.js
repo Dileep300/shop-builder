@@ -1,6 +1,8 @@
 // render.js
-// ONE template for every product type. It takes a shop (plain data)
-// and returns the HTML for the shop page. Product fields come from config.js.
+// ONE template for every product type. It takes a shop (plain data) and returns the
+// HTML for the shop page buyers see. Product fields come from config.js, and so does
+// the page "look" (boutique, studio or modern), so each type feels made for it.
+// What the buyer is doing (cart, saved items, search, open pop-up) lives in buyer.js.
 
 const ShopRender = (function () {
   // Seller text goes into the page, so we must neutralise any HTML in it.
@@ -36,15 +38,50 @@ const ShopRender = (function () {
     return ratio >= 3 ? c.primary : c.text;
   }
 
+  // ---- small helpers ----
+  // Simple line icons, drawn here (no icon library needed).
+  const ICONS = {
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
+  };
+
+  function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
+  function page(shop) { return typeOf(shop).page || {}; }
+
+  // Words for the cart. Tattoos say "Booking list" instead of "Cart" (config page.cart).
+  function cartWords(shop) {
+    return Object.assign({ title: "Your cart", add: "Add to cart", added: "In cart", send: "Send order", verb: "order" },
+      page(shop).cart);
+  }
+
+  // "watch" -> "watches", "design" -> "designs"
+  function plural(word, n) {
+    if (n === 1) return word;
+    return /(s|x|ch|sh)$/.test(word) ? word + "es" : word + "s";
+  }
+  function itemWord(shop, n) { return plural(typeOf(shop).itemName || "item", n); }
+
   // Is the Contact section on, with at least one working Message link?
   function canMessage(shop) {
     const on = shop.sections.some(s => s.id === "contact" && s.enabled);
-    return on && !!(ShopMessage.whatsappUrl(shop, "") || ShopMessage.instagramUrl(shop));
+    return on && hasContact(shop);
+  }
+  // Is there a WhatsApp or Instagram to send a message or an order to?
+  function hasContact(shop) {
+    return !!(ShopMessage.whatsappUrl(shop, "") || ShopMessage.instagramUrl(shop));
   }
 
   function productsOn(shop) {
     return shop.sections.some(s => s.id === "products" && s.enabled);
   }
+
+  function available(shop) { return shop.products.filter(p => p.status !== "sold"); }
+
+  function total(items) { return items.reduce((s, p) => s + Number(p.price || 0), 0); }
 
   // Buttons that scroll to another section. They are buttons, not links,
   // so the page address never changes (app.js handles the click).
@@ -52,31 +89,172 @@ const ShopRender = (function () {
     return `<button type="button" class="hbtn ${cls}" data-jump="${target}">${label}</button>`;
   }
 
+  // Short line under a product name, from the type's cardFields (e.g. "Marlowe · 1968").
+  // "Small (2 to 4 in)" is shortened to "Small" so it fits on a card.
+  function short(v) { return String(v).replace(/\s*\(.*\)$/, ""); }
+  function metaLine(shop, p) {
+    const keys = page(shop).cardFields || [];
+    return keys.map(k => p.fields && p.fields[k]).filter(Boolean).map(short).join(" · ");
+  }
+
+  // ---------- top bar (sticks to the top while scrolling) ----------
+  function topbar(shop) {
+    const logo = shop.logo ? `<img class="mini-logo" src="${esc(shop.logo)}" alt="">` : "";
+    const saved = ShopBuyer.wishCount(shop);
+    const n = ShopBuyer.cartItems(shop).length;
+    const w = cartWords(shop);
+    return `<header class="sbar">
+      <button type="button" class="sbar-brand" data-jump="top">${logo}<span>${esc(shop.name)}</span></button>
+      <div class="top-actions">
+        <button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="Show saved ${esc(itemWord(shop, 2))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>
+        <button type="button" class="ibtn" data-open-cart aria-label="${esc(w.title)}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>
+      </div>
+    </header>`;
+  }
+
+  // ---------- banner (hero) ----------
+  // The art beside the title: an arched photo (boutique) or fanned flash cards (studio).
+  function heroArt(shop, look) {
+    const pics = shop.products.filter(p => p.photo && p.status !== "sold");
+    if (!pics.length || !productsOn(shop)) return "";
+    if (look === "studio") {
+      return `<div class="hero-art fan" aria-hidden="true">${pics.slice(0, 3).map(p =>
+        `<span class="flash"><img src="${esc(p.photo)}" alt=""></span>`).join("")}</div>`;
+    }
+    if (look === "boutique") {
+      return `<div class="hero-art arch" aria-hidden="true"><img src="${esc(pics[0].photo)}" alt=""></div>`;
+    }
+    return "";
+  }
+
   function banner(shop) {
-    const logo = shop.logo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
-    const available = shop.products.filter(p => p.status !== "sold").length;
-    const count = productsOn(shop) && shop.products.length
-      ? `<p class="hero-meta">${available} ${available === 1 ? "item" : "items"} available</p>`
-      : "";
+    const pg = page(shop);
+    const look = pg.look || "modern";
+    const logo = shop.logo && look !== "studio" ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
     let actions = "";
-    if (productsOn(shop) && shop.products.length) actions += jump("products", "See products", "solid");
+    if (productsOn(shop) && shop.products.length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
     if (canMessage(shop)) actions += jump("contact", "Message seller", "line");
-    return `<section class="sec banner">
-      ${logo}
-      <h1>${esc(shop.name)}</h1>
-      ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
-      ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
-      ${count}
+    const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
+    const words = esc(shop.name).split(" ").map(w => `<span>${w}</span>`).join(" ");
+    return `<section class="sec banner" data-section="top">
+      <div class="hero-copy">
+        ${logo}
+        <p class="kicker">${esc(pg.eyebrow || typeOf(shop).label)}</p>
+        <h1>${words}</h1>
+        ${ornament}
+        ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
+        ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
+      </div>
+      ${heroArt(shop, look)}
+    </section>${look === "studio" ? ticker(shop) : ""}${trust(shop)}`;
+  }
+
+  // Studio look: a moving strip of design names under the hero (still if motion is off).
+  function ticker(shop) {
+    const names = shop.products.map(p => esc(p.name));
+    if (names.length < 2 || !productsOn(shop)) return "";
+    const run = names.map(n => `<span>${n}</span><i>✦</i>`).join("");
+    return `<div class="ticker" aria-hidden="true"><div class="ticker-run">${run}${run}</div></div>`;
+  }
+
+  // Facts only (never invented claims): stock count, how to reach the seller, no sign-up.
+  function trust(shop) {
+    if (!productsOn(shop) || !shop.products.length) return "";
+    const n = available(shop).length;
+    const chips = [`<li><strong>${n}</strong> ${esc(itemWord(shop, n))} available</li>`];
+    if (ShopMessage.whatsappUrl(shop, "")) chips.push("<li>Replies on WhatsApp</li>");
+    if (ShopMessage.instagramUrl(shop)) chips.push("<li>DMs open on Instagram</li>");
+    chips.push("<li>Order by message, no sign-up</li>");
+    return `<ul class="trust" aria-label="About this shop">${chips.join("")}</ul>`;
+  }
+
+  // ---------- products ----------
+  function addButton(shop, p, cls) {
+    const w = cartWords(shop);
+    if (p.status === "sold") return `<button type="button" class="${cls}" disabled>Sold</button>`;
+    const on = ShopBuyer.inCart(p.id);
+    const label = on ? ICONS.check + esc(w.added) : esc(w.add);
+    return `<button type="button" class="${cls} ${on ? "on" : ""}" data-add="${esc(p.id)}" aria-pressed="${on}">${label}</button>`;
+  }
+
+  function productCard(shop, p, i) {
+    const look = page(shop).look;
+    const sold = p.status === "sold";
+    const saved = ShopBuyer.isSaved(p.id);
+    const meta = metaLine(shop, p);
+    const ff = page(shop).filterField;
+    const search = [p.name, p.details].concat(Object.values(p.fields || {})).join(" ").toLowerCase();
+    const num = look === "studio" ? `<em class="num-tag">No. ${String(i + 1).padStart(2, "0")}</em>` : "";
+    return `<article class="card ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}" data-index="${i}" data-price="${Number(p.price) || 0}"
+        data-group="${esc(ff && p.fields ? p.fields[ff] || "" : "")}" data-search="${esc(search)}" data-sold="${sold}">
+      <div class="photo">
+        <button type="button" class="photo-btn" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}">
+          ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : "<span>No photo</span>"}
+        </button>
+        ${sold ? '<em class="tag">Sold</em>' : num}
+        <button type="button" class="heart ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}" aria-label="Save ${esc(p.name)}">${ICONS.heart}</button>
+      </div>
+      <div class="card-body">
+        <h3><button type="button" class="name-btn" data-view="${esc(p.id)}">${esc(p.name)}</button></h3>
+        ${meta ? `<p class="meta">${esc(meta)}</p>` : ""}
+        <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
+        ${addButton(shop, p, "add")}
+      </div>
+    </article>`;
+  }
+
+  // Search, filter buttons, "Available only" and sort. Only when there is something to sort.
+  function tools(shop) {
+    if (shop.products.length < 3) return "";
+    const ui = ShopBuyer.ui;
+    const ff = page(shop).filterField;
+    const values = [];
+    if (ff) shop.products.forEach(p => { const v = p.fields && p.fields[ff]; if (v && !values.includes(v)) values.push(v); });
+    const chips = values.length > 1
+      ? `<div class="chips" role="group" aria-label="Filter">${["", ...values].map(v =>
+          `<button type="button" class="fchip" data-chip="${esc(v)}" aria-pressed="${ui.chip === v}">${v ? esc(short(v)) : "All"}</button>`).join("")}</div>`
+      : "";
+    const sorts = [["featured", "Featured"], ["low", "Lowest price"], ["high", "Highest price"], ["name", "A to Z"]];
+    return `<div class="tools">
+      <label class="search">${ICONS.search}<span class="sr-only">Search</span>
+        <input type="search" data-q value="${esc(ui.q)}" placeholder="Search ${esc(itemWord(shop, 2))}" autocomplete="off"></label>
+      ${chips}
+      <div class="tools-row">
+        <label class="switch"><input type="checkbox" data-avail ${ui.avail ? "checked" : ""}><span class="track" aria-hidden="true"></span>Available only</label>
+        <label class="sort"><span class="sr-only">Sort by</span><select data-sort>${sorts.map(([v, t]) =>
+          `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      </div>
+    </div>`;
+  }
+
+  function products(shop) {
+    const n = shop.products.length;
+    const pg = page(shop);
+    const list = n
+      ? `<div class="grid">${shop.products.map((p, i) => productCard(shop, p, i)).join("")}</div>
+         <div class="no-match" hidden><p>Nothing matches. Try another word or filter.</p><button type="button" class="link-btn" data-reset>Show everything</button></div>`
+      : `<p class="s-empty">No ${esc(itemWord(shop, 2))} yet. Check back soon.</p>`;
+    return `<section class="sec products" data-section="products">
+      <div class="sec-head"><div><p class="kicker">${esc(pg.collection || "Products")}</p>
+        <h2>${esc(typeOf(shop).productsHeading || typeOf(shop).label)}</h2></div>
+        ${n ? `<span class="sec-count" data-results aria-live="polite">${n} ${esc(itemWord(shop, n))}</span>` : ""}</div>
+      ${tools(shop)}
+      ${list}
     </section>`;
   }
 
-  // Three short steps so buyers know there is no checkout: they message the seller.
-  function howToBuy() {
-    return `<ol class="steps" aria-label="How to buy">
-      <li><span class="step-num">1</span>Pick an item you like</li>
-      <li><span class="step-num">2</span>Tap Message seller</li>
-      <li><span class="step-num">3</span>Agree on price and delivery in the chat</li>
-    </ol>`;
+  // ---------- about, faq, contact ----------
+  function about(shop) {
+    const logo = shop.logo ? `<img class="about-logo" src="${esc(shop.logo)}" alt="">` : "";
+    return `<section class="sec about" data-section="about"><div class="about-card">${logo}
+      <div><p class="kicker">${esc(page(shop).about || "About")}</p><h2>About ${esc(shop.name)}</h2><p class="about-text">${esc(shop.aboutText)}</p></div></div></section>`;
+  }
+
+  function faq(shop) {
+    const items = shop.faq.filter(f => f.q || f.a).map(f =>
+      `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+    const body = items || "<p class='s-empty'>No questions yet.</p>";
+    return `<section class="sec faq" data-section="faq"><p class="kicker">Good to know</p><h2>Questions</h2><div class="faq-list">${body}</div></section>`;
   }
 
   // The Message links for the whole shop (product = null) or for one product.
@@ -95,56 +273,119 @@ const ShopRender = (function () {
     return html;
   }
 
-  function productCard(shop, p) {
-    const typeCfg = ShopConfig.PRODUCT_TYPES[shop.type];
-    const rows = typeCfg.fields.map(f => {
-      const v = p.fields && p.fields[f.key];
-      return v ? `<li><span>${esc(f.label)}</span> ${esc(v)}</li>` : "";
-    }).join("");
-    const sold = p.status === "sold";
-    const buttons = sold ? "" : messageButtons(shop, p);
-    return `<article class="card ${sold ? "is-sold" : ""}">
-      <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span>No photo</span>"}${sold ? '<em class="tag">Sold</em>' : ""}</div>
-      <div class="card-body">
-        <h3>${esc(p.name)}</h3>
-        <div class="price-row"><p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>${sold ? "" : '<span class="stock">Available</span>'}</div>
-        ${rows ? `<ul class="details">${rows}</ul>` : ""}
-        ${p.details ? `<p class="notes">${esc(p.details)}</p>` : ""}
-        ${buttons ? `<details class="msg"><summary>Message seller</summary>${buttons}</details>` : ""}
-      </div>
-    </article>`;
-  }
-
-  function products(shop) {
-    const n = shop.products.length;
-    const list = n
-      ? `<div class="grid">${shop.products.map(p => productCard(shop, p)).join("")}</div>`
-      : "<p class='empty'>No products yet. Check back soon.</p>";
-    const steps = n && canMessage(shop) ? howToBuy() : "";
-    return `<section class="sec products" data-section="products">
-      <div class="sec-head"><h2>${esc(ShopConfig.PRODUCT_TYPES[shop.type].productsHeading || "Products")}</h2>${n ? `<span class="sec-count">${n} ${n === 1 ? "item" : "items"}</span>` : ""}</div>
-      ${steps}
-      ${list}
-    </section>`;
-  }
-
-  function about(shop) {
-    return `<section class="sec about" data-section="about"><div class="about-card"><h2>About</h2><p>${esc(shop.aboutText)}</p></div></section>`;
-  }
-
-  function faq(shop) {
-    const items = shop.faq.filter(f => f.q || f.a).map(f =>
-      `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
-    const body = items || "<p class='empty'>No questions yet.</p>";
-    return `<section class="sec faq" data-section="faq"><h2>FAQ</h2><div class="faq-list">${body}</div></section>`;
+  // Three short steps so buyers know there is no online payment: they message the seller.
+  function howToBuy(shop) {
+    const w = cartWords(shop);
+    return `<ol class="steps" aria-label="How ordering works">
+      <li><span class="step-num">1</span>${esc(w.add)}</li>
+      <li><span class="step-num">2</span>${esc(w.send)} by message</li>
+      <li><span class="step-num">3</span>Agree on payment and delivery in the chat</li>
+    </ol>`;
   }
 
   function contact(shop) {
     const buttons = messageButtons(shop, null);
     const body = buttons
-      ? `<p class="contact-lead">Have a question or want to buy? Send a message and the seller will reply in the chat.</p>${buttons}`
-      : "<p class='empty'>No contact details yet.</p>";
-    return `<section class="sec contact" data-section="contact"><div class="contact-card"><h2>Contact</h2>${body}</div></section>`;
+      ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
+         ${shop.products.length ? howToBuy(shop) : ""}<div class="contact-btns">${buttons}</div>`
+      : "<p class='s-empty'>No contact details yet.</p>";
+    return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(shop.name)}</h2>${body}</div></section>`;
+  }
+
+  // ---------- cart bar, cart panel and product pop-up ----------
+  // The bar at the bottom of the screen once something is in the cart.
+  function dock(shop) {
+    const items = ShopBuyer.cartItems(shop);
+    if (!items.length) return `<div class="dock" hidden></div>`;
+    const w = cartWords(shop);
+    return `<div class="dock"><button type="button" class="dock-btn" data-open-cart>
+      <span class="dock-count">${items.length}</span>
+      <span class="dock-text">${esc(w.title)} · <strong>${esc(ShopConfig.formatPrice(total(items)))}</strong></span>
+      <span class="dock-go">View <span aria-hidden="true">→</span></span></button></div>`;
+  }
+
+  // The order buttons in the cart. app.js/buyer.js rebuilds them when the note changes.
+  function sendButtons(shop) {
+    const w = cartWords(shop);
+    const items = ShopBuyer.cartItems(shop);
+    const msg = ShopMessage.orderText(shop, items, ShopBuyer.ui.note, w.verb);
+    const wa = ShopMessage.whatsappUrl(shop, msg);
+    const ig = ShopMessage.instagramUrl(shop);
+    let html = "";
+    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener">${esc(w.send)} on WhatsApp</a>`;
+    if (ig) html += `<button type="button" class="mbtn ${wa ? "alt" : ""}" data-copy="${esc(msg)}">Copy ${w.verb === "book" ? "request" : "order"} for Instagram</button>
+      <a class="mbtn alt" href="${esc(ig)}" target="_blank" rel="noopener">Open Instagram chat</a>
+      <p class="mnote">Instagram cannot pre-fill text: copy first, then paste it in the chat.</p>`;
+    if (!html) html = `<p class="mnote">The seller has not added WhatsApp or Instagram yet, so this cannot be sent.</p>`;
+    return html;
+  }
+
+  function cartPanel(shop) {
+    const w = cartWords(shop);
+    const items = ShopBuyer.cartItems(shop);
+    let body;
+    if (!items.length) {
+      body = `<div class="cart-empty">${ICONS.bag}<p>Nothing here yet.</p><button type="button" class="mbtn" data-close>Browse ${esc(itemWord(shop, 2))}</button></div>`;
+    } else {
+      const rows = items.map(p => `<li class="cline">
+        <span class="line-pic">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ""}</span>
+        <span class="line-name"><strong>${esc(p.name)}</strong>${metaLine(shop, p) ? `<small>${esc(metaLine(shop, p))}</small>` : ""}</span>
+        <span class="line-price">${esc(ShopConfig.formatPrice(p.price))}</span>
+        <button type="button" class="line-x" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ICONS.close}</button>
+      </li>`).join("");
+      body = `<ul class="lines">${rows}</ul>
+        <div class="total"><span>Total</span><strong>${esc(ShopConfig.formatPrice(total(items)))}</strong></div>
+        <p class="pay-note">No payment here. Your ${w.verb === "book" ? "request" : "order"} goes to the seller as a message, and you agree on payment and delivery in the chat.</p>
+        <label class="note"><span>Add a note (optional)</span>
+          <textarea data-note rows="2" maxlength="300" placeholder="${w.verb === "book" ? "Placement, size, days that suit you" : "Questions, delivery area, anything else"}">${esc(ShopBuyer.ui.note)}</textarea></label>
+        <div class="send" data-send>${sendButtons(shop)}</div>`;
+    }
+    return `<div class="sheet cart-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head"><h2 id="sheet-title" tabindex="-1">${esc(w.title)}</h2>
+        <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
+      <div class="sheet-body">${body}</div></div>`;
+  }
+
+  function productPanel(shop, p) {
+    const w = cartWords(shop);
+    const sold = p.status === "sold";
+    const saved = ShopBuyer.isSaved(p.id);
+    const rows = typeOf(shop).fields.map(f => {
+      const v = p.fields && p.fields[f.key];
+      return v ? `<div><dt>${esc(f.label)}</dt><dd>${esc(v)}</dd></div>` : "";
+    }).join("");
+    const ask = sold ? "" : messageButtons(shop, p);
+    return `<div class="sheet product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head"><span class="sheet-kicker ${sold ? "sold" : ""}">${sold ? "Sold" : "Available"}</span>
+        <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
+      <div class="sheet-body pd">
+        <div class="pd-photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span>No photo</span>"}</div>
+        <div class="pd-info">
+          <h2 id="sheet-title" tabindex="-1">${esc(p.name)}</h2>
+          <p class="pd-price">${esc(ShopConfig.formatPrice(p.price))}</p>
+          ${rows ? `<dl class="specs">${rows}</dl>` : ""}
+          ${p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
+          ${addButton(shop, p, "big-add")}
+          <div class="pd-row">
+            <button type="button" class="pill ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}">${ICONS.heart}<span>${saved ? "Saved" : "Save"}</span></button>
+            <button type="button" class="pill" data-share="${esc(p.id)}">${ICONS.share}<span>Share</span></button>
+          </div>
+          ${ask ? `<details class="msg"><summary>Ask about this ${esc(typeOf(shop).itemName || "item")}</summary>${ask}</details>` : ""}
+        </div>
+      </div></div>`;
+  }
+
+  // The layer that holds the open panel. It sticks to the top of the visible area.
+  function layer(shop) {
+    const o = ShopBuyer.ui.overlay;
+    let panel = "";
+    if (o && o.kind === "cart") panel = cartPanel(shop);
+    if (o && o.kind === "product") {
+      const p = shop.products.find(x => x.id === o.id);
+      if (p) panel = productPanel(shop, p);
+    }
+    if (!panel) return `<div class="layer"></div>`;
+    return `<div class="layer open"><div class="layer-inner"><div class="backdrop" data-close></div>${panel}</div></div>`;
   }
 
   const SECTION_RENDERERS = { banner, products, about, faq, contact };
@@ -153,14 +394,15 @@ const ShopRender = (function () {
   function renderShop(shop) {
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
     const c = shop.colors;
+    const look = page(shop).look || "modern";
     const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id])
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
-    const foot = `<footer class="shop-foot">${esc(shop.name)} · Made with Shop Builder</footer>`;
-    return `<div class="shop" style="${style}">${body}${foot}</div>`;
+    const foot = `<footer class="shop-foot"><span>© ${esc(shop.name)}</span><span>Made with Shop Builder</span></footer>`;
+    return `<div class="shop look-${look}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
-  return { renderShop };
+  return { renderShop, layer, dock, sendButtons, cartWords, itemWord };
 })();
