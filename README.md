@@ -16,7 +16,7 @@ beauty, handmade, home bakes or general), customizes it, and gets a shop page. B
 **30-second demo** ([watch the MP4](docs/demo/shop-builder-demo.mp4)):
 
 <p>
-  <img src="docs/demo/shop-builder-demo.gif" alt="A 30-second demo: pick what you sell, add products with a live phone preview, and a buyer taps Message seller" width="640">
+  <img src="docs/demo/shop-builder-demo.gif" alt="A 30-second demo: pick one of 9 shop types, open a demo shop, choose a starter look, add products with a live preview, switch between phone and laptop, swipe product photos, send a cart order on WhatsApp, open the corner menu, and see the seller dashboard" width="720">
 </p>
 
 <p>
@@ -86,6 +86,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M21 Starter looks: 3 complete looks per shop type (colours, heading font + text font, banner and layout), one tap each. New heading font picker with 5 extra free Google Fonts. [Screenshots](docs/screenshots/starter-looks/)
 - [x] M22 Plain and honest design: "Open" product cards (no box, name and price on one line), quieter Modern look (normal-case section labels with a small mark per shop type, plain facts strip, no hover lift), a footer signed with the shop name and contact links, and a plain-words tip that flags tired words like "curated" or "premium" in the seller's own text. [Screenshots](docs/screenshots/plain-design/)
 - [x] M23 Polish pass over all 9 demo shops and the editor (phone and laptop): the ⋯ button no longer covers the cart bar or the Edit/Preview switch on phones, long shop names wrap instead of being cut off, tattoo flash cards stay centred on phones and inside the page on tablets, and a starter look with one font shows its name once. No new features. [Before and after](docs/screenshots/polish/)
+- [x] M24 New 30-second demo video showing the current product: 9 shop types with demo shops, suggested design and starter looks, the editor with live preview, Phone / Laptop preview, photo swipe, cart with WhatsApp checkout, the ⋯ corner menu and the seller dashboard. Made with the free HyperFrames command-line tool from real screenshots of the demo shops
 
 ## How the code is organised
 
