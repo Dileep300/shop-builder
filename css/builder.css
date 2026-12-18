@@ -124,7 +124,7 @@ a.btn { display: inline-flex; align-items: center; gap: .45rem; text-decoration:
 .choose h2, .alt-card h3 { font-family: var(--serif); font-weight: 300; letter-spacing: -.015em; }
 .choose h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: .8rem 0 .3rem; }
 .sub { color: var(--muted); margin: 0; }
-.type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.6rem; text-align: left; }
+.type-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 1.6rem; text-align: left; }
 .type-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.2rem 2.8rem;
   cursor: pointer; display: flex; flex-direction: column; gap: .35rem; color: var(--ink); text-align: left; transition: border-color .15s, transform .15s, box-shadow .15s; }
 .type-card strong { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; letter-spacing: -.01em; }
@@ -145,6 +145,66 @@ a.btn { display: inline-flex; align-items: center; gap: .45rem; text-decoration:
 .alt-card p { margin: 0 0 1.1rem; color: var(--muted); }
 .alt-dark { background: var(--green); border-color: var(--green); color: #fff; }
 .alt-dark p { color: rgba(255,255,255,.8); }
+
+/* ---- Movement (motion.js adds .motion to <html> only if reduced motion is NOT asked for) ---- */
+/* Headline word that changes */
+.rot { display: inline-block; font-style: italic; color: var(--green); transition: opacity .26s var(--ease-out), transform .26s var(--ease-out), filter .26s; }
+.rot.out { opacity: 0; transform: translateY(.35em); filter: blur(4px); }
+
+/* Moving strip of shop types */
+.marquee { overflow: hidden; margin: 0 0 1rem; padding: .3rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-track { display: flex; width: max-content; }
+.marquee-group { display: flex; gap: .6rem; padding-right: .6rem; }
+.marquee-group span { font-family: var(--serif); font-size: 1.15rem; white-space: nowrap; padding: .35rem .95rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); }
+.marquee-group span:nth-child(4n+1) { background: var(--mint); border-color: var(--mint); }
+.marquee-group span:nth-child(4n+3) { background: var(--lilac); border-color: var(--lilac); }
+.motion .marquee-track { animation: slide 32s linear infinite; }
+.motion .marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* Colour tiles breathe in a slow wave and jump when the pointer passes */
+.motion .tiles span { animation: breathe 4s ease-in-out infinite; transform-origin: bottom; transition: transform .3s var(--ease-out); }
+.motion .tiles span:nth-child(odd) { animation-delay: -1s; }
+.motion .tiles span:nth-child(3n) { animation-delay: -2s; }
+.motion .tiles span:nth-child(4n) { animation-delay: -3s; }
+@keyframes breathe { 50% { filter: brightness(1.08) saturate(1.15); } }
+.motion .tiles span:hover { transform: scaleY(1.35); }
+.tiles { overflow: visible; }
+.tiles span { position: relative; }
+.tiles span:hover { z-index: 1; }
+.tiles span:first-child { border-radius: 10px 0 0 0; }
+.tiles span:nth-child(12) { border-radius: 0 10px 0 0; }
+.tiles span:nth-child(13) { border-radius: 0 0 0 10px; }
+.tiles span:last-child { border-radius: 0 0 10px 0; }
+
+/* Slide in on scroll */
+.motion .reveal { opacity: 0; translate: 0 24px; transition: opacity .7s var(--ease-out), translate .7s var(--ease-out); transition-delay: var(--delay, 0ms); }
+.motion .reveal.in { opacity: 1; translate: 0 0; }
+.motion .type-card.reveal { transition: opacity .7s var(--ease-out) var(--delay, 0ms), translate .7s var(--ease-out) var(--delay, 0ms), border-color .15s, transform .25s var(--ease-out), box-shadow .15s; }
+
+/* Cards tilt toward the pointer, with a soft light under it */
+.tilt { transform-style: preserve-3d; overflow: hidden; }
+.tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(143,195,161,.28), transparent 60%); }
+.alt-card.tilt { position: relative; }
+.alt-dark.tilt::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.16), transparent 60%); }
+.tilt:hover::after { opacity: 1; }
+.type-card.tilt:hover { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+.alt-card.tilt { transition: transform .25s var(--ease-out), box-shadow .25s; }
+.alt-card.tilt:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 14px 34px rgba(30,30,20,.12); }
+.demo-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* Price guide in the product editor (tattoos) */
+.guide { margin-top: 1rem; border: 1px dashed var(--line-strong); border-radius: 10px; padding: .8rem .9rem; background: #fff; }
+.guide-head { margin: 0 0 .4rem; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; font-size: .85rem; font-weight: 600; }
+.guide-head strong { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; letter-spacing: -.01em; color: var(--green); }
+.guide-head strong.pop { animation: pop .35s var(--ease-out); }
+@keyframes pop { 40% { transform: scale(1.15); } }
+.guide-parts { list-style: none; margin: 0 0 .7rem; padding: 0; font-size: .82rem; color: var(--muted); display: grid; gap: .15rem; }
+.guide-parts li { display: flex; justify-content: space-between; gap: .6rem; }
+.guide-parts b { font-family: var(--mono); font-weight: 400; color: var(--ink); }
 
 /* ---- Step 2: form on the left, phone preview on the right ---- */
 .workspace { display: grid; grid-template-columns: minmax(320px, 480px) 1fr; gap: 1.6rem; max-width: 1140px; margin: 1.2rem auto; padding: 0 1rem; }
@@ -272,5 +332,7 @@ input[type=file]::file-selector-button:hover { border-color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .reveal { opacity: 1 !important; translate: none !important; }
+  .tilt:hover, .tiles span:hover { transform: none !important; }
   .phone { scroll-behavior: auto; }
 }

@@ -43,6 +43,39 @@ const ShopConfig = {
       sample: { name: "Canvas high-tops", price: 45,
                 fields: { size: "9", brand: "Northpeak", condition: "Good" } }
     },
+    tattoos: {
+      label: "Tattoos",
+      productsHeading: "Designs",    // what the shop page calls this type's products
+      fields: [
+        { key: "style", label: "Style", input: "select",
+          options: ["Fine line", "Traditional", "Neo-traditional", "Blackwork", "Realism",
+                    "Lettering", "Geometric", "Watercolour"] },
+        // The four fields below have a "price" list: they drive the suggested price.
+        // "base" = a starting price in dollars, "times" = a multiplier on top of it.
+        { key: "tsize", label: "Size", input: "select", price: "base",
+          options: ["Tiny (under 2 in)", "Small (2 to 4 in)", "Medium (4 to 6 in)", "Large (6 to 10 in)",
+                    "Extra large (over 10 in)", "Half sleeve", "Full sleeve"],
+          prices: [80, 150, 250, 450, 700, 1200, 2200] },
+        { key: "placement", label: "Body area", input: "select", price: "times",
+          options: ["Forearm", "Upper arm", "Calf", "Thigh", "Wrist", "Back", "Chest",
+                    "Ankle", "Foot", "Hand or fingers", "Neck", "Ribs"],
+          prices: [1, 1, 1, 1, 1.05, 1.05, 1.15, 1.1, 1.2, 1.25, 1.25, 1.3] },
+        { key: "ink", label: "Ink", input: "select", price: "times",
+          options: ["Black only", "Black and grey", "One accent colour", "Full colour"],
+          prices: [1, 1.1, 1.2, 1.35] },
+        { key: "detail", label: "Detail level", input: "select", price: "times",
+          options: ["Simple", "Medium", "Highly detailed"],
+          prices: [1, 1.25, 1.6] },
+        { key: "hours", label: "Hours in the chair", input: "number" }
+      ],
+      priceHint: "Tattoo prices usually depend on size, body area, ink and detail. " +
+        "Fill those in and the shop suggests a price you can use or change.",
+      detailsLabel: "Notes for the buyer",
+      defaultBanner: "Custom and flash tattoos, booked by message",
+      sample: { name: "Moth flash", price: 180,
+                fields: { style: "Blackwork", tsize: "Small (2 to 4 in)", placement: "Forearm",
+                          ink: "Black only", detail: "Medium", hours: "2" } }
+    },
     general: {
       label: "General",
       fields: [],
@@ -87,6 +120,32 @@ const ShopConfig = {
   // Photos are shrunk to this size (longest side) and quality before saving.
   PRODUCT_PHOTO_SIZE: 900,
   PRODUCT_PHOTO_QUALITY: 0.75,
+
+  // Suggested price from the fields that have a "price" list (tattoos use this).
+  // Returns null if the type has no price guide or a "base" field is still empty.
+  // Example: Medium ($250) x Ribs (1.3) x Full colour (1.35) x Simple (1) = $438.75 -> $440.
+  suggestPrice(type, values) {
+    const priced = ShopConfig.PRODUCT_TYPES[type].fields.filter(f => f.price);
+    if (!priced.length) return null;
+    let total = null;
+    const parts = [];
+    for (const f of priced) {
+      const i = f.options.indexOf(values[f.key]);
+      if (f.price === "base") {
+        if (i < 0) return null;
+        total = (total || 0) + f.prices[i];
+        parts.push({ label: f.label, option: values[f.key], text: ShopConfig.formatPrice(f.prices[i]) });
+      }
+    }
+    for (const f of priced) {
+      const i = f.options.indexOf(values[f.key]);
+      if (f.price === "times" && i >= 0) {
+        total *= f.prices[i];
+        parts.push({ label: f.label, option: values[f.key], text: "x" + f.prices[i] });
+      }
+    }
+    return { price: Math.round(total / 5) * 5, parts };
+  },
 
   // Build a brand-new shop for a product type.
   createDefaultShop(type) {

@@ -59,6 +59,8 @@ function showBuilder() {
   $("start-over").hidden = false;
   fillForm();
   drawPreview();
+  // Play the shop's entrance once when the builder opens (not on every keystroke).
+  $("shop-root").firstElementChild.classList.add("enter");
   window.scrollTo(0, 0);
 }
 
@@ -103,9 +105,14 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   $("type-grid").appendChild(b);
 });
 
-// Demo: a finished, made-up watch shop.
+// Demos: a finished, made-up watch shop and a made-up tattoo artist.
 $("demo-btn").addEventListener("click", () => {
   shop = ShopDemo.create();
+  saveNow();
+  showBuilder();
+});
+$("demo-tattoo-btn").addEventListener("click", () => {
+  shop = ShopDemo.createTattoo();
   saveNow();
   showBuilder();
 });
