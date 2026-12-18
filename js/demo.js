@@ -24,7 +24,9 @@ const ShopDemo = (function () {
   }
 
   // Draw one watch and return it as a small JPEG (text) the shop can store.
-  function drawWatch(o) {
+  function drawWatch(o) { return watchCanvas(o).toDataURL("image/jpeg", 0.82); }
+
+  function watchCanvas(o) {
     const S = 600, cx = 300, cy = 300;
     const c = document.createElement("canvas");
     c.width = S; c.height = S;
@@ -138,6 +140,16 @@ const ShopDemo = (function () {
     x.fillStyle = shine;
     x.beginPath(); x.arc(cx - 40, cy - 50, 120, 0, TAU); x.fill();
 
+    return c;
+  }
+
+  // A close-up of the dial: draw the whole watch, then enlarge its middle.
+  // Gives each demo watch a second photo to swipe to.
+  function drawCloseUp(o) {
+    const full = watchCanvas(o);
+    const c = document.createElement("canvas");
+    c.width = 600; c.height = 600;
+    c.getContext("2d").drawImage(full, 120, 120, 360, 360, 0, 0, 600, 600);
     return c.toDataURL("image/jpeg", 0.82);
   }
 
@@ -200,7 +212,7 @@ const ShopDemo = (function () {
       name: w.name,
       price: w.price,
       status: w.status,
-      photo: drawWatch(w.art),
+      photos: [drawWatch(w.art), drawCloseUp(w.art)],
       details: w.details,
       fields: { brand: w.brand, year: w.year, condition: w.condition }
     }));

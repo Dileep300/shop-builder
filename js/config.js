@@ -154,6 +154,8 @@ const ShopConfig = {
   // Photos are shrunk to this size (longest side) and quality before saving.
   PRODUCT_PHOTO_SIZE: 900,
   PRODUCT_PHOTO_QUALITY: 0.75,
+  // Most photos one product can have. The first one is the cover (shown first on the card).
+  MAX_PHOTOS: 5,
 
   // Suggested price from the fields that have a "price" list (tattoos use this).
   // Returns null if the type has no price guide or a "base" field is still empty.

@@ -138,6 +138,30 @@
 .photo-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; font-size: .8rem; }
 .photo-btn > span { opacity: .6; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease-out); }
+/* Photo strip: swipe sideways through a product's photos (scroll-snap, no library) */
+.slides { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.slides::-webkit-scrollbar { display: none; }
+.photo-btn.slide { overflow: hidden; }
+.slides > .slide { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; user-select: none; }
+.dots { position: absolute; left: 50%; bottom: .5rem; transform: translateX(-50%); display: flex; gap: 5px; padding: 4px 6px;
+  border-radius: 999px; background: rgba(0,0,0,.28); pointer-events: none; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); transition: background .2s, transform .2s var(--ease-out); }
+.dots i.on { background: #fff; transform: scale(1.25); }
+.slide-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; background: var(--glass); color: var(--text);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); opacity: 0; transition: opacity .15s; }
+.slide-arrow svg { width: 18px; height: 18px; }
+.slide-arrow.prev { left: .4rem; }
+.slide-arrow.next { right: .4rem; }
+.slide-arrow:disabled { visibility: hidden; }
+/* Touch screens swipe, so the arrows only show for a mouse (on hover) or the keyboard. */
+@media (hover: hover) { .photo:hover .slide-arrow, .pd-photo:hover .slide-arrow { opacity: 1; } }
+.slide-arrow:focus-visible { opacity: 1; }
+.pd-photo .slide-arrow { width: 38px; height: 38px; }
+.pd-photo .dots { bottom: .7rem; }
+
 .tag, .num-tag { position: absolute; top: .55rem; left: .55rem; font-size: .66rem; font-weight: 700; font-style: normal; letter-spacing: .06em; text-transform: uppercase;
   padding: .2rem .5rem; border-radius: 999px; pointer-events: none; }
 .tag { background: #b42318; color: #fff; }
@@ -265,8 +289,13 @@
 .cart-empty p { opacity: .7; }
 
 /* Product details pop-up */
-.pd-photo { background: var(--soft); border-radius: calc(var(--radius) / 1.5); overflow: hidden; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.pd-photo { position: relative; background: var(--soft); border-radius: calc(var(--radius) / 1.5); overflow: hidden; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
 .pd-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-thumbs { display: flex; gap: .45rem; margin-top: .6rem; overflow-x: auto; scrollbar-width: none; }
+.pd-thumbs button { flex: 0 0 auto; width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: calc(var(--radius) / 2);
+  overflow: hidden; cursor: pointer; background: var(--soft); opacity: .65; transition: opacity .15s, border-color .15s; }
+.pd-thumbs button[aria-pressed="true"] { border-color: var(--accent); opacity: 1; }
+.pd-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pd-info h2 { margin: 1rem 0 .2rem; font-size: 1.55rem; overflow-wrap: anywhere; }
 .pd-info h2:focus { outline: none; }
 .pd-price { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 700; color: var(--accent); }
@@ -373,6 +402,8 @@
 .look-studio .dock-btn { box-shadow: 4px 4px 0 var(--text); }
 .look-studio .specs, .look-studio .pd-photo { border: 2px solid var(--text); border-radius: 0; }
 .look-studio .pd-photo img { padding: 6%; box-sizing: border-box; }
+.look-studio .pd-thumbs button { border-radius: 0; }
+.look-studio .pd-thumbs img { padding: 6%; box-sizing: border-box; }
 .look-studio .step-num { border-radius: 0; }
 
 /* =====================================================================
