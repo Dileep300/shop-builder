@@ -122,7 +122,7 @@ const ShopRender = (function () {
       : "<p class='empty'>No products yet. Check back soon.</p>";
     const steps = n && canMessage(shop) ? howToBuy() : "";
     return `<section class="sec products" data-section="products">
-      <div class="sec-head"><h2>Products</h2>${n ? `<span class="sec-count">${n} ${n === 1 ? "item" : "items"}</span>` : ""}</div>
+      <div class="sec-head"><h2>${esc(ShopConfig.PRODUCT_TYPES[shop.type].productsHeading || "Products")}</h2>${n ? `<span class="sec-count">${n} ${n === 1 ? "item" : "items"}</span>` : ""}</div>
       ${steps}
       ${list}
     </section>`;

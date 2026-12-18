@@ -101,6 +101,20 @@
 .shop details.msg[open] > :not(summary) { animation: shop-rise .3s var(--ease-out) both; }
 @keyframes shop-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* Entrance when the builder opens: sections rise in, product cards one after another */
+.shop.enter .sec { animation: shop-rise .55s var(--ease-out) both; }
+.shop.enter .sec:nth-child(2) { animation-delay: .08s; }
+.shop.enter .sec:nth-child(3) { animation-delay: .16s; }
+.shop.enter .card { animation: shop-pop .5s var(--ease-out) both; }
+.shop.enter .card:nth-child(2) { animation-delay: .1s; }
+.shop.enter .card:nth-child(3) { animation-delay: .18s; }
+.shop.enter .card:nth-child(4) { animation-delay: .26s; }
+.shop.enter .card:nth-child(5) { animation-delay: .34s; }
+.shop.enter .card:nth-child(n+6) { animation-delay: .42s; }
+@keyframes shop-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.shop.enter .logo { animation: shop-spin .8s var(--ease-out) both; }
+@keyframes shop-spin { from { opacity: 0; transform: rotate(-90deg) scale(.6); } to { opacity: 1; transform: none; } }
+
 /* ---- About ---- */
 .about-card { background: var(--tint); border-radius: var(--radius); padding: 1.3rem 1.2rem; }
 .about-card h2 { margin-bottom: .5rem; }

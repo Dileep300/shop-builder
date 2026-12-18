@@ -67,6 +67,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M8 UI/UX refresh: new start screen, numbered form cards with quick links, calmer colours and fonts
 - [x] M9 Shop page refresh: a banner with "See products" and "Message seller" buttons, a 3-step "How to buy" guide, cleaner product cards, and new About, FAQ and Contact styles that follow each seller's colours and font
 - [x] M10 Interactive polish: start screen with clear buttons, quick facts and a "How it works" section; product cards that lift on hover with an "Available" label; press feedback on every button; quick links that show where you are in the form; and a 30-second demo video (made with HyperFrames)
+- [x] M11 Tattoo shop type and more movement: a Tattoos type that asks for style, size, body area, ink, detail level and hours, with a suggested price that explains itself (size sets the starting price; body area, ink and detail multiply it); a made-up tattoo artist demo shop with drawn flash designs; and a livelier start screen (a headline word that changes, a moving strip of shop types, sections that slide in, cards that tilt toward the pointer). Plain CSS and JavaScript, no paid tools, and all movement turns off for reduced motion
 
 ## How the code is organised
 
@@ -77,7 +78,8 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
 - `js/backup-ui.js`: the storage meter and the Export / Import buttons.
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
-- `js/demo.js`: builds the made-up demo shop and draws its watch pictures.
+- `js/demo.js`: builds the made-up demo shops (watches and a tattoo artist) and draws their pictures.
+- `js/motion.js`: the start screen's movement. Runs only if the device does not ask for reduced motion.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen.
 
@@ -131,6 +133,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M7: Test on a real small phone width (320 px) and make tap targets big enough. Drawn images made by code avoid any photo licence worry.
 - M9: A shop page must look good in any colours a seller picks, so lines and soft fills are mixed from the seller's own text colour (`color-mix`) instead of fixed greys. Buttons that only scroll the page are buttons, not links, so the page address never changes.
 - M10: Component libraries such as 21st.dev are written for React and Tailwind, but the useful part is the layout and the motion, which plain CSS can copy. Every animation is switched off for people who ask their device for reduced motion. A demo video can be made from HTML too (HyperFrames renders a web page to MP4), so it reuses the real screenshots.
+- M11: A pricing rule can live in the config as data (a starting price per size, a multiplier per body area, ink and detail level), so a new type gets a price guide without new code. Showing the working ("Large $450 x Ribs 1.3 ...") makes a suggested price easier to trust. Movement should add meaning, not hide content: with reduced motion asked for, the page shows the same content standing still.
 
 ## Message button links (checked in the official docs)
 

@@ -147,10 +147,60 @@ function openProductEditor(index) {
     holder.append(label, control);
   });
 
+  $("pe-price-hint").textContent = cfg.priceHint || "";
+  $("pe-price-hint").hidden = !cfg.priceHint;
+  holder.oninput = holder.onchange = updatePriceGuide;
+  updatePriceGuide();
+
   $("product-editor").hidden = false;
   $("product-add").hidden = true;
   $("product-editor").scrollIntoView({ block: "nearest" });
   $("pe-name").focus();
+}
+
+// The values typed in the editor's type fields right now.
+function editorFieldValues() {
+  const values = {};
+  ShopConfig.PRODUCT_TYPES[shop.type].fields.forEach(f => {
+    const el = $("pe-f-" + f.key);
+    if (el) values[f.key] = el.value.trim();
+  });
+  return values;
+}
+
+// Types with a price guide (tattoos) show a suggested price that updates as you pick.
+let suggested = null;
+function updatePriceGuide() {
+  const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
+  const box = $("pe-guide");
+  const hasGuide = cfg.fields.some(f => f.price);
+  box.hidden = !hasGuide;
+  if (!hasGuide) return;
+  const result = ShopConfig.suggestPrice(shop.type, editorFieldValues());
+  suggested = result ? result.price : null;
+  const list = $("pe-guide-parts");
+  list.innerHTML = "";
+  if (!result) {
+    $("pe-guide-price").textContent = "";
+    const li = document.createElement("li");
+    li.textContent = "Pick a size to see a suggested price.";
+    list.appendChild(li);
+  } else {
+    $("pe-guide-price").textContent = ShopConfig.formatPrice(result.price);
+    result.parts.forEach(part => {
+      const li = document.createElement("li");
+      const what = document.createElement("span");
+      what.textContent = part.label + ": " + part.option;
+      const how = document.createElement("b");
+      how.textContent = part.text;
+      li.append(what, how);
+      list.appendChild(li);
+    });
+    // Restart the little "pop" on the price so the change is easy to notice.
+    const el = $("pe-guide-price");
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+  $("pe-guide-use").disabled = suggested == null;
 }
 
 function saveProductEditor() {
@@ -179,6 +229,12 @@ function initProductUi() {
   $("product-add").addEventListener("click", () => openProductEditor(-1));
   $("pe-cancel").addEventListener("click", closeProductEditor);
   $("pe-save").addEventListener("click", saveProductEditor);
+
+  $("pe-guide-use").addEventListener("click", () => {
+    if (suggested == null) return;
+    $("pe-price").value = suggested;
+    $("pe-price").focus();
+  });
 
   $("pe-photo").addEventListener("change", async e => {
     const file = e.target.files[0];
