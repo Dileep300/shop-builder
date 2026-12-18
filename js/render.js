@@ -80,10 +80,11 @@ const ShopRender = (function () {
       <span class="dots" aria-hidden="true">${dots}</span>`;
   }
 
+  function nameOf(shop) { return ShopConfig.displayName(shop); }
   function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
   function page(shop) { return typeOf(shop).page || {}; }
   // The seller's layout choices (Layout section in the editor), with defaults filled in.
-  function design(shop) { return Object.assign(ShopConfig.designDefaults(), shop.design); }
+  function design(shop) { return Object.assign(ShopConfig.designFor(shop.type), shop.design); }
   // The page look: the seller's pick, or the one that comes with the shop type.
   function lookOf(shop) { const l = design(shop).look; return l && l !== "auto" ? l : (page(shop).look || "modern"); }
   // Where the logo shows: "bar", "banner", both or neither.
@@ -92,7 +93,13 @@ const ShopRender = (function () {
   function menuIds(shop) {
     const d = design(shop);
     if (d.menu === "off") return [];
-    return shop.sections.filter(s => s.enabled && d.menuItems[s.id]).map(s => s.id);
+    return shop.sections.filter(s => s.enabled && d.menuItems[s.id] && hasContent(shop, s.id)).map(s => s.id);
+  }
+  // About and FAQ stay hidden from buyers until the seller has written them.
+  function hasContent(shop, id) {
+    if (id === "about") return !!shop.aboutText.trim();
+    if (id === "faq") return ShopConfig.answeredFaq(shop).length > 0;
+    return true;
   }
   function inMenu(shop, id) { return menuIds(shop).includes(id); }
   // "Message seller" buttons scroll to Contact, or open the menu at Contact if it lives there.
@@ -158,7 +165,7 @@ const ShopRender = (function () {
   function topbar(shop) {
     const d = design(shop), show = d.barItems;
     const logo = show.logo && logoIn(shop, "bar") ? `<img class="mini-logo" src="${esc(shop.logo)}" alt="">` : "";
-    const name = show.name ? `<span>${esc(shop.name)}</span>` : `<span class="sr-only">${esc(shop.name)}</span>`;
+    const name = show.name ? `<span>${esc(nameOf(shop))}</span>` : `<span class="sr-only">${esc(nameOf(shop))}</span>`;
     const saved = ShopBuyer.wishCount(shop);
     const n = ShopBuyer.cartItems(shop).length;
     const w = cartWords(shop);
@@ -206,7 +213,7 @@ const ShopRender = (function () {
     if (productsOn(shop) && shop.products.length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
     if (canMessage(shop)) actions += jump("contact", "Message seller", "line", toContact(shop));
     const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
-    const words = esc(shop.name).split(" ").map(w => `<span>${w}</span>`).join(" ");
+    const words = esc(nameOf(shop)).split(" ").map(w => `<span>${w}</span>`).join(" ");
     // Photo banner: the seller's banner photo, or else their first product photo.
     let bg = "";
     if (design(shop).banner === "photo") {
@@ -322,15 +329,16 @@ const ShopRender = (function () {
 
   // ---------- about, faq, contact ----------
   function about(shop) {
+    if (!hasContent(shop, "about")) return "";
     const logo = shop.logo ? `<img class="about-logo" src="${esc(shop.logo)}" alt="">` : "";
     return `<section class="sec about" data-section="about"><div class="about-card">${logo}
-      <div><p class="kicker">${esc(page(shop).about || "About")}</p><h2>About ${esc(shop.name)}</h2><p class="about-text">${esc(shop.aboutText)}</p></div></div></section>`;
+      <div><p class="kicker">${esc(page(shop).about || "About")}</p><h2>About ${esc(nameOf(shop))}</h2><p class="about-text">${esc(shop.aboutText)}</p></div></div></section>`;
   }
 
   function faq(shop) {
-    const items = shop.faq.filter(f => f.q || f.a).map(f =>
+    if (!hasContent(shop, "faq")) return "";
+    const body = ShopConfig.answeredFaq(shop).map(f =>
       `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
-    const body = items || "<p class='s-empty'>No questions yet.</p>";
     return `<section class="sec faq" data-section="faq"><p class="kicker">Good to know</p><h2>Questions</h2><div class="faq-list">${body}</div></section>`;
   }
 
@@ -366,7 +374,7 @@ const ShopRender = (function () {
       ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
          ${shop.products.length ? howToBuy(shop) : ""}<div class="contact-btns">${buttons}</div>`
       : "<p class='s-empty'>No contact details yet.</p>";
-    return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(shop.name)}</h2>${body}</div></section>`;
+    return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(nameOf(shop))}</h2>${body}</div></section>`;
   }
 
   // ---------- cart bar, cart panel and product pop-up ----------
@@ -471,7 +479,7 @@ const ShopRender = (function () {
     const parts = {
       about: () => `${shop.logo ? `<img class="about-logo" src="${esc(shop.logo)}" alt="">` : ""}<p class="about-text">${esc(shop.aboutText)}</p>`,
       faq: () => {
-        const items = shop.faq.filter(f => f.q || f.a).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+        const items = ShopConfig.answeredFaq(shop).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
         return items ? `<div class="faq-list">${items}</div>` : "<p class='s-empty'>No questions yet.</p>";
       },
       contact: () => {
@@ -482,12 +490,12 @@ const ShopRender = (function () {
           : "<p class='s-empty'>No contact details yet.</p>";
       }
     };
-    const titles = { about: "About " + shop.name };
+    const titles = { about: "About " + nameOf(shop) };
     ShopConfig.MENU_ITEMS.forEach(it => { if (!titles[it.key]) titles[it.key] = it.title; });
     const body = ids.map(id => `<details class="m-part m-${id}" ${id === first ? "open" : ""}>
         <summary>${esc(titles[id])}</summary><div class="m-body">${parts[id]()}</div></details>`).join("");
     return `<div class="sheet menu-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <div class="sheet-head"><h2 id="sheet-title" tabindex="-1">${esc(shop.name)}</h2>
+      <div class="sheet-head"><h2 id="sheet-title" tabindex="-1">${esc(nameOf(shop))}</h2>
         <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
       <div class="sheet-body">${body}</div></div>`;
   }
@@ -523,7 +531,7 @@ const ShopRender = (function () {
       .filter(s => s.enabled && SECTION_RENDERERS[s.id] && !inMenu(shop, s.id))
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
-    const foot = `<footer class="shop-foot"><span>© ${esc(shop.name)}</span><span>Made with Shop Builder</span></footer>`;
+    const foot = `<footer class="shop-foot"><span>© ${esc(nameOf(shop))}</span><span>Made with Shop Builder</span></footer>`;
     // Bottom corners: a round ⋯ button that floats above the page (and above the cart bar).
     const fab = menuIds(shop).length && d.menu.startsWith("bottom")
       ? `<div class="fab-wrap fab-${d.menu}">${menuButton("fab")}</div>` : "";

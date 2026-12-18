@@ -82,6 +82,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M17 Banner and layout options: banner style (solid, gradient, photo, light), text position and height, floating bar style and contents, an announcement line, logo placement and shape, product photo shape, products per row on phones, button shape and page style
 - [x] M18 Basic seller dashboard: real shop numbers and a listing checklist, clicks counted in this browser only, and sample charts clearly marked as sample data until shops are online
 - [x] M19 Corner menu: About, FAQ and How to buy move into a ⋯ button in a corner the seller picks (or Off to keep them on the page)
+- [x] M20 Suggested design: a new shop starts with colours, font, banner, bar, layout and corner menu picked for its type (marked with a dot, one tap to go back). Shop name, banner line, About and FAQ answers start empty, with examples as hints. [Screenshots](docs/screenshots/defaults/)
 
 ## How the code is organised
 

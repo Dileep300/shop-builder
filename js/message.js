@@ -28,12 +28,13 @@ const ShopMessage = (function () {
 
   // The message the buyer sends. With a product it mentions that product.
   function text(shop, product) {
+    const name = (shop.name || "").trim();
     if (product) {
       const price = ShopConfig.formatPrice(product.price);
       return "Hi! I'm interested in \"" + product.name + "\"" +
-        (price ? " (" + price + ")" : "") + " from " + shop.name + ". Is it still available?";
+        (price ? " (" + price + ")" : "") + (name ? " from " + name : "") + ". Is it still available?";
     }
-    return "Hi " + shop.name + "! I found your shop and have a question.";
+    return "Hi" + (name ? " " + name : "") + "! I found your shop and have a question.";
   }
 
   // The message for a whole cart: one line per item, the total, and the buyer's note.
@@ -41,7 +42,8 @@ const ShopMessage = (function () {
   function orderText(shop, items, note, verb) {
     const lines = items.map((p, i) => (i + 1) + ". " + p.name + " (" + ShopConfig.formatPrice(p.price) + ")");
     const total = items.reduce((sum, p) => sum + Number(p.price || 0), 0);
-    let msg = "Hi " + shop.name + "! I'd like to " + (verb || "order") + ":\n" + lines.join("\n") +
+    const name = (shop.name || "").trim();
+    let msg = "Hi" + (name ? " " + name : "") + "! I'd like to " + (verb || "order") + ":\n" + lines.join("\n") +
       "\nTotal: " + ShopConfig.formatPrice(total);
     if (note && note.trim()) msg += "\nNote: " + note.trim();
     return msg + (verb === "book" ? "\nWhat dates do you have free?" : "\nIs everything still available?");
@@ -51,7 +53,7 @@ const ShopMessage = (function () {
   // so we share the item and the seller's WhatsApp or Instagram link instead.
   function shareText(shop, product) {
     const where = whatsappUrl(shop, text(shop, product)) || instagramUrl(shop);
-    return product.name + " (" + ShopConfig.formatPrice(product.price) + ") from " + shop.name +
+    return product.name + " (" + ShopConfig.formatPrice(product.price) + ")" + ((shop.name || "").trim() ? " from " + shop.name.trim() : "") +
       (where ? ". Message the seller: " + where : "");
   }
 

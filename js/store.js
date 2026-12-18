@@ -45,6 +45,7 @@ const ShopStore = (function () {
     shop.font = ShopConfig.FONTS.some(f => f.name === raw.font) ? raw.font : shop.font;
     if (typeof raw.bannerText === "string") shop.bannerText = str(raw.bannerText, 80);
     if (typeof raw.aboutText === "string") shop.aboutText = str(raw.aboutText, 600);
+    shop.lookKept = raw.lookKept === true;
 
     if (Array.isArray(raw.faq)) {
       shop.faq = raw.faq.slice(0, MAX_FAQ)
@@ -70,7 +71,7 @@ const ShopStore = (function () {
 
     // Layout choices: only values listed in ShopConfig.DESIGN_CHOICES are kept.
     const d = raw.design && typeof raw.design === "object" ? raw.design : {};
-    const design = ShopConfig.designDefaults();
+    const design = ShopConfig.designFor(raw.type);
     ShopConfig.DESIGN_CHOICES.forEach(ch => {
       if (ch.options.some(o => o[0] === d[ch.key])) design[ch.key] = d[ch.key];
     });
