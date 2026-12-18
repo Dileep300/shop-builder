@@ -38,6 +38,8 @@ function checkContact() {
 function changed() {
   checkContact();
   drawPreview();
+  updateProgress();
+  flashPreview();
   $("save-status").textContent = "Saving...";
   $("save-status").classList.add("busy");
   clearTimeout(saveTimer);
@@ -69,6 +71,9 @@ function fillForm() {
     el.value = getPath(shop, el.dataset.path);
   });
   $("f-type").value = shop.type;
+  fillTypeWords();
+  markTheme();
+  markFont();
   checkContact();
   updateMeter();
   renderSectionList();
@@ -77,8 +82,152 @@ function fillForm() {
   renderProductList();
   const hasLogo = !!shop.logo;
   $("logo-thumb").hidden = !hasLogo;
+  $("logo-empty").hidden = hasLogo;
   $("logo-remove").hidden = !hasLogo;
   if (hasLogo) $("logo-thumb").src = shop.logo;
+  updateProgress();
+}
+
+// Words that depend on the shop type ("Add a design" for tattoos, "Add a watch" for watches).
+function typeWords() {
+  const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
+  const item = cfg.itemName || "product";
+  return { cfg, item, plural: cfg.productsHeading || "Products", label: cfg.label };
+}
+function fillTypeWords() {
+  const w = typeWords();
+  $("b-eyebrow").textContent = "Step 2 · " + w.label + " shop";
+  $("product-add-text").textContent = "Add " + (/^[aeiou]/.test(w.item) ? "an " : "a ") + w.item;
+  $("h-products").textContent = w.plural;
+  $("rail-products").textContent = w.plural;
+}
+
+// ---- progress: four main steps that tick off as the seller fills them in ----
+function startingShop() { return ShopConfig.createDefaultShop(shop.type); }
+function stepsDone() {
+  const start = startingShop();
+  const c = shop.colors, s0 = start.colors;
+  const lookChanged = !!shop.logo || shop.font !== start.font ||
+    c.primary !== s0.primary || c.background !== s0.background || c.text !== s0.text;
+  return {
+    basics: shop.name.trim() !== "" && shop.name !== start.name && shop.aboutText.trim() !== "" && shop.aboutText !== start.aboutText,
+    products: shop.products.length > 0,
+    look: lookChanged,
+    contact: !!(ShopMessage.cleanInstagram(shop.contact.instagram.trim()) || ShopMessage.cleanWhatsapp(shop.contact.whatsapp.trim()))
+  };
+}
+const STEP_NEXT = {
+  basics: "Name your shop",
+  products: null,                 // filled in from the shop type
+  look: "Pick a look",
+  contact: "Add how to reach you"
+};
+function updateProgress() {
+  if (!shop) return;
+  const done = stepsDone();
+  const keys = Object.keys(done);
+  const count = keys.filter(k => done[k]).length;
+  const pct = Math.round(count / keys.length * 100);
+  $("prog-count").textContent = count + " of " + keys.length;
+  $("prog-pct").textContent = pct + "%";
+  $("prog-fill").style.width = Math.max(pct, 3) + "%";
+  $("builder").classList.toggle("all-done", count === keys.length);
+  keys.forEach(k => {
+    const link = document.querySelector('.rail a[data-step="' + k + '"]');
+    const group = $("g-" + k);
+    if (link) link.classList.toggle("done", done[k]);
+    if (group) group.classList.toggle("done", done[k]);
+  });
+  const next = keys.find(k => !done[k]);
+  const w = typeWords();
+  const btn = $("prog-next");
+  if (next) {
+    $("prog-next-text").textContent = next === "products" ? "Add your first " + w.item : STEP_NEXT[next];
+    btn.setAttribute("href", "#g-" + next);
+  } else {
+    $("prog-next-text").textContent = "See your shop";
+    btn.setAttribute("href", "#phone");
+  }
+  $("b-name").textContent = shop.name.trim() || "your shop";
+}
+
+// The "Next" button: on phones the preview is a separate tab, so open it first.
+$("prog-next").addEventListener("click", e => {
+  const href = $("prog-next").getAttribute("href");
+  if (href === "#phone" && window.matchMedia("(max-width: 860px)").matches) {
+    e.preventDefault();
+    setTab(true);
+  }
+});
+
+// The phone frame glows for a moment after each change (not when motion is turned off).
+let flashTimer = null;
+function flashPreview() {
+  const phone = $("phone");
+  phone.classList.add("flash");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => phone.classList.remove("flash"), 600);
+}
+
+// ---- look: ready-made colour sets and font cards ----
+ShopConfig.THEMES.forEach(t => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "theme";
+  b.dataset.theme = t.name;
+  b.setAttribute("aria-pressed", "false");
+  const sw = document.createElement("span");
+  sw.className = "swatch";
+  sw.setAttribute("aria-hidden", "true");
+  sw.style.background = t.colors.background;
+  [t.colors.primary, t.colors.text].forEach(col => {
+    const dot = document.createElement("i");
+    dot.style.background = col;
+    sw.appendChild(dot);
+  });
+  const name = document.createElement("span");
+  name.textContent = t.name;
+  b.append(sw, name);
+  b.addEventListener("click", () => {
+    shop.colors = Object.assign({}, t.colors);
+    ["c-primary", "c-bg", "c-text"].forEach(id => { const el = $(id); el.value = getPath(shop, el.dataset.path); });
+    markTheme();
+    changed();
+  });
+  $("theme-list").appendChild(b);
+});
+function markTheme() {
+  const c = shop.colors;
+  document.querySelectorAll(".theme").forEach(b => {
+    const t = ShopConfig.THEMES.find(x => x.name === b.dataset.theme).colors;
+    const on = [t.primary, t.background, t.text].join() === [c.primary, c.background, c.text].join().toLowerCase();
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+["c-primary", "c-bg", "c-text"].forEach(id => $(id).addEventListener("input", markTheme));
+
+ShopConfig.FONTS.forEach((f, i) => {
+  const label = document.createElement("label");
+  label.className = "font-card";
+  const r = document.createElement("input");
+  r.type = "radio"; r.name = "font"; r.value = f.name; r.className = "sr-only";
+  r.addEventListener("change", () => { shop.font = f.name; markFont(); changed(); });
+  const aa = document.createElement("span");
+  aa.className = "aa";
+  aa.style.fontFamily = f.css;
+  aa.setAttribute("aria-hidden", "true");
+  aa.textContent = "Aa";
+  const name = document.createElement("span");
+  name.textContent = f.name;
+  label.append(r, aa, name);
+  $("font-list").appendChild(label);
+});
+function markFont() {
+  document.querySelectorAll('#font-list input').forEach(r => {
+    r.checked = r.value === shop.font;
+    r.closest(".font-card").classList.toggle("on", r.checked);
+  });
 }
 
 // ---- step 1: type cards, built from config ----
@@ -124,7 +273,6 @@ $("hero-demo").addEventListener("click", () => $("demo-btn").click());
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   $("f-type").add(new Option(ShopConfig.PRODUCT_TYPES[type].label, type));
 });
-ShopConfig.FONTS.forEach(f => $("f-font").add(new Option(f.name, f.name)));
 
 // Every input with data-path updates the shop as you type.
 document.querySelectorAll("[data-path]").forEach(el => {
@@ -260,6 +408,7 @@ $("tab-edit").onclick = () => setTab(false);
 $("tab-preview").onclick = () => setTab(true);
 function setTab(preview) {
   document.body.classList.toggle("show-preview", preview);
+  $("builder").classList.toggle("on-preview", preview);
   $("tab-edit").classList.toggle("active", !preview);
   $("tab-preview").classList.toggle("active", preview);
   $("tab-edit").setAttribute("aria-pressed", String(!preview));
@@ -292,12 +441,20 @@ $("shop-root").addEventListener("click", e => {
 // Quick links: mark the part of the form you are looking at.
 (function highlightJumpLinks() {
   if (!("IntersectionObserver" in window)) return;
-  const links = Array.from(document.querySelectorAll(".jump a"));
+  const links = Array.from(document.querySelectorAll(".rail a"));
   const seen = new Map();
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => seen.set(en.target.id, en.isIntersecting));
     const current = links.find(a => seen.get(a.getAttribute("href").slice(1)));
-    links.forEach(a => a.classList.toggle("on", a === current));
+    links.forEach(a => {
+      a.classList.toggle("on", a === current);
+      if (a === current) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+    });
+    // On smaller screens the steps are a sideways strip: keep the current one in view.
+    const strip = document.querySelector(".rail");
+    if (current && strip.scrollWidth > strip.clientWidth + 1) {
+      strip.scrollTo({ left: current.offsetLeft - 16, behavior: "auto" });
+    }
   }, { rootMargin: "-20% 0px -55% 0px" });
   links.forEach(a => { const g = document.querySelector(a.getAttribute("href")); if (g) io.observe(g); });
 })();

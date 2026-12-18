@@ -88,126 +88,178 @@
     </section>
   </main>
 
-  <!-- Step 2: customize -->
-  <div id="builder" hidden>
-    <div class="tabs" role="group" aria-label="Switch view">
-      <button id="tab-edit" class="active" aria-pressed="true">Edit</button>
-      <button id="tab-preview" aria-pressed="false">Preview</button>
-    </div>
+  <!-- Step 2: customize. Layout idea from 21st.dev "Onboarding Workspace Setup"
+       (ephraimduncan, blocks.so): a progress bar plus numbered steps that tick off.
+       Rebuilt in plain HTML/CSS/JS with our own colours and fonts. -->
+  <div id="builder" class="builder" hidden>
+    <header class="b-head">
+      <div class="b-intro">
+        <span class="eyebrow" id="b-eyebrow">Step 2</span>
+        <h1>Make <em id="b-name">your shop</em> yours</h1>
+        <p class="lede">Fill in the four main steps. Everything saves by itself, and the phone shows what buyers will see.</p>
+      </div>
+      <div class="b-progress" aria-labelledby="prog-title">
+        <div class="prog-top">
+          <p id="prog-title"><strong id="prog-count">0 of 4</strong> main steps done</p>
+          <span class="prog-pct" id="prog-pct" aria-hidden="true">0%</span>
+        </div>
+        <div class="prog-bar" aria-hidden="true"><div class="prog-fill" id="prog-fill"></div></div>
+        <a class="btn small next-btn" id="prog-next" href="#g-basics">Next: <span id="prog-next-text">Name your shop</span> <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+
     <div class="workspace">
+      <!-- Steps: a column on computers, a scrolling strip of pills on smaller screens -->
+      <nav class="rail" aria-label="Steps">
+        <p class="rail-title">Main steps</p>
+        <ol class="rail-list">
+          <li><a href="#g-basics" data-step="basics"><span class="tick" aria-hidden="true">1</span><span class="rail-text"><b>Basics</b><small>Name and about</small></span></a></li>
+          <li><a href="#g-products" data-step="products"><span class="tick" aria-hidden="true">2</span><span class="rail-text"><b id="rail-products">Products</b><small>Photos and prices</small></span></a></li>
+          <li><a href="#g-look" data-step="look"><span class="tick" aria-hidden="true">3</span><span class="rail-text"><b>Look</b><small>Logo, colours, font</small></span></a></li>
+          <li><a href="#g-contact" data-step="contact"><span class="tick" aria-hidden="true">4</span><span class="rail-text"><b>Contact</b><small>Where buyers message</small></span></a></li>
+        </ol>
+        <p class="rail-title">Extras</p>
+        <ol class="rail-list extras">
+          <li><a href="#g-sections"><span class="tick" aria-hidden="true">5</span><span class="rail-text"><b>Sections</b><small>Order of the page</small></span></a></li>
+          <li><a href="#g-faq"><span class="tick" aria-hidden="true">6</span><span class="rail-text"><b>FAQ</b><small>Common questions</small></span></a></li>
+          <li><a href="#g-backup"><span class="tick" aria-hidden="true">7</span><span class="rail-text"><b>Backup</b><small>Keep a copy</small></span></a></li>
+        </ol>
+      </nav>
+
       <div class="panel">
-        <nav class="jump" aria-label="Jump to a part of the form">
-          <a href="#g-basics">Basics</a>
-          <a href="#g-products">Products</a>
-          <a href="#g-sections">Sections</a>
-          <a href="#g-faq">FAQ</a>
-          <a href="#g-look">Look</a>
-          <a href="#g-contact">Contact</a>
-          <a href="#g-backup">Backup</a>
-        </nav>
-
         <section class="group" id="g-basics" aria-labelledby="h-basics">
-          <div class="group-head"><span class="num">01</span><h2 id="h-basics">Basics</h2></div>
-          <label for="f-type">Shop type</label>
-          <select id="f-type"></select>
-
-          <label for="f-name">Shop name</label>
-          <input type="text" id="f-name" data-path="name" maxlength="40">
-
-          <label for="f-logo">Logo</label>
-          <div class="logo-row">
-            <img id="logo-thumb" alt="" hidden>
-            <input type="file" id="f-logo" accept="image/*">
-            <button class="btn ghost small" id="logo-remove" hidden>Remove</button>
+          <div class="group-head"><span class="num" aria-hidden="true">01</span><div><h2 id="h-basics">Basics</h2><p class="group-sub">What your shop is called and who is behind it.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+          <div class="two">
+            <div>
+              <label for="f-name">Shop name</label>
+              <input type="text" id="f-name" data-path="name" maxlength="40">
+            </div>
+            <div>
+              <label for="f-type">Shop type</label>
+              <select id="f-type"></select>
+            </div>
           </div>
-          <p class="error" id="logo-error" hidden></p>
-          <p class="hint">Photos are shrunk automatically to save space in your browser.</p>
 
           <label for="f-banner">Banner text</label>
           <input type="text" id="f-banner" data-path="bannerText" maxlength="80">
+          <p class="hint">One short line under your shop name.</p>
 
-          <label for="f-about">About text</label>
-          <textarea id="f-about" data-path="aboutText" maxlength="600"></textarea>
+          <label for="f-about">About you</label>
+          <textarea id="f-about" data-path="aboutText" maxlength="600" rows="4"></textarea>
+          <p class="hint">Who you are, and how you make or find what you sell. Two or three sentences is plenty.</p>
         </section>
 
         <section class="group" id="g-products" aria-labelledby="h-products">
-          <div class="group-head"><span class="num">02</span><h2 id="h-products">Products</h2></div>
+          <div class="group-head"><span class="num" aria-hidden="true">02</span><div><h2 id="h-products">Products</h2><p class="group-sub" id="products-sub">Add each thing you sell, with a photo and a price.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
           <div id="product-list"></div>
-          <button class="btn" id="product-add">+ Add product</button>
+          <button class="btn add-btn" id="product-add"><span aria-hidden="true">+</span> <span id="product-add-text">Add a product</span></button>
 
           <div class="editor" id="product-editor" hidden>
-            <h3 id="pe-title"></h3>
-            <label for="pe-photo">Photo</label>
-            <div class="logo-row">
-              <img id="pe-thumb" alt="" hidden>
-              <input type="file" id="pe-photo" accept="image/*">
-              <button class="btn ghost small" id="pe-photo-remove" hidden>Remove</button>
+            <div class="editor-head">
+              <h3 id="pe-title"></h3>
+              <button type="button" class="icon-btn" id="pe-close" aria-label="Close without saving">×</button>
             </div>
-            <label for="pe-name">Name</label>
-            <input type="text" id="pe-name" maxlength="60">
-            <label for="pe-price" id="pe-price-label">Price</label>
-            <input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal">
+            <div class="editor-top">
+              <div class="photo-col">
+                <label class="drop square" for="pe-photo">
+                  <img id="pe-thumb" alt="" hidden>
+                  <span class="drop-empty" id="pe-drop-empty"><span class="drop-icon" aria-hidden="true">+</span><span>Add photo</span></span>
+                  <input class="sr-file" type="file" id="pe-photo" accept="image/*">
+                </label>
+                <button class="btn ghost small" id="pe-photo-remove" hidden>Remove photo</button>
+              </div>
+              <div class="name-col">
+                <label for="pe-name">Name</label>
+                <input type="text" id="pe-name" maxlength="60">
+                <label for="pe-price" id="pe-price-label">Price</label>
+                <div class="money"><span aria-hidden="true">$</span><input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal"></div>
+              </div>
+            </div>
             <p class="hint" id="pe-price-hint" hidden></p>
-            <div id="pe-fields"></div>
+            <div class="field-grid" id="pe-fields"></div>
             <div class="guide" id="pe-guide" hidden>
-              <p class="guide-head">Suggested price <strong id="pe-guide-price" aria-live="polite"></strong></p>
+              <div class="guide-head"><span>Suggested price</span> <strong id="pe-guide-price" aria-live="polite"></strong></div>
               <ul class="guide-parts" id="pe-guide-parts"></ul>
-              <button type="button" class="btn ghost small" id="pe-guide-use">Use this price</button>
+              <button type="button" class="btn light small" id="pe-guide-use">Use this price</button>
             </div>
             <label for="pe-details" id="pe-details-label">Details</label>
-            <textarea id="pe-details" maxlength="500"></textarea>
-            <label for="pe-status">Status</label>
-            <select id="pe-status">
-              <option value="available">Available</option>
-              <option value="sold">Sold</option>
-            </select>
+            <textarea id="pe-details" maxlength="500" rows="3"></textarea>
+            <fieldset class="seg-field">
+              <legend>Status</legend>
+              <div class="seg" id="pe-status">
+                <label><input type="radio" name="pe-status" value="available"><span>Available</span></label>
+                <label><input type="radio" name="pe-status" value="sold"><span>Sold</span></label>
+              </div>
+            </fieldset>
             <p class="error" id="pe-error" hidden></p>
             <div class="editor-actions">
-              <button class="btn" id="pe-save">Save product</button>
+              <button class="btn" id="pe-save">Save</button>
               <button class="btn ghost" id="pe-cancel">Cancel</button>
             </div>
           </div>
         </section>
 
-        <section class="group" id="g-sections" aria-labelledby="h-sections">
-          <div class="group-head"><span class="num">03</span><h2 id="h-sections">Page sections</h2></div>
-          <p class="hint">Turn sections on or off and move them up or down.</p>
-          <ul class="section-list" id="section-list"></ul>
-        </section>
-
-        <section class="group" id="g-faq" aria-labelledby="h-faq">
-          <div class="group-head"><span class="num">04</span><h2 id="h-faq">FAQ questions</h2></div>
-          <div id="faq-list"></div>
-          <button class="btn ghost small" id="faq-add">+ Add question</button>
-        </section>
-
         <section class="group" id="g-look" aria-labelledby="h-look">
-          <div class="group-head"><span class="num">05</span><h2 id="h-look">Look</h2></div>
-          <div class="row3">
-            <div><label for="c-primary">Main</label><input type="color" id="c-primary" data-path="colors.primary"></div>
-            <div><label for="c-bg">Background</label><input type="color" id="c-bg" data-path="colors.background"></div>
-            <div><label for="c-text">Text</label><input type="color" id="c-text" data-path="colors.text"></div>
+          <div class="group-head"><span class="num" aria-hidden="true">03</span><div><h2 id="h-look">Look</h2><p class="group-sub">Your logo, colours and font. Try a few, the preview changes right away.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+
+          <p class="label-like" id="logo-label">Logo</p>
+          <div class="logo-row">
+            <label class="drop round" for="f-logo" aria-describedby="logo-label">
+              <img id="logo-thumb" alt="" hidden>
+              <span class="drop-empty" id="logo-empty"><span class="drop-icon" aria-hidden="true">+</span></span>
+              <input class="sr-file" type="file" id="f-logo" accept="image/*">
+            </label>
+            <div>
+              <p class="logo-text">Tap the circle to add a logo. A square picture works best.</p>
+              <button class="btn ghost small" id="logo-remove" hidden>Remove logo</button>
+            </div>
           </div>
-          <label for="f-font">Font</label>
-          <select id="f-font" data-path="font"></select>
+          <p class="error" id="logo-error" hidden></p>
+
+          <p class="label-like" id="theme-label">Colours</p>
+          <div class="themes" id="theme-list" role="group" aria-labelledby="theme-label"></div>
+          <details class="custom-colours">
+            <summary>Pick your own colours</summary>
+            <div class="row3">
+              <div><label for="c-primary">Main</label><input type="color" id="c-primary" data-path="colors.primary"></div>
+              <div><label for="c-bg">Background</label><input type="color" id="c-bg" data-path="colors.background"></div>
+              <div><label for="c-text">Text</label><input type="color" id="c-text" data-path="colors.text"></div>
+            </div>
+          </details>
+
+          <p class="label-like" id="font-label">Font</p>
+          <div class="fonts" id="font-list" role="radiogroup" aria-labelledby="font-label"></div>
         </section>
 
         <section class="group" id="g-contact" aria-labelledby="h-contact">
-          <div class="group-head"><span class="num">06</span><h2 id="h-contact">Contact</h2></div>
+          <div class="group-head"><span class="num" aria-hidden="true">04</span><div><h2 id="h-contact">Contact</h2><p class="group-sub">Each product gets a button that opens a message to you. Fill in one or both.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
           <label for="f-ig">Instagram username</label>
-          <input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none">
+          <div class="prefixed"><span aria-hidden="true">@</span><input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none"></div>
           <p class="error" id="ig-error" hidden>That does not look like an Instagram username.</p>
           <label for="f-wa">WhatsApp number</label>
-          <input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20">
+          <div class="prefixed"><span aria-hidden="true">+</span><input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20"></div>
           <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
           <p class="hint">Include the country code, for example 1 for the US.</p>
         </section>
 
+        <div class="extras-divider"><span>Extras</span></div>
+
+        <section class="group" id="g-sections" aria-labelledby="h-sections">
+          <div class="group-head"><span class="num" aria-hidden="true">05</span><div><h2 id="h-sections">Page sections</h2><p class="group-sub">Turn parts of the page on or off and change their order.</p></div></div>
+          <ul class="section-list" id="section-list"></ul>
+        </section>
+
+        <section class="group" id="g-faq" aria-labelledby="h-faq">
+          <div class="group-head"><span class="num" aria-hidden="true">06</span><div><h2 id="h-faq">FAQ questions</h2><p class="group-sub">Answer what buyers always ask, like shipping or booking.</p></div></div>
+          <div id="faq-list"></div>
+          <button class="btn ghost small" id="faq-add">+ Add question</button>
+        </section>
+
         <section class="group" id="g-backup" aria-labelledby="h-backup">
-          <div class="group-head"><span class="num">07</span><h2 id="h-backup">Backup</h2></div>
+          <div class="group-head"><span class="num" aria-hidden="true">07</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Keep a copy.</p></div></div>
           <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
           <p class="hint" id="meter-text"></p>
-          <p class="hint">Your shop is saved only in this browser. Export a backup file regularly, and before clearing browser data.</p>
+          <p class="hint">Export a backup file regularly, and before clearing browser data.</p>
           <div class="editor-actions">
             <button class="btn" id="export-btn">Export backup</button>
             <button class="btn outline" id="import-btn">Import backup</button>
@@ -217,9 +269,19 @@
       </div>
 
       <aside class="preview-wrap" aria-label="Live preview">
-        <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
-        <div class="phone"><div id="shop-root"></div></div>
+        <div class="preview-bar">
+          <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
+          <span class="preview-note" id="preview-note">What buyers see</span>
+        </div>
+        <div class="phone" id="phone"><div id="shop-root"></div></div>
       </aside>
+    </div>
+
+    <!-- Phones: switch between the form and the preview -->
+    <div class="tabs" role="group" aria-label="Switch view">
+      <span class="tabs-pill" aria-hidden="true"></span>
+      <button id="tab-edit" class="active" aria-pressed="true">Edit</button>
+      <button id="tab-preview" aria-pressed="false">Preview</button>
     </div>
   </div>
   </div>
