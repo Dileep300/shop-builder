@@ -25,6 +25,8 @@ function commitProducts(mutate) {
   updateMeter();
   drawPreview();
   renderProductList();
+  updateProgress();
+  flashPreview();
   return result;
 }
 
@@ -32,11 +34,26 @@ function commitProducts(mutate) {
 function renderProductList() {
   const box = $("product-list");
   box.innerHTML = "";
+  const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
+  const item = cfg.itemName || "product";
+  const plural = (cfg.productsHeading || "Products").toLowerCase();
+  $("products-sub").textContent = shop.products.length
+    ? shop.products.length + (shop.products.length === 1 ? " " + item : " " + plural) + " in your shop. Tap Edit to change one."
+    : "Add each " + item + " you sell, with a photo and a price.";
   if (!shop.products.length) {
-    const hint = document.createElement("p");
-    hint.className = "hint";
-    hint.textContent = "No products yet. Add your first one.";
-    box.appendChild(hint);
+    // A friendly empty state instead of a bare line of text.
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    const art = document.createElement("div");
+    art.className = "empty-art";
+    art.setAttribute("aria-hidden", "true");
+    art.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
+    const title = document.createElement("strong");
+    title.textContent = "No " + plural + " yet";
+    const text = document.createElement("p");
+    text.textContent = "Your first " + item + " shows up in the preview as soon as you save it.";
+    empty.append(art, title, text);
+    box.appendChild(empty);
   }
   shop.products.forEach((p, i) => {
     const row = document.createElement("div");
@@ -55,11 +72,18 @@ function renderProductList() {
     const name = document.createElement("strong");
     name.textContent = p.name;
     const meta = document.createElement("span");
-    meta.textContent = ShopConfig.formatPrice(p.price) + " · " + (p.status === "sold" ? "Sold" : "Available");
+    meta.className = "prod-meta";
+    const price = document.createElement("b");
+    price.textContent = ShopConfig.formatPrice(p.price);
+    const chip = document.createElement("span");
+    chip.className = "chip " + (p.status === "sold" ? "sold" : "avail");
+    chip.textContent = p.status === "sold" ? "Sold" : "Available";
+    meta.append(price, chip);
     info.append(name, meta);
 
     const sold = document.createElement("button");
     sold.className = "btn ghost small";
+    sold.setAttribute("aria-label", (p.status === "sold" ? "Mark available: " : "Mark sold: ") + p.name);
     sold.textContent = p.status === "sold" ? "Mark available" : "Mark sold";
     sold.onclick = () => commitProducts(() => {
       shop.products[i].status = p.status === "sold" ? "available" : "sold";
@@ -68,11 +92,13 @@ function renderProductList() {
     const edit = document.createElement("button");
     edit.className = "btn ghost small";
     edit.textContent = "Edit";
+    edit.setAttribute("aria-label", "Edit " + p.name);
     edit.onclick = () => openProductEditor(i);
 
     const del = document.createElement("button");
     del.className = "btn ghost small danger";
     del.textContent = "Delete";
+    del.setAttribute("aria-label", "Delete " + p.name);
     del.onclick = () => {
       if (!confirm('Delete "' + p.name + '"?')) return;
       commitProducts(() => shop.products.splice(i, 1));
@@ -96,6 +122,7 @@ function showEditorError(message) {
 
 function refreshEditorPhoto() {
   $("pe-thumb").hidden = !draft.photo;
+  $("pe-drop-empty").hidden = !!draft.photo;
   $("pe-photo-remove").hidden = !draft.photo;
   if (draft.photo) $("pe-thumb").src = draft.photo;
 }
@@ -113,13 +140,15 @@ function openProductEditor(index) {
     : { id: newProductId(), name: "", price: "", status: "available", photo: "", details: "", fields: {} };
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
 
-  $("pe-title").textContent = index >= 0 ? "Edit product" : "New product";
+  const item = cfg.itemName || "product";
+  $("pe-title").textContent = index >= 0 ? "Edit " + item : "New " + item;
   $("pe-name").value = draft.name;
-  $("pe-price-label").textContent = "Price (" + ShopConfig.CURRENCY + ")";
+  $("pe-price-label").textContent = "Price";
+  document.querySelector(".money > span").textContent = ShopConfig.CURRENCY;
   $("pe-price").value = draft.price;
   $("pe-details-label").textContent = cfg.detailsLabel || "Details";
   $("pe-details").value = draft.details || "";
-  $("pe-status").value = draft.status;
+  setEditorStatus(draft.status);
   $("pe-photo").value = "";
   showEditorError("");
   refreshEditorPhoto();
@@ -128,6 +157,8 @@ function openProductEditor(index) {
   const holder = $("pe-fields");
   holder.innerHTML = "";
   cfg.fields.forEach(f => {
+    const cell = document.createElement("div");
+    cell.className = "field";
     const label = document.createElement("label");
     label.textContent = f.label;
     label.htmlFor = "pe-f-" + f.key;
@@ -144,7 +175,8 @@ function openProductEditor(index) {
     }
     control.id = "pe-f-" + f.key;
     control.value = (draft.fields && draft.fields[f.key]) || "";
-    holder.append(label, control);
+    cell.append(label, control);
+    holder.appendChild(cell);
   });
 
   $("pe-price-hint").textContent = cfg.priceHint || "";
@@ -154,8 +186,17 @@ function openProductEditor(index) {
 
   $("product-editor").hidden = false;
   $("product-add").hidden = true;
-  $("product-editor").scrollIntoView({ block: "nearest" });
+  $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
   $("pe-name").focus();
+}
+
+// Available / Sold is a two-button switch.
+function setEditorStatus(value) {
+  document.querySelectorAll('input[name="pe-status"]').forEach(r => { r.checked = r.value === value; });
+}
+function editorStatus() {
+  const on = document.querySelector('input[name="pe-status"]:checked');
+  return on ? on.value : "available";
 }
 
 // The values typed in the editor's type fields right now.
@@ -213,7 +254,7 @@ function saveProductEditor() {
   draft.name = name;
   draft.price = price;
   draft.details = $("pe-details").value.trim();
-  draft.status = $("pe-status").value;
+  draft.status = editorStatus();
   draft.fields = draft.fields || {};
   cfg.fields.forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
 
@@ -228,6 +269,7 @@ function saveProductEditor() {
 function initProductUi() {
   $("product-add").addEventListener("click", () => openProductEditor(-1));
   $("pe-cancel").addEventListener("click", closeProductEditor);
+  $("pe-close").addEventListener("click", closeProductEditor);
   $("pe-save").addEventListener("click", saveProductEditor);
 
   $("pe-guide-use").addEventListener("click", () => {

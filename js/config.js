@@ -9,6 +9,8 @@ const ShopConfig = {
   PRODUCT_TYPES: {
     watches: {
       label: "Watches",
+      itemName: "watch",              // one product, in the editor ("Add a watch")
+      theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display" },
       fields: [
         { key: "brand", label: "Brand", input: "text" },
         { key: "year", label: "Year", input: "number" },
@@ -21,6 +23,8 @@ const ShopConfig = {
     },
     clothing: {
       label: "Clothing",
+      itemName: "item",
+      theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins" },
       fields: [
         { key: "size", label: "Size", input: "select",
           options: ["XS", "S", "M", "L", "XL", "XXL"] },
@@ -33,6 +37,8 @@ const ShopConfig = {
     },
     shoes: {
       label: "Shoes",
+      itemName: "pair",
+      theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat" },
       fields: [
         { key: "size", label: "Size (US)", input: "number" },
         { key: "brand", label: "Brand", input: "text" },
@@ -45,6 +51,8 @@ const ShopConfig = {
     },
     tattoos: {
       label: "Tattoos",
+      itemName: "design",
+      theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono" },
       productsHeading: "Designs",    // what the shop page calls this type's products
       fields: [
         { key: "style", label: "Style", input: "select",
@@ -78,6 +86,7 @@ const ShopConfig = {
     },
     general: {
       label: "General",
+      itemName: "product",
       fields: [],
       detailsLabel: "Description",   // the big text box is this type's description
       defaultBanner: "Small shop, big finds",
@@ -93,6 +102,16 @@ const ShopConfig = {
     { id: "about", label: "About" },
     { id: "faq", label: "FAQ" },
     { id: "contact", label: "Contact" }
+  ],
+
+  // Ready-made colour sets the seller can pick with one tap (Look section).
+  THEMES: [
+    { name: "Forest", colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" } },
+    { name: "Ink", colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" } },
+    { name: "Clay", colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" } },
+    { name: "Ocean", colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" } },
+    { name: "Plum", colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" } },
+    { name: "Night", colors: { primary: "#e0b354", background: "#16181d", text: "#f2efe8" } }
   ],
 
   // A small fixed list of free Google Fonts.
@@ -155,8 +174,9 @@ const ShopConfig = {
       type: type,
       name: "My Shop",
       logo: "",                       // photo as text (added in M2)
-      colors: { primary: "#1f6feb", background: "#ffffff", text: "#1a1a1a" },
-      font: "Inter",
+      // Each type starts with its own look (see "theme" above); the seller can change it.
+      colors: Object.assign({ primary: "#1f6feb", background: "#ffffff", text: "#1a1a1a" }, t.theme && t.theme.colors),
+      font: (t.theme && t.theme.font) || "Inter",
       bannerText: t.defaultBanner,
       aboutText: "Tell buyers who you are and how you find your items.",
       faq: [
