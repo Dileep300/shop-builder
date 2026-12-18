@@ -514,6 +514,22 @@ const ShopRender = (function () {
     return `<div class="layer open"><div class="layer-inner"><div class="backdrop" data-close></div>${panel}</div></div>`;
   }
 
+  // The footer reads like the seller signed it: their name, how to reach them, back to top.
+  function footer(shop) {
+    const wa = ShopMessage.whatsappUrl(shop, ShopMessage.text(shop, null));
+    const ig = ShopMessage.instagramUrl(shop);
+    const links = [
+      wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : "",
+      ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ""
+    ].filter(Boolean).join("");
+    return `<footer class="shop-foot">
+      <div class="foot-sign"><p class="foot-name">${esc(nameOf(shop))}</p>
+        ${links ? `<p class="foot-links">${links}</p>` : ""}</div>
+      <div class="foot-end"><button type="button" class="foot-top" data-jump="top">Back to top ↑</button>
+        <span class="foot-made">Made with Shop Builder</span></div>
+    </footer>`;
+  }
+
   const SECTION_RENDERERS = { banner, products, about, faq, contact };
 
   // Build the whole page, in the order the seller chose, skipping sections turned off.
@@ -525,14 +541,14 @@ const ShopRender = (function () {
     const d = design(shop);
     // Layout choices become classes on the page; shop.css does the rest.
     const classes = [`look-${look}`, `banner-${d.banner}`, `align-${d.align}`, `height-${d.height}`, `bar-${d.bar}`,
-      `logo-${d.logoShape}`, `photo-${d.photoShape}`, `cols-${d.phoneCols}`, `btn-${d.buttons}`,
+      `logo-${d.logoShape}`, `cards-${d.cards}`, `orn-${page(shop).ornament || "rule"}`, `photo-${d.photoShape}`, `cols-${d.phoneCols}`, `btn-${d.buttons}`,
       d.announce.trim() && d.announcePin ? "has-announce" : "", head.single ? "head-single" : ""].join(" ");
     const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};--head:${head.css};`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id] && !inMenu(shop, s.id))
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
-    const foot = `<footer class="shop-foot"><span>© ${esc(nameOf(shop))}</span><span>Made with Shop Builder</span></footer>`;
+    const foot = footer(shop);
     // Bottom corners: a round ⋯ button that floats above the page (and above the cart bar).
     const fab = menuIds(shop).length && d.menu.startsWith("bottom")
       ? `<div class="fab-wrap fab-${d.menu}">${menuButton("fab")}</div>` : "";

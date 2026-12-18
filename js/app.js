@@ -81,6 +81,7 @@ function fillForm() {
   renderSectionList();
   renderFaqList();
   fillDesignForm();
+  ["f-banner", "f-about"].forEach(id => ShopPlain.refresh($(id)));
   closeProductEditor();
   renderProductList();
   const hasLogo = !!shop.logo;
@@ -566,13 +567,15 @@ function renderFaqList() {
     const a = document.createElement("textarea");
     a.placeholder = "Your answer"; a.maxLength = 400; a.value = item.a;
     a.addEventListener("input", () => { item.a = a.value; changed(); });
+    wrap.append(q, a);
+    ShopPlain.attach(a);              // the tip goes right under the answer
 
     const del = document.createElement("button");
     del.className = "btn ghost small danger";
     del.textContent = "Delete";
     del.onclick = () => { shop.faq.splice(i, 1); renderFaqList(); changed(); };
 
-    wrap.append(q, a, del);
+    wrap.append(del);
     box.appendChild(wrap);
   });
   $("faq-add").disabled = shop.faq.length >= MAX_FAQ;
@@ -607,6 +610,8 @@ function setTab(preview) {
   window.scrollTo(0, 0);
 }
 
+ShopPlain.attach($("f-banner"));
+ShopPlain.attach($("f-about"));
 initProductUi();
 initDesignUi();
 initBackupUi();

@@ -628,3 +628,65 @@
 /* Fonts with a single weight: never fake a bold version. */
 .shop.head-single h1, .shop.head-single h2, .shop.head-single h3, .shop.head-single .name-btn { font-weight: 400; }
 .shop.head-single.look-studio .banner h1 { letter-spacing: -.01em; }
+
+/* =====================================================================
+   PLAIN AND HONEST (M22): less "template", more "made for this seller".
+   ===================================================================== */
+
+/* ---- Open product cards: no box, no shadow, no lift. Photo, then the name and
+   price on one line, then a small add button. Reads like a catalogue page. ---- */
+.shop.cards-open .card { border: 0; box-shadow: none; background: transparent; border-radius: 0; overflow: visible; }
+.shop.cards-open .card:not(.is-sold):hover { transform: none; box-shadow: none; }
+.shop.cards-open .photo { margin: 0; border-radius: min(var(--radius), 10px); }
+.shop.cards-open .card-body { display: grid; grid-template-columns: 1fr auto; column-gap: .6rem; align-items: baseline; padding: .65rem 0 0; }
+.shop.cards-open .card h3 { grid-column: 1; grid-row: 1; font-size: 1rem; }
+.shop.cards-open .price { grid-column: 2; grid-row: 1; margin: 0; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.shop.cards-open .meta { grid-column: 1 / -1; }
+.shop.cards-open .add { grid-column: 1 / -1; justify-self: start; width: auto; min-height: 36px; margin-top: .6rem; padding: .3rem .9rem;
+  background: transparent; color: var(--text); border-color: var(--line-strong); font-weight: 600; font-size: .82rem; }
+.shop.cards-open .add:not(:disabled):not(.on):hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.shop.cards-open .grid { gap: 1.6rem .9rem; }
+.look-studio.cards-open .photo { border: 2px solid var(--text); border-radius: 0; }
+.look-boutique.cards-open .card-body { text-align: left; }
+
+/* ---- Modern look: quieter details ---- */
+/* Section labels in normal case with a small mark made for the shop type,
+   instead of tiny spaced-out capitals on every section. */
+.look-modern .kicker { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 500; opacity: .75; display: flex; align-items: center; gap: .5rem; }
+.look-modern .kicker::before { content: ""; flex: none; width: 18px; height: 1.5px; background: currentColor; }
+.look-modern.orn-wave .kicker::before { width: 26px; height: 8px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 8'%3E%3Cpath d='M1 5c3-4 5-4 8 0s5 4 8 0 5-4 8 0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 8'%3E%3Cpath d='M1 5c3-4 5-4 8 0s5 4 8 0 5-4 8 0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.look-modern.orn-stitch .kicker::before { width: 24px; height: 0; background: none; border-top: 1.5px dashed currentColor; }
+.look-modern.orn-drop .kicker::before { width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.look-modern.orn-ring .kicker::before { width: 7px; height: 7px; border-radius: 50%; background: none; border: 1.5px solid currentColor; }
+.look-modern .banner .kicker { justify-content: inherit; }
+.look-modern.align-center .banner .kicker { justify-content: center; }
+.look-modern .banner h1 { letter-spacing: -.02em; }
+.look-modern .card { box-shadow: none; border: 1px solid var(--line); }
+@media (hover: hover) { .look-modern .card:not(.is-sold):hover { transform: none; box-shadow: none; border-color: var(--line-strong); } }
+
+/* Facts strip: plain words with thin separators, no coloured dots. */
+.look-modern .trust li::before, .look-modern .trust li:first-child::before { display: none; }
+.look-modern .trust li + li { border-left: 1px solid var(--line-strong); padding-left: 1.1rem; }
+.look-modern .trust { gap: .4rem 1.1rem; }
+
+/* ---- Footer, signed by the seller ---- */
+.shop-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 1.5rem; flex-wrap: wrap; opacity: 1; font-size: .8rem; padding: 2.2rem 1.1rem 1.8rem; }
+.foot-name { margin: 0; font-family: var(--head, inherit); font-size: 1.6rem; line-height: 1.1; }
+.shop:not(.head-single) .foot-name { font-weight: 700; }
+.foot-links { margin: .5rem 0 0; display: flex; gap: 1rem; }
+.foot-links a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.foot-end { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+.foot-top { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 600; }
+.foot-made { opacity: .55; font-size: .72rem; }
+/* Footer lines up with the page content on wide screens, and keeps clear of a ⋯ button in a bottom corner. */
+@container (min-width: 640px) {
+  .shop-foot { padding-left: max(2rem, calc((100% - 1120px) / 2 + 2rem)); padding-right: max(2rem, calc((100% - 1120px) / 2 + 2rem)); }
+}
+.shop:has(.fab-wrap) .shop-foot { padding-bottom: 5.5rem; }
+/* Phones: the facts can wrap onto two lines, so no separators there. */
+@container (max-width: 639px) {
+  .look-modern .trust li + li { border-left: 0; padding-left: 0; }
+  .look-modern .trust { gap: .3rem 1.4rem; }
+}

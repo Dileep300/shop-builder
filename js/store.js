@@ -78,6 +78,8 @@ const ShopStore = (function () {
     ShopConfig.DESIGN_CHOICES.forEach(ch => {
       if (ch.options.some(o => o[0] === d[ch.key])) design[ch.key] = d[ch.key];
     });
+    // Shops saved before product card styles existed keep the framed cards they had.
+    if (raw.design && typeof raw.design === "object" && !("cards" in d)) design.cards = "framed";
     ["heroArt", "trust", "announcePin"].forEach(k => { if (typeof d[k] === "boolean") design[k] = d[k]; });
     design.bannerPhoto = image(d.bannerPhoto, MAX_BANNER_CHARS);
     design.announce = str(d.announce, 80);

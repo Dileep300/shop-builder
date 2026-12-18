@@ -11,7 +11,7 @@ const ShopConfig = {
       // How the buyer page looks and talks for this type (see render.js).
       // look: "boutique" | "studio" | "modern". cardFields: shown under the name on a card.
       // filterField: its values become the filter buttons above the products.
-      page: { look: "boutique", eyebrow: "Fine watches", collection: "The collection", about: "Our story",
+      page: { ornament: "ring", look: "boutique", eyebrow: "Fine watches", collection: "The collection", about: "Our story",
               cardFields: ["brand", "year"], filterField: "condition" },
       label: "Watches",
       // The design a new watches shop starts with (only what differs from DESIGN_DEFAULTS).
@@ -23,7 +23,7 @@ const ShopConfig = {
       looks: [
         {"name": "Heritage", "note": "Deep green and cream, classic and calm", "suggested": true},
         {"name": "Night dial", "note": "Dark and warm, like a watch box at night", "colors": {"primary": "#c9a45c", "background": "#12161c", "text": "#ece6da"}, "font": "Inter", "headFont": "DM Serif Display", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "plain", "buttons": "square", "look": "boutique"}},
-        {"name": "Clean steel", "note": "Cool, sharp and modern, for sports and tool watches", "colors": {"primary": "#3c4a57", "background": "#f4f5f6", "text": "#15181b"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "glass", "buttons": "square", "photoShape": "square", "look": "modern"}}
+        {"name": "Clean steel", "note": "Cool, sharp and modern, for sports and tool watches", "colors": {"primary": "#3c4a57", "background": "#f4f5f6", "text": "#15181b"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"cards": "open", "banner": "light", "align": "left", "height": "normal", "bar": "glass", "buttons": "square", "photoShape": "square", "look": "modern"}}
       ],
       faqIdeas: ["Are the watches authentic?", "Do you service them before selling?", "Do you ship, and how long does it take?", "Can I return a watch?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your watches. For example: how long you have collected, and what you check before you sell.",
@@ -40,19 +40,19 @@ const ShopConfig = {
                 fields: { brand: "Tidewater", year: "1974", condition: "Good" } }
     },
     clothing: {
-      page: { look: "modern", eyebrow: "Clothing", collection: "New in", about: "About us",
+      page: { ornament: "stitch", look: "modern", eyebrow: "Clothing", collection: "New in", about: "About us",
               cardFields: ["size", "condition"], filterField: "size" },
       label: "Clothing",
       // The design a new clothing shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "clothing shops",            // used in "We picked a look that suits ..."
-      design: { banner: "photo", align: "left", height: "tall", bar: "glass", logoShape: "circle", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      design: { cards: "open", banner: "photo", align: "left", height: "tall", bar: "glass", logoShape: "circle", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
       // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
       // The first one is the suggested look above.
       looks: [
         {"name": "Thrift rack", "note": "Plum and soft white, friendly and fresh", "suggested": true},
         {"name": "Denim and paper", "note": "Bold and graphic, for streetwear and vintage", "colors": {"primary": "#2e4a7d", "background": "#f3efe6", "text": "#1e2a3a"}, "font": "Inter", "headFont": "Archivo Black", "design": {"banner": "photo", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
-        {"name": "Soft linen", "note": "Quiet and calm, for slow fashion and basics", "colors": {"primary": "#a1694f", "background": "#f7f3ee", "text": "#3a3330"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "photoShape": "portrait", "look": "boutique"}}
+        {"name": "Soft linen", "note": "Quiet and calm, for slow fashion and basics", "colors": {"primary": "#a1694f", "background": "#f7f3ee", "text": "#3a3330"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"cards": "open", "banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "photoShape": "portrait", "look": "boutique"}}
       ],
       faqIdeas: ["Are the clothes washed?", "How do I know my size?", "Do you ship, and how much is it?", "Can I return or swap?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and where your clothes come from. For example: thrifted, pre-loved or made by you, and how you pick them.",
@@ -69,19 +69,19 @@ const ShopConfig = {
                 fields: { size: "M", condition: "Like new" } }
     },
     shoes: {
-      page: { look: "modern", eyebrow: "Shoes", collection: "Fresh pairs", about: "About us",
+      page: { ornament: "rule", look: "modern", eyebrow: "Shoes", collection: "Fresh pairs", about: "About us",
               cardFields: ["brand", "size"], filterField: "brand" },
       label: "Shoes",
       // The design a new shoes shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "shoe shops",            // used in "We picked a look that suits ..."
-      design: { banner: "gradient", align: "left", height: "normal", bar: "solid", logoShape: "rounded", photoShape: "square", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      design: { cards: "open", banner: "gradient", align: "left", height: "normal", bar: "solid", logoShape: "rounded", photoShape: "square", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
       // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
       // The first one is the suggested look above.
       looks: [
         {"name": "Court", "note": "Clean blue, sporty and easy", "suggested": true},
         {"name": "Concrete", "note": "Loud orange on grey, for sneaker drops", "colors": {"primary": "#e0531f", "background": "#e9e8e4", "text": "#111111"}, "font": "Space Grotesk", "headFont": "Archivo Black", "design": {"banner": "solid", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
-        {"name": "Clean white", "note": "White and black, lets the shoes do the talking", "colors": {"primary": "#111111", "background": "#ffffff", "text": "#111111"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "compact", "bar": "plain", "buttons": "pill", "photoShape": "square", "look": "modern"}}
+        {"name": "Clean white", "note": "White and black, lets the shoes do the talking", "colors": {"primary": "#111111", "background": "#ffffff", "text": "#111111"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"cards": "open", "banner": "light", "align": "left", "height": "compact", "bar": "plain", "buttons": "pill", "photoShape": "square", "look": "modern"}}
       ],
       faqIdeas: ["Are the shoes real?", "Are they cleaned before you sell them?", "Do you ship, and how fast?", "Can I try them on before I pay?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your pairs. For example: what you check, and how you clean them.",
@@ -98,7 +98,7 @@ const ShopConfig = {
                 fields: { size: "9", brand: "Northpeak", condition: "Good" } }
     },
     tattoos: {
-      page: { look: "studio", eyebrow: "Tattoo studio", collection: "Flash sheet", about: "The artist",
+      page: { ornament: "rule", look: "studio", eyebrow: "Tattoo studio", collection: "Flash sheet", about: "The artist",
               cardFields: ["style", "placement"], filterField: "style",
               cart: { title: "Booking list", add: "Add to booking", added: "Added",
                       send: "Send booking request", verb: "book" } },
@@ -112,7 +112,7 @@ const ShopConfig = {
       looks: [
         {"name": "Flash sheet", "note": "Black on paper, like a flash wall", "suggested": true},
         {"name": "Red ink", "note": "Old-school flash: cream paper and red", "colors": {"primary": "#b3261e", "background": "#f3ead8", "text": "#1b1512"}, "font": "Space Mono", "headFont": "DM Serif Display", "design": {"banner": "solid", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
-        {"name": "Black room", "note": "Dark and fine, for fine line and realism", "colors": {"primary": "#e8e2d4", "background": "#0f0f0f", "text": "#ebe6dc"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "plain", "buttons": "square", "look": "boutique"}}
+        {"name": "Black room", "note": "Dark and fine, for fine line and realism", "colors": {"primary": "#e8e2d4", "background": "#0f0f0f", "text": "#ebe6dc"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"cards": "open", "banner": "light", "align": "center", "height": "tall", "bar": "plain", "buttons": "square", "look": "boutique"}}
       ],
       faqIdeas: ["How is the price set?", "Do you take a deposit?", "Can you change a design for me?", "How should I prepare and look after it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are as an artist. For example: your style, how long you have tattooed, and where your studio is.",
@@ -150,7 +150,7 @@ const ShopConfig = {
                           ink: "Black only", detail: "Medium", hours: "2" } }
     },
     jewelry: {
-      page: { look: "boutique", eyebrow: "Handpicked jewelry", collection: "The pieces", about: "Our story",
+      page: { ornament: "ring", look: "boutique", eyebrow: "Handpicked jewelry", collection: "The pieces", about: "Our story",
               cardFields: ["material", "stone"], filterField: "piece" },
       label: "Jewelry",
       // The design a new jewelry shop starts with (only what differs from DESIGN_DEFAULTS).
@@ -161,8 +161,8 @@ const ShopConfig = {
       // The first one is the suggested look above.
       looks: [
         {"name": "Velvet", "note": "Deep plum, like a ring box", "suggested": true},
-        {"name": "Gold leaf", "note": "Warm gold on cream, for fine and gold pieces", "colors": {"primary": "#9a7b3c", "background": "#fbf7ef", "text": "#2a2420"}, "font": "Inter", "headFont": "Playfair Display", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "glass", "buttons": "pill", "look": "boutique"}},
-        {"name": "Silver studio", "note": "Cool grey and clean lines, for silver and steel", "colors": {"primary": "#4c5964", "background": "#eef0f1", "text": "#1c2024"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "photoShape": "square", "look": "modern"}}
+        {"name": "Gold leaf", "note": "Warm gold on cream, for fine and gold pieces", "colors": {"primary": "#9a7b3c", "background": "#fbf7ef", "text": "#2a2420"}, "font": "Inter", "headFont": "Playfair Display", "design": {"cards": "open", "banner": "light", "align": "center", "height": "tall", "bar": "glass", "buttons": "pill", "look": "boutique"}},
+        {"name": "Silver studio", "note": "Cool grey and clean lines, for silver and steel", "colors": {"primary": "#4c5964", "background": "#eef0f1", "text": "#1c2024"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"cards": "open", "banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "photoShape": "square", "look": "modern"}}
       ],
       faqIdeas: ["What is it made of?", "Will it tarnish or turn my skin green?", "Do you gift wrap?", "How long does shipping take?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how your pieces are made or chosen. For example: the metals you use and why.",
@@ -182,18 +182,18 @@ const ShopConfig = {
                 fields: { piece: "Earrings", material: "Gold plated", stone: "Freshwater pearl", fit: "3 cm drop" } }
     },
     beauty: {
-      page: { look: "modern", eyebrow: "Beauty and skincare", collection: "Shop the shelf", about: "About us",
+      page: { ornament: "drop", look: "modern", eyebrow: "Beauty and skincare", collection: "Shop the shelf", about: "About us",
               cardFields: ["category", "volume"], filterField: "category" },
       label: "Beauty",
       // The design a new beauty shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "beauty shops",            // used in "We picked a look that suits ..."
-      design: { banner: "gradient", align: "center", height: "normal", bar: "glass", logoShape: "rounded", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      design: { cards: "open", banner: "gradient", align: "center", height: "normal", bar: "glass", logoShape: "rounded", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
       // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
       // The first one is the suggested look above.
       looks: [
         {"name": "Rose", "note": "Soft pink, gentle and warm", "suggested": true},
-        {"name": "Clinic", "note": "Fresh green and white, for skincare with ingredients", "colors": {"primary": "#2f6b5e", "background": "#f6f8f7", "text": "#1d2523"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "rounded", "look": "modern"}},
+        {"name": "Clinic", "note": "Fresh green and white, for skincare with ingredients", "colors": {"primary": "#2f6b5e", "background": "#f6f8f7", "text": "#1d2523"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"cards": "open", "banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "rounded", "look": "modern"}},
         {"name": "Glow", "note": "Warm peach, for makeup and body care", "colors": {"primary": "#d9653b", "background": "#fff3ea", "text": "#3b2418"}, "font": "Poppins", "headFont": "Bricolage Grotesque", "design": {"banner": "gradient", "align": "center", "height": "tall", "bar": "glass", "buttons": "pill", "look": "modern"}}
       ],
       faqIdeas: ["Is it safe for sensitive skin?", "How long does it last after opening?", "Are the products sealed and new?", "How fast do you ship?"],     // questions a new shop starts with; the answers are left for the seller
@@ -214,19 +214,19 @@ const ShopConfig = {
                 fields: { category: "Skincare", skin: "Dry skin", volume: "30 ml", expiry: "12 months after opening" } }
     },
     handmade: {
-      page: { look: "modern", eyebrow: "Handmade", collection: "From the workshop", about: "The maker",
+      page: { ornament: "stitch", look: "modern", eyebrow: "Handmade", collection: "From the workshop", about: "The maker",
               cardFields: ["material", "made"], filterField: "material" },
       label: "Handmade",
       // The design a new handmade shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "handmade shops",            // used in "We picked a look that suits ..."
-      design: { banner: "photo", align: "left", height: "tall", bar: "plain", logoShape: "rounded", photoShape: "portrait", buttons: "rounded", menu: "bottom-left" },
+      design: { cards: "open", banner: "photo", align: "left", height: "tall", bar: "plain", logoShape: "rounded", photoShape: "portrait", buttons: "rounded", menu: "bottom-left" },
       // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
       // The first one is the suggested look above.
       looks: [
         {"name": "Clay", "note": "Terracotta and cream, warm and earthy", "suggested": true},
         {"name": "Workshop", "note": "Olive and kraft paper, for wood and ceramics", "colors": {"primary": "#4f5d3a", "background": "#efe9df", "text": "#2b2621"}, "font": "Inter", "headFont": "Bricolage Grotesque", "design": {"banner": "photo", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
-        {"name": "Paper and thread", "note": "Soft and gentle, for textiles and paper goods", "colors": {"primary": "#6b4f8a", "background": "#fbfaf6", "text": "#2d2a26"}, "font": "Lora", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "look": "boutique"}}
+        {"name": "Paper and thread", "note": "Soft and gentle, for textiles and paper goods", "colors": {"primary": "#6b4f8a", "background": "#fbfaf6", "text": "#2d2a26"}, "font": "Lora", "headFont": "Instrument Serif", "design": {"cards": "open", "banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "look": "boutique"}}
       ],
       faqIdeas: ["Is every piece the same?", "How long does made to order take?", "How do I look after it?", "Do you ship, and is it packed safely?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you make your pieces. For example: your materials, your workshop, and how long one piece takes.",
@@ -246,7 +246,7 @@ const ShopConfig = {
                 fields: { material: "Ceramic", made: "Ready to ship", dimensions: "18 cm tall", colour: "Oat" } }
     },
     bakes: {
-      page: { look: "modern", eyebrow: "Home bakery", collection: "This week's bakes", about: "The baker",
+      page: { ornament: "wave", look: "modern", eyebrow: "Home bakery", collection: "This week's bakes", about: "The baker",
               cardFields: ["serves", "dietary"], filterField: "kind",
               cart: { title: "Your order", add: "Add to order", added: "Added", send: "Send order", verb: "order" } },
       label: "Home bakes",
@@ -259,7 +259,7 @@ const ShopConfig = {
       looks: [
         {"name": "Brown butter", "note": "Warm brown and cream, cosy and homely", "suggested": true},
         {"name": "Strawberry", "note": "Pink and playful, for cupcakes and party cakes", "colors": {"primary": "#d0475d", "background": "#fff5f6", "text": "#3a1d22"}, "font": "Poppins", "headFont": "Bricolage Grotesque", "design": {"banner": "gradient", "align": "center", "height": "tall", "bar": "solid", "buttons": "pill", "look": "modern"}},
-        {"name": "Bakery board", "note": "Chalkboard menu feel, for bread and pastries", "colors": {"primary": "#2b2118", "background": "#f5efe3", "text": "#2b2118"}, "font": "Inter", "headFont": "DM Serif Display", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
+        {"name": "Bakery board", "note": "Chalkboard menu feel, for bread and pastries", "colors": {"primary": "#2b2118", "background": "#f5efe3", "text": "#2b2118"}, "font": "Inter", "headFont": "DM Serif Display", "design": {"cards": "open", "banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
       ],
       faqIdeas: ["How far ahead should I order?", "Do you deliver, or is it pick-up?", "Can you make it eggless, vegan or nut-free?", "How should I store it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you bake. For example: your kitchen, your favourite recipe, and what makes your bakes different.",
@@ -281,20 +281,20 @@ const ShopConfig = {
                 fields: { kind: "Cake", serves: "8 to 10", dietary: "Eggless", notice: "2 days" } }
     },
     general: {
-      page: { look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
+      page: { ornament: "rule", look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
       label: "General",
       theme: { colors: { primary: "#2f4858", background: "#f8f7f4", text: "#1f2428" }, font: "Inter", headFont: "Bricolage Grotesque" },
       // The design a new general shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "small shops",            // used in "We picked a look that suits ..."
-      design: {},
+      design: { cards: "open" },
       // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
       // The first one is the suggested look above.
       looks: [
         {"name": "Simple", "note": "Calm slate and off-white", "suggested": true},
         {"name": "Market stall", "note": "Green and cream, friendly and bold", "colors": {"primary": "#2f6b4f", "background": "#fdf3df", "text": "#2a2016"}, "font": "Inter", "headFont": "Archivo Black", "design": {"banner": "solid", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "look": "studio"}},
-        {"name": "Gallery", "note": "Black and white, quiet and clean", "colors": {"primary": "#161616", "background": "#ffffff", "text": "#161616"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
+        {"name": "Gallery", "note": "Black and white, quiet and clean", "colors": {"primary": "#161616", "background": "#ffffff", "text": "#161616"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"cards": "open", "banner": "light", "align": "center", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
       ],
       faqIdeas: ["How do I order?", "Do you ship, and how much is it?", "Can I return something?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you sell. Two or three sentences is plenty.",
@@ -329,6 +329,7 @@ const ShopConfig = {
     { key: "logo", label: "Logo placement", visual: true, options: [
       ["both", "Bar and banner"], ["bar", "Bar only"], ["banner", "Banner only"], ["none", "Hidden"]] },
     { key: "logoShape", label: "Logo shape", options: [["circle", "Circle"], ["rounded", "Rounded"], ["square", "Square"]] },
+    { key: "cards", label: "Product cards", visual: true, options: [["framed", "Framed"], ["open", "Open"]] },
     { key: "photoShape", label: "Product photo shape", options: [
       ["auto", "Auto"], ["square", "Square"], ["portrait", "Tall"], ["landscape", "Wide"]] },
     { key: "phoneCols", label: "Products per row on phones", options: [["2", "Two"], ["1", "One, bigger"]] },
@@ -352,6 +353,7 @@ const ShopConfig = {
   // A brand-new shop starts with these (the page looks exactly as it did before).
   DESIGN_DEFAULTS: {
     banner: "solid", align: "center", height: "normal", bar: "glass", logo: "both", logoShape: "circle",
+    cards: "framed",       // "open" = no box: photo, then name and price on one line
     photoShape: "auto", phoneCols: "2", buttons: "auto", look: "auto",
     heroArt: true,         // product photos beside the banner title (boutique and studio looks)
     trust: true,           // the strip of facts under the banner
