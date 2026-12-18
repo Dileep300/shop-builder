@@ -195,6 +195,8 @@ function openProductEditor(index) {
   $("pe-price").value = draft.price;
   $("pe-details-label").textContent = cfg.detailsLabel || "Details";
   $("pe-details").value = draft.details || "";
+  ShopPlain.attach($("pe-details"));
+  ShopPlain.refresh($("pe-details"));
   setEditorStatus(draft.status);
   $("pe-photo").value = "";
   showEditorError("");

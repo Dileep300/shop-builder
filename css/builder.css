@@ -782,3 +782,16 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   .starter-look { flex-direction: row; align-items: center; }
   .sl-mini { width: 128px; flex: none; height: 74px; }
 }
+
+/* Product card style drawings (M22) */
+.mini[class*="mini-cards-"] i { left: 8px; top: 7px; width: 26px; height: 22px; border-radius: 3px; background: var(--sage); box-shadow: 32px 0 0 var(--sage); }
+.mini[class*="mini-cards-"] b { left: 8px; top: 33px; width: 14px; height: 3px; border-radius: 2px; background: var(--ink); box-shadow: 32px 0 0 var(--ink); }
+.mini-cards-framed::before, .mini-cards-framed::after { content: ""; position: absolute; top: 4px; width: 32px; height: 42px; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; }
+.mini-cards-framed::before { left: 5px; }
+.mini-cards-framed::after { left: 37px; }
+.mini-cards-framed i, .mini-cards-framed b { z-index: 1; }
+.mini-cards-open { background: #fff; }
+
+/* Plain-words tip under the seller's own text (M22) */
+.plain-tip { margin: .4rem 0 0; padding: .45rem .65rem; border-radius: 8px; background: #fbf6e6; border: 1px solid #ecdca8; color: #5b4a12; font-size: .8rem; line-height: 1.4; }
+.plain-tip b { font-weight: 600; }
