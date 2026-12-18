@@ -742,3 +742,19 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   .tilt:hover, .tiles span:hover { transform: none !important; }
   .phone { scroll-behavior: auto; }
 }
+
+/* ---- Suggested choices (M20) ----
+   New shops start with a design picked for their type. A small green dot marks
+   the suggestion on every choice, so sellers can always find their way back. */
+.sug-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; vertical-align: middle; }
+.opt .sug-dot, .theme .sug-dot { margin-left: auto; }
+.opt.on .sug-dot { background: var(--sage); }
+.choice.visual .opt .sug-dot { position: absolute; top: 6px; right: 6px; margin: 0; }
+.choice.visual .opt { position: relative; }
+.font-card { position: relative; }
+.font-card .sug-dot { position: absolute; top: 9px; right: 9px; }
+.suggest-note { margin: 0 0 1rem; padding: .75rem .9rem; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 10px; background: #fbfaf7; font-size: .85rem; color: var(--muted); }
+.suggest-note p { margin: 0; }
+.suggest-note.slim { margin-bottom: .9rem; }
+.suggest-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.suggest-actions .btn[hidden] { display: none; }

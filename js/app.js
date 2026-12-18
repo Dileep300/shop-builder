@@ -103,6 +103,13 @@ function fillTypeWords() {
   $("product-add-text").textContent = "Add " + (/^[aeiou]/.test(w.item) ? "an " : "a ") + w.item;
   $("h-products").textContent = w.plural;
   $("rail-products").textContent = w.plural;
+  // Content stays empty for the seller; the boxes show an example instead.
+  $("f-banner").placeholder = "For example: " + w.cfg.defaultBanner;
+  $("f-about").placeholder = w.cfg.aboutHint || "Who you are and what you sell.";
+  const kind = w.cfg.shopKind || "your kind of shop";
+  $("look-suggest-text").textContent = "We picked colours, a font and a layout that suit " + kind + ".";
+  $("layout-suggest-text").textContent = "Already set up for " + kind + ".";
+  buildSuggestedTheme();
 }
 
 // ---- progress: four main steps that tick off as the seller fills them in ----
@@ -115,7 +122,7 @@ function stepsDone() {
   return {
     basics: shop.name.trim() !== "" && shop.name !== start.name && shop.aboutText.trim() !== "" && shop.aboutText !== start.aboutText,
     products: shop.products.length > 0,
-    look: lookChanged,
+    look: lookChanged || !!shop.lookKept,
     contact: !!(ShopMessage.cleanInstagram(shop.contact.instagram.trim()) || ShopMessage.cleanWhatsapp(shop.contact.whatsapp.trim()))
   };
 }
@@ -173,42 +180,67 @@ function flashPreview() {
 }
 
 // ---- look: ready-made colour sets and font cards ----
-ShopConfig.THEMES.forEach(t => {
+// One colour-set button. The type's own suggested set goes first, marked with a dot.
+function themeButton(name, colors, suggested) {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "theme";
-  b.dataset.theme = t.name;
+  b.className = "theme" + (suggested ? " suggested" : "");
+  b.dataset.colors = [colors.primary, colors.background, colors.text].join().toLowerCase();
   b.setAttribute("aria-pressed", "false");
   const sw = document.createElement("span");
   sw.className = "swatch";
   sw.setAttribute("aria-hidden", "true");
-  sw.style.background = t.colors.background;
-  [t.colors.primary, t.colors.text].forEach(col => {
+  sw.style.background = colors.background;
+  [colors.primary, colors.text].forEach(col => {
     const dot = document.createElement("i");
     dot.style.background = col;
     sw.appendChild(dot);
   });
-  const name = document.createElement("span");
-  name.textContent = t.name;
-  b.append(sw, name);
+  const label = document.createElement("span");
+  label.textContent = name;
+  b.append(sw, label);
+  if (suggested) b.appendChild(sugDot());
   b.addEventListener("click", () => {
-    shop.colors = Object.assign({}, t.colors);
+    shop.colors = Object.assign({}, colors);
     ["c-primary", "c-bg", "c-text"].forEach(id => { const el = $(id); el.value = getPath(shop, el.dataset.path); });
     markTheme();
     changed();
   });
-  $("theme-list").appendChild(b);
-});
+  return b;
+}
+// The small dot that marks a suggested choice (with words for screen readers).
+function sugDot() {
+  const d = document.createElement("span");
+  d.className = "sug-dot";
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = " (suggested)";
+  d.appendChild(sr);
+  return d;
+}
+ShopConfig.THEMES.forEach(t => $("theme-list").appendChild(themeButton(t.name, t.colors, false)));
+// Put this shop type's suggested colours first (or mark the ready-made set it matches).
+function buildSuggestedTheme() {
+  const old = document.querySelector(".theme.suggested");
+  if (old) old.remove();
+  document.querySelectorAll(".theme .sug-dot").forEach(d => d.remove());
+  const c = ShopConfig.themeFor(shop.type).colors;
+  const key = [c.primary, c.background, c.text].join().toLowerCase();
+  const same = Array.from(document.querySelectorAll(".theme")).find(b => b.dataset.colors === key);
+  if (same) same.appendChild(sugDot());
+  else $("theme-list").prepend(themeButton(ShopConfig.PRODUCT_TYPES[shop.type].label, c, true));
+  markTheme();
+  markFont();
+}
 function markTheme() {
   const c = shop.colors;
   document.querySelectorAll(".theme").forEach(b => {
-    const t = ShopConfig.THEMES.find(x => x.name === b.dataset.theme).colors;
-    const on = [t.primary, t.background, t.text].join() === [c.primary, c.background, c.text].join().toLowerCase();
+    const on = b.dataset.colors === [c.primary, c.background, c.text].join().toLowerCase();
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
   });
 }
-["c-primary", "c-bg", "c-text"].forEach(id => $(id).addEventListener("input", markTheme));
+["c-primary", "c-bg", "c-text"].forEach(id => $(id).addEventListener("input", () => { markTheme(); updateLookButtons(); }));
 
 ShopConfig.FONTS.forEach((f, i) => {
   const label = document.createElement("label");
@@ -227,11 +259,40 @@ ShopConfig.FONTS.forEach((f, i) => {
   $("font-list").appendChild(label);
 });
 function markFont() {
+  const suggested = shop ? ShopConfig.themeFor(shop.type).font : "";
   document.querySelectorAll('#font-list input').forEach(r => {
     r.checked = r.value === shop.font;
-    r.closest(".font-card").classList.toggle("on", r.checked);
+    const card = r.closest(".font-card");
+    card.classList.toggle("on", r.checked);
+    const dot = card.querySelector(".sug-dot");
+    if (r.value === suggested && !dot) card.appendChild(sugDot());
+    if (r.value !== suggested && dot) dot.remove();
   });
+  updateLookButtons();
 }
+
+// "Keep this look" ticks off the Look step without changing anything.
+// "Back to the suggested look" shows once colours or font differ from the suggestion.
+function updateLookButtons() {
+  if (!shop) return;
+  const t = ShopConfig.themeFor(shop.type), c = shop.colors;
+  const isSuggested = shop.font === t.font &&
+    [c.primary, c.background, c.text].join().toLowerCase() === [t.colors.primary, t.colors.background, t.colors.text].join().toLowerCase();
+  $("look-restore").hidden = isSuggested;
+  $("look-keep").hidden = !!shop.lookKept;
+}
+$("look-keep").addEventListener("click", () => {
+  shop.lookKept = true;
+  updateLookButtons();
+  changed();
+});
+$("look-restore").addEventListener("click", () => {
+  const t = ShopConfig.themeFor(shop.type);
+  shop.colors = Object.assign({}, t.colors);
+  shop.font = t.font;
+  fillForm();
+  changed();
+});
 
 // ---- step 1: type cards, built from config ----
 // Each type is a tile: the big card starts a new shop of that type, and the
@@ -304,11 +365,28 @@ document.querySelectorAll("[data-path]").forEach(el => {
 
 // Changing the shop type keeps everything, and swaps the banner text
 // only if the seller has not edited it.
+// Design the seller never touched follows the new type's suggestions too.
 $("f-type").addEventListener("change", e => {
-  const oldCfg = ShopConfig.PRODUCT_TYPES[shop.type];
-  const newCfg = ShopConfig.PRODUCT_TYPES[e.target.value];
+  const oldType = shop.type, newType = e.target.value;
+  const oldCfg = ShopConfig.PRODUCT_TYPES[oldType];
+  const newCfg = ShopConfig.PRODUCT_TYPES[newType];
   if (shop.bannerText === oldCfg.defaultBanner) shop.bannerText = newCfg.defaultBanner;
-  shop.type = e.target.value;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const oldTheme = ShopConfig.themeFor(oldType), newTheme = ShopConfig.themeFor(newType);
+  if (same(shop.colors, oldTheme.colors) && shop.font === oldTheme.font) {
+    shop.colors = Object.assign({}, newTheme.colors);
+    shop.font = newTheme.font;
+  }
+  // Compare the layout without the seller's own photo and announcement.
+  const plain = d => Object.assign({}, d, { bannerPhoto: "", announce: "" });
+  if (same(plain(shop.design), plain(ShopConfig.designFor(oldType)))) {
+    shop.design = Object.assign(ShopConfig.designFor(newType), { bannerPhoto: shop.design.bannerPhoto, announce: shop.design.announce });
+  }
+  // Suggested FAQ questions nobody answered yet switch to the new type's.
+  if (shop.faq.every(f => !f.a.trim()) && same(shop.faq.map(f => f.q), oldCfg.faqIdeas || [])) {
+    shop.faq = (newCfg.faqIdeas || []).map(q => ({ q, a: "" }));
+  }
+  shop.type = newType;
   fillForm();
   changed();
 });
@@ -402,7 +480,7 @@ function renderFaqList() {
     q.addEventListener("input", () => { item.q = q.value; changed(); });
 
     const a = document.createElement("textarea");
-    a.placeholder = "Answer"; a.maxLength = 400; a.value = item.a;
+    a.placeholder = "Your answer"; a.maxLength = 400; a.value = item.a;
     a.addEventListener("input", () => { item.a = a.value; changed(); });
 
     const del = document.createElement("button");

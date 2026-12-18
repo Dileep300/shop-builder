@@ -49,10 +49,16 @@ function buildChoice(holder, choice) {
 // Put the saved choices back into the form (after loading, or a change).
 function fillDesignForm() {
   const d = shop.design;
+  const suggested = ShopConfig.designFor(shop.type);
   ShopConfig.DESIGN_CHOICES.forEach(ch => {
     document.querySelectorAll('input[name="d-' + ch.key + '"]').forEach(r => {
       r.checked = r.value === d[ch.key];
-      r.closest(".opt").classList.toggle("on", r.checked);
+      const opt = r.closest(".opt");
+      opt.classList.toggle("on", r.checked);
+      // A dot marks the choice suggested for this shop type.
+      const dot = opt.querySelector(".sug-dot");
+      if (r.value === suggested[ch.key] && !dot) opt.appendChild(sugDot());
+      if (r.value !== suggested[ch.key] && dot) dot.remove();
     });
   });
   document.querySelectorAll("[data-design-flag]").forEach(box => { box.checked = !!d[box.dataset.designFlag]; });
@@ -138,8 +144,8 @@ function initDesignUi() {
   });
 
   $("layout-reset").addEventListener("click", () => {
-    if (!confirm("Put the banner, bar, logo and product layout back to how they started? Your products, text and colours stay.")) return;
-    shop.design = ShopConfig.designDefaults();
+    if (!confirm("Put the banner, bar, logo and product layout back to our suggestion for this kind of shop? Your products, text, colours, banner photo and announcement stay.")) return;
+    shop.design = Object.assign(ShopConfig.designFor(shop.type), { bannerPhoto: shop.design.bannerPhoto, announce: shop.design.announce });
     fillDesignForm();
     changed();
   });

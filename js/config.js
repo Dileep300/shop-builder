@@ -14,6 +14,12 @@ const ShopConfig = {
       page: { look: "boutique", eyebrow: "Fine watches", collection: "The collection", about: "Our story",
               cardFields: ["brand", "year"], filterField: "condition" },
       label: "Watches",
+      // The design a new watches shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "watch shops",            // used in "We picked a look that suits ..."
+      design: { banner: "gradient", align: "center", height: "tall", bar: "glass", logoShape: "circle", photoShape: "square", buttons: "square", menu: "top-right", barItems: { search: true } },
+      faqIdeas: ["Are the watches authentic?", "Do you service them before selling?", "Do you ship, and how long does it take?", "Can I return a watch?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and how you find your watches. For example: how long you have collected, and what you check before you sell.",
       itemName: "watch",              // one product, in the editor ("Add a watch")
       theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display" },
       fields: [
@@ -30,6 +36,12 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Clothing", collection: "New in", about: "About us",
               cardFields: ["size", "condition"], filterField: "size" },
       label: "Clothing",
+      // The design a new clothing shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "clothing shops",            // used in "We picked a look that suits ..."
+      design: { banner: "photo", align: "left", height: "tall", bar: "glass", logoShape: "circle", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      faqIdeas: ["Are the clothes washed?", "How do I know my size?", "Do you ship, and how much is it?", "Can I return or swap?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and where your clothes come from. For example: thrifted, pre-loved or made by you, and how you pick them.",
       itemName: "item",
       theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins" },
       fields: [
@@ -46,6 +58,12 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Shoes", collection: "Fresh pairs", about: "About us",
               cardFields: ["brand", "size"], filterField: "brand" },
       label: "Shoes",
+      // The design a new shoes shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "shoe shops",            // used in "We picked a look that suits ..."
+      design: { banner: "gradient", align: "left", height: "normal", bar: "solid", logoShape: "rounded", photoShape: "square", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      faqIdeas: ["Are the shoes real?", "Are they cleaned before you sell them?", "Do you ship, and how fast?", "Can I try them on before I pay?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and how you find your pairs. For example: what you check, and how you clean them.",
       itemName: "pair",
       theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat" },
       fields: [
@@ -64,6 +82,12 @@ const ShopConfig = {
               cart: { title: "Booking list", add: "Add to booking", added: "Added",
                       send: "Send booking request", verb: "book" } },
       label: "Tattoos",
+      // The design a new tattoos shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "tattoo studios",            // used in "We picked a look that suits ..."
+      design: { banner: "solid", align: "left", height: "tall", bar: "plain", logoShape: "square", photoShape: "portrait", buttons: "square", menu: "top-left", barItems: { message: true, saved: false } },
+      faqIdeas: ["How is the price set?", "Do you take a deposit?", "Can you change a design for me?", "How should I prepare and look after it?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are as an artist. For example: your style, how long you have tattooed, and where your studio is.",
       itemName: "design",
       theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono" },
       productsHeading: "Designs",    // what the shop page calls this type's products
@@ -101,6 +125,12 @@ const ShopConfig = {
       page: { look: "boutique", eyebrow: "Handpicked jewelry", collection: "The pieces", about: "Our story",
               cardFields: ["material", "stone"], filterField: "piece" },
       label: "Jewelry",
+      // The design a new jewelry shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "jewelry shops",            // used in "We picked a look that suits ..."
+      design: { banner: "light", align: "center", height: "tall", bar: "glass", logoShape: "circle", photoShape: "square", buttons: "pill", menu: "top-right" },
+      faqIdeas: ["What is it made of?", "Will it tarnish or turn my skin green?", "Do you gift wrap?", "How long does shipping take?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and how your pieces are made or chosen. For example: the metals you use and why.",
       itemName: "piece",
       productsHeading: "Jewelry",
       theme: { colors: { primary: "#3d2f4f", background: "#fbf8f4", text: "#231d29" }, font: "Lora" },
@@ -120,6 +150,12 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Beauty and skincare", collection: "Shop the shelf", about: "About us",
               cardFields: ["category", "volume"], filterField: "category" },
       label: "Beauty",
+      // The design a new beauty shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "beauty shops",            // used in "We picked a look that suits ..."
+      design: { banner: "gradient", align: "center", height: "normal", bar: "glass", logoShape: "rounded", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      faqIdeas: ["Is it safe for sensitive skin?", "How long does it last after opening?", "Are the products sealed and new?", "How fast do you ship?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and why you sell these products. For example: your skin story, or how you test what you sell.",
       itemName: "product",
       theme: { colors: { primary: "#b04a6a", background: "#fff7f8", text: "#2b1d22" }, font: "Poppins" },
       fields: [
@@ -139,6 +175,12 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Handmade", collection: "From the workshop", about: "The maker",
               cardFields: ["material", "made"], filterField: "material" },
       label: "Handmade",
+      // The design a new handmade shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "handmade shops",            // used in "We picked a look that suits ..."
+      design: { banner: "photo", align: "left", height: "tall", bar: "plain", logoShape: "rounded", photoShape: "portrait", buttons: "rounded", menu: "bottom-left" },
+      faqIdeas: ["Is every piece the same?", "How long does made to order take?", "How do I look after it?", "Do you ship, and is it packed safely?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and how you make your pieces. For example: your materials, your workshop, and how long one piece takes.",
       itemName: "piece",
       productsHeading: "Pieces",
       theme: { colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" }, font: "Lora" },
@@ -159,6 +201,12 @@ const ShopConfig = {
               cardFields: ["serves", "dietary"], filterField: "kind",
               cart: { title: "Your order", add: "Add to order", added: "Added", send: "Send order", verb: "order" } },
       label: "Home bakes",
+      // The design a new bakes shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "home bakeries",            // used in "We picked a look that suits ..."
+      design: { banner: "photo", align: "center", height: "tall", bar: "solid", logoShape: "circle", photoShape: "square", phoneCols: "1", buttons: "pill", menu: "bottom-right", barItems: { message: true } },
+      faqIdeas: ["How far ahead should I order?", "Do you deliver, or is it pick-up?", "Can you make it eggless, vegan or nut-free?", "How should I store it?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and what you bake. For example: your kitchen, your favourite recipe, and what makes your bakes different.",
       itemName: "bake",
       productsHeading: "Bakes",
       theme: { colors: { primary: "#8a4b2c", background: "#fff9f0", text: "#2b2018" }, font: "Poppins" },
@@ -180,6 +228,13 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
       label: "General",
+      theme: { colors: { primary: "#2f4858", background: "#f8f7f4", text: "#1f2428" }, font: "Inter" },
+      // The design a new general shop starts with (only what differs from DESIGN_DEFAULTS).
+      // The seller can change all of it; the editor marks these as "Suggested".
+      shopKind: "small shops",            // used in "We picked a look that suits ..."
+      design: {},
+      faqIdeas: ["How do I order?", "Do you ship, and how much is it?", "Can I return something?"],     // questions a new shop starts with; the answers are left for the seller
+      aboutHint: "Who you are and what you sell. Two or three sentences is plenty.",
       itemName: "product",
       fields: [],
       detailsLabel: "Description",   // the big text box is this type's description
@@ -246,6 +301,25 @@ const ShopConfig = {
     menuItems: { about: true, faq: true, contact: true }
   },
   designDefaults() { return JSON.parse(JSON.stringify(ShopConfig.DESIGN_DEFAULTS)); },
+  // The suggested design for one shop type: the defaults above plus that type's "design".
+  designFor(type) {
+    const d = ShopConfig.designDefaults();
+    const t = ShopConfig.PRODUCT_TYPES[type];
+    const extra = (t && t.design) || {};
+    Object.keys(extra).forEach(k => {
+      if (k === "barItems" || k === "menuItems") Object.assign(d[k], extra[k]);
+      else d[k] = extra[k];
+    });
+    return d;
+  },
+  // The suggested colours and font for one shop type.
+  themeFor(type) {
+    const t = ShopConfig.PRODUCT_TYPES[type];
+    return {
+      colors: Object.assign({ primary: "#1f6feb", background: "#ffffff", text: "#1a1a1a" }, t.theme && t.theme.colors),
+      font: (t.theme && t.theme.font) || "Inter"
+    };
+  },
 
   // Ready-made colour sets the seller can pick with one tap (Look section).
   THEMES: [
@@ -312,25 +386,32 @@ const ShopConfig = {
   },
 
   // Build a brand-new shop for a product type.
+  // DESIGN is filled in with suggestions for the type (colours, font, banner, layout,
+  // corner menu...). CONTENT is left empty for the seller: shop name, banner line,
+  // About, and the answers to the suggested FAQ questions.
   createDefaultShop(type) {
     const t = ShopConfig.PRODUCT_TYPES[type];
+    const theme = ShopConfig.themeFor(type);
     return {
       version: 1,
       type: type,
-      name: "My Shop",
+      name: "",
       logo: "",                       // photo as text (added in M2)
-      // Each type starts with its own look (see "theme" above); the seller can change it.
-      colors: Object.assign({ primary: "#1f6feb", background: "#ffffff", text: "#1a1a1a" }, t.theme && t.theme.colors),
-      font: (t.theme && t.theme.font) || "Inter",
-      bannerText: t.defaultBanner,
-      aboutText: "Tell buyers who you are and how you find your items.",
-      faq: [
-        { q: "How do I buy?", a: "Tap the Message button and send me a message." }
-      ],
+      colors: theme.colors,
+      font: theme.font,
+      bannerText: "",                 // the editor shows t.defaultBanner as an example
+      aboutText: "",
+      faq: (t.faqIdeas || []).map(q => ({ q: q, a: "" })),   // shown to buyers only once answered
       contact: { instagram: "", whatsapp: "" },
       sections: ShopConfig.SECTIONS.map(s => ({ id: s.id, enabled: true })),
-      design: ShopConfig.designDefaults(),   // banner, floating bar, logo and layout choices
+      design: ShopConfig.designFor(type),    // banner, floating bar, logo and layout choices
+      lookKept: false,                // true once the seller taps "Keep this look"
       products: []
     };
-  }
+  },
+
+  // The name to show while the seller has not typed one yet.
+  displayName(shop) { return (shop.name || "").trim() || "Your shop name"; },
+  // FAQ entries a buyer should see: only questions that have an answer.
+  answeredFaq(shop) { return shop.faq.filter(f => f.q.trim() && f.a.trim()); }
 };
