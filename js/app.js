@@ -233,8 +233,18 @@ function markFont() {
 }
 
 // ---- step 1: type cards, built from config ----
+// Each type is a tile: the big card starts a new shop of that type, and the
+// "See a demo" link under it opens a finished, made-up shop of the same type.
+function demoFor(type) {
+  if (type === "watches") return ShopDemo.create();
+  if (type === "tattoos") return ShopDemo.createTattoo();
+  return ShopDemoMore.forType(type);
+}
+
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   const cfg = ShopConfig.PRODUCT_TYPES[type];
+  const tile = document.createElement("div");
+  tile.className = "type-tile";
   const b = document.createElement("button");
   b.className = "type-card";
   const title = document.createElement("strong");
@@ -253,23 +263,30 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
     saveNow();
     showBuilder();
   };
-  $("type-grid").appendChild(b);
-});
 
-// Demos: a finished, made-up watch shop and a made-up tattoo artist.
-$("demo-btn").addEventListener("click", () => {
-  shop = ShopDemo.create();
-  saveNow();
-  showBuilder();
-});
-$("demo-tattoo-btn").addEventListener("click", () => {
-  shop = ShopDemo.createTattoo();
-  saveNow();
-  showBuilder();
-});
+  // "See a demo": a finished, made-up shop of this type.
+  const demo = document.createElement("button");
+  demo.type = "button";
+  demo.className = "demo-link";
+  const words = document.createElement("span");
+  words.textContent = "See a demo shop";
+  demo.setAttribute("aria-label", "See a demo " + cfg.label.toLowerCase() + " shop");
+  const arrow = document.createElement("span");
+  arrow.className = "demo-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  demo.append(words, arrow);
+  demo.onclick = () => {
+    const made = demoFor(type);
+    if (!made) return;
+    shop = made;
+    saveNow();
+    showBuilder();
+  };
 
-// The hero's "See a demo shop" does the same as the demo card below.
-$("hero-demo").addEventListener("click", () => $("demo-btn").click());
+  tile.append(b, demo);
+  $("type-grid").appendChild(tile);
+});
 
 // ---- step 2: fill dropdowns from config ----
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {

@@ -124,27 +124,36 @@ a.btn { display: inline-flex; align-items: center; gap: .45rem; text-decoration:
 .choose h2, .alt-card h3 { font-family: var(--serif); font-weight: 300; letter-spacing: -.015em; }
 .choose h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: .8rem 0 .3rem; }
 .sub { color: var(--muted); margin: 0; }
-.type-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 1.6rem; text-align: left; }
+.type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-top: 1.6rem; text-align: left; }
+/* One tile per type: the card (start a shop) with its "See a demo" link underneath */
+.type-tile { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.type-tile .type-card { flex: 1; }
+.demo-link { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .85rem .35rem .75rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: .84rem; font-weight: 500;
+  cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.demo-link::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.demo-link:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.demo-link:hover::before { background: var(--mint); }
+.demo-arrow { transition: transform .2s var(--ease-out); }
+.demo-link:hover .demo-arrow { transform: translate(2px, -2px); }
 .type-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.2rem 2.8rem;
   cursor: pointer; display: flex; flex-direction: column; gap: .35rem; color: var(--ink); text-align: left; transition: border-color .15s, transform .15s, box-shadow .15s; }
 .type-card strong { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; letter-spacing: -.01em; }
 .type-card span { font-size: .88rem; color: var(--muted); }
 .type-card .go { position: absolute; right: 1.1rem; bottom: .9rem; font-size: 1.2rem; color: var(--ink); }
-.type-card:nth-child(4n+1) { border-top: 6px solid var(--sage); }
-.type-card:nth-child(4n+2) { border-top: 6px solid var(--sky); }
-.type-card:nth-child(4n+3) { border-top: 6px solid var(--lilac); }
-.type-card:nth-child(4n+4) { border-top: 6px solid var(--lime); }
+.type-tile:nth-child(4n+1) .type-card { border-top: 6px solid var(--sage); }
+.type-tile:nth-child(4n+2) .type-card { border-top: 6px solid var(--sky); }
+.type-tile:nth-child(4n+3) .type-card { border-top: 6px solid var(--lilac); }
+.type-tile:nth-child(4n+4) .type-card { border-top: 6px solid var(--lime); }
 .type-card:hover, .type-card:focus-visible { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 10px 28px rgba(30,30,20,.1); }
 .type-card:active { transform: translateY(-1px) scale(.99); }
 .type-card .go { transition: transform .2s var(--ease-out); }
 .type-card:hover .go { transform: translateX(4px); }
 
-.alt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+.alt-actions { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 3rem; max-width: 640px; margin-left: auto; margin-right: auto; }
 .alt-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem; }
 .alt-card h3 { font-size: 1.6rem; margin: 0 0 .3rem; }
 .alt-card p { margin: 0 0 1.1rem; color: var(--muted); }
-.alt-dark { background: var(--green); border-color: var(--green); color: #fff; }
-.alt-dark p { color: rgba(255,255,255,.8); }
 
 /* ---- Movement (motion.js adds .motion to <html> only if reduced motion is NOT asked for) ---- */
 /* Headline word that changes */
@@ -189,12 +198,10 @@ a.btn { display: inline-flex; align-items: center; gap: .45rem; text-decoration:
 .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(143,195,161,.28), transparent 60%); }
 .alt-card.tilt { position: relative; }
-.alt-dark.tilt::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.16), transparent 60%); }
 .tilt:hover::after { opacity: 1; }
 .type-card.tilt:hover { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
 .alt-card.tilt { transition: transform .25s var(--ease-out), box-shadow .25s; }
 .alt-card.tilt:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 14px 34px rgba(30,30,20,.12); }
-.demo-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
 
 /* =====================================================================
    Step 2: the builder (editing form + live phone preview)
@@ -546,7 +553,7 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   .lede { font-size: 1rem; }
   .tiles { height: 44px; margin-bottom: 2.2rem; }
   .type-grid, .alt-actions { grid-template-columns: 1fr; }
-  .type-card { padding: 1.1rem 1.1rem 1.1rem; }
+  .type-card { padding: 1.1rem 2.8rem 1.1rem 1.1rem; }
   .type-card .go { top: 50%; bottom: auto; transform: translateY(-50%); }
   .notice { font-size: .85rem; }
   .hero-cta .btn { flex: 1 1 100%; justify-content: center; }

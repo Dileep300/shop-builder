@@ -13,7 +13,7 @@
   // ---- moving strip of shop types (filled in either way; CSS stops it if motion is off) ----
   const track = $("marquee");
   if (track) {
-    const words = labels.concat(["Handmade", "Vintage", "Sneakers", "Flash designs", "Jewellery", "Prints"]);
+    const words = labels.concat(["Vintage", "Sneakers", "Flash designs", "Candles", "Prints"]);
     // Two copies side by side, so when the first slides out the second is in its place.
     for (let copy = 0; copy < 2; copy++) {
       const group = document.createElement("div");
@@ -62,7 +62,10 @@
     targets.forEach((el, n) => {
       el.classList.add("reveal");
       // Cards in the same row arrive one after another.
-      if (el.classList.contains("type-card")) el.style.setProperty("--delay", (Array.from(el.parentNode.children).indexOf(el) * 70) + "ms");
+      if (el.classList.contains("type-card")) {
+        const tile = el.closest(".type-tile");
+        el.style.setProperty("--delay", ((Array.from(tile.parentNode.children).indexOf(tile) % 3) * 70) + "ms");
+      }
       io.observe(el);
     });
   }
