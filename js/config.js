@@ -18,10 +18,17 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "watch shops",            // used in "We picked a look that suits ..."
       design: { banner: "gradient", align: "center", height: "tall", bar: "glass", logoShape: "circle", photoShape: "square", buttons: "square", menu: "top-right", barItems: { search: true } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Heritage", "note": "Deep green and cream, classic and calm", "suggested": true},
+        {"name": "Night dial", "note": "Dark and warm, like a watch box at night", "colors": {"primary": "#c9a45c", "background": "#12161c", "text": "#ece6da"}, "font": "Inter", "headFont": "DM Serif Display", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "plain", "buttons": "square", "look": "boutique"}},
+        {"name": "Clean steel", "note": "Cool, sharp and modern, for sports and tool watches", "colors": {"primary": "#3c4a57", "background": "#f4f5f6", "text": "#15181b"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "glass", "buttons": "square", "photoShape": "square", "look": "modern"}}
+      ],
       faqIdeas: ["Are the watches authentic?", "Do you service them before selling?", "Do you ship, and how long does it take?", "Can I return a watch?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your watches. For example: how long you have collected, and what you check before you sell.",
       itemName: "watch",              // one product, in the editor ("Add a watch")
-      theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display" },
+      theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display", headFont: "Playfair Display" },
       fields: [
         { key: "brand", label: "Brand", input: "text" },
         { key: "year", label: "Year", input: "number" },
@@ -40,10 +47,17 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "clothing shops",            // used in "We picked a look that suits ..."
       design: { banner: "photo", align: "left", height: "tall", bar: "glass", logoShape: "circle", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Thrift rack", "note": "Plum and soft white, friendly and fresh", "suggested": true},
+        {"name": "Denim and paper", "note": "Bold and graphic, for streetwear and vintage", "colors": {"primary": "#2e4a7d", "background": "#f3efe6", "text": "#1e2a3a"}, "font": "Inter", "headFont": "Archivo Black", "design": {"banner": "photo", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
+        {"name": "Soft linen", "note": "Quiet and calm, for slow fashion and basics", "colors": {"primary": "#a1694f", "background": "#f7f3ee", "text": "#3a3330"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "photoShape": "portrait", "look": "boutique"}}
+      ],
       faqIdeas: ["Are the clothes washed?", "How do I know my size?", "Do you ship, and how much is it?", "Can I return or swap?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and where your clothes come from. For example: thrifted, pre-loved or made by you, and how you pick them.",
       itemName: "item",
-      theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins" },
+      theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins", headFont: "Bricolage Grotesque" },
       fields: [
         { key: "size", label: "Size", input: "select",
           options: ["XS", "S", "M", "L", "XL", "XXL"] },
@@ -62,10 +76,17 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "shoe shops",            // used in "We picked a look that suits ..."
       design: { banner: "gradient", align: "left", height: "normal", bar: "solid", logoShape: "rounded", photoShape: "square", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Court", "note": "Clean blue, sporty and easy", "suggested": true},
+        {"name": "Concrete", "note": "Loud orange on grey, for sneaker drops", "colors": {"primary": "#e0531f", "background": "#e9e8e4", "text": "#111111"}, "font": "Space Grotesk", "headFont": "Archivo Black", "design": {"banner": "solid", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
+        {"name": "Clean white", "note": "White and black, lets the shoes do the talking", "colors": {"primary": "#111111", "background": "#ffffff", "text": "#111111"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "compact", "bar": "plain", "buttons": "pill", "photoShape": "square", "look": "modern"}}
+      ],
       faqIdeas: ["Are the shoes real?", "Are they cleaned before you sell them?", "Do you ship, and how fast?", "Can I try them on before I pay?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your pairs. For example: what you check, and how you clean them.",
       itemName: "pair",
-      theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat" },
+      theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat", headFont: "Archivo Black" },
       fields: [
         { key: "size", label: "Size (US)", input: "number" },
         { key: "brand", label: "Brand", input: "text" },
@@ -86,10 +107,17 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "tattoo studios",            // used in "We picked a look that suits ..."
       design: { banner: "solid", align: "left", height: "tall", bar: "plain", logoShape: "square", photoShape: "portrait", buttons: "square", menu: "top-left", barItems: { message: true, saved: false } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Flash sheet", "note": "Black on paper, like a flash wall", "suggested": true},
+        {"name": "Red ink", "note": "Old-school flash: cream paper and red", "colors": {"primary": "#b3261e", "background": "#f3ead8", "text": "#1b1512"}, "font": "Space Mono", "headFont": "DM Serif Display", "design": {"banner": "solid", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
+        {"name": "Black room", "note": "Dark and fine, for fine line and realism", "colors": {"primary": "#e8e2d4", "background": "#0f0f0f", "text": "#ebe6dc"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "plain", "buttons": "square", "look": "boutique"}}
+      ],
       faqIdeas: ["How is the price set?", "Do you take a deposit?", "Can you change a design for me?", "How should I prepare and look after it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are as an artist. For example: your style, how long you have tattooed, and where your studio is.",
       itemName: "design",
-      theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono" },
+      theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono", headFont: "DM Serif Display" },
       productsHeading: "Designs",    // what the shop page calls this type's products
       fields: [
         { key: "style", label: "Style", input: "select",
@@ -129,11 +157,18 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "jewelry shops",            // used in "We picked a look that suits ..."
       design: { banner: "light", align: "center", height: "tall", bar: "glass", logoShape: "circle", photoShape: "square", buttons: "pill", menu: "top-right" },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Velvet", "note": "Deep plum, like a ring box", "suggested": true},
+        {"name": "Gold leaf", "note": "Warm gold on cream, for fine and gold pieces", "colors": {"primary": "#9a7b3c", "background": "#fbf7ef", "text": "#2a2420"}, "font": "Inter", "headFont": "Playfair Display", "design": {"banner": "light", "align": "center", "height": "tall", "bar": "glass", "buttons": "pill", "look": "boutique"}},
+        {"name": "Silver studio", "note": "Cool grey and clean lines, for silver and steel", "colors": {"primary": "#4c5964", "background": "#eef0f1", "text": "#1c2024"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "photoShape": "square", "look": "modern"}}
+      ],
       faqIdeas: ["What is it made of?", "Will it tarnish or turn my skin green?", "Do you gift wrap?", "How long does shipping take?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how your pieces are made or chosen. For example: the metals you use and why.",
       itemName: "piece",
       productsHeading: "Jewelry",
-      theme: { colors: { primary: "#3d2f4f", background: "#fbf8f4", text: "#231d29" }, font: "Lora" },
+      theme: { colors: { primary: "#3d2f4f", background: "#fbf8f4", text: "#231d29" }, font: "Lora", headFont: "Instrument Serif" },
       fields: [
         { key: "piece", label: "Piece", input: "select",
           options: ["Ring", "Necklace", "Earrings", "Bracelet", "Anklet", "Set"] },
@@ -154,10 +189,17 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "beauty shops",            // used in "We picked a look that suits ..."
       design: { banner: "gradient", align: "center", height: "normal", bar: "glass", logoShape: "rounded", photoShape: "portrait", buttons: "pill", menu: "bottom-right", barItems: { search: true } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Rose", "note": "Soft pink, gentle and warm", "suggested": true},
+        {"name": "Clinic", "note": "Fresh green and white, for skincare with ingredients", "colors": {"primary": "#2f6b5e", "background": "#f6f8f7", "text": "#1d2523"}, "font": "Inter", "headFont": "Space Grotesk", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "rounded", "look": "modern"}},
+        {"name": "Glow", "note": "Warm peach, for makeup and body care", "colors": {"primary": "#d9653b", "background": "#fff3ea", "text": "#3b2418"}, "font": "Poppins", "headFont": "Bricolage Grotesque", "design": {"banner": "gradient", "align": "center", "height": "tall", "bar": "glass", "buttons": "pill", "look": "modern"}}
+      ],
       faqIdeas: ["Is it safe for sensitive skin?", "How long does it last after opening?", "Are the products sealed and new?", "How fast do you ship?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and why you sell these products. For example: your skin story, or how you test what you sell.",
       itemName: "product",
-      theme: { colors: { primary: "#b04a6a", background: "#fff7f8", text: "#2b1d22" }, font: "Poppins" },
+      theme: { colors: { primary: "#b04a6a", background: "#fff7f8", text: "#2b1d22" }, font: "Poppins", headFont: "Fraunces" },
       fields: [
         { key: "category", label: "Category", input: "select",
           options: ["Skincare", "Makeup", "Hair", "Body", "Fragrance"] },
@@ -179,11 +221,18 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "handmade shops",            // used in "We picked a look that suits ..."
       design: { banner: "photo", align: "left", height: "tall", bar: "plain", logoShape: "rounded", photoShape: "portrait", buttons: "rounded", menu: "bottom-left" },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Clay", "note": "Terracotta and cream, warm and earthy", "suggested": true},
+        {"name": "Workshop", "note": "Olive and kraft paper, for wood and ceramics", "colors": {"primary": "#4f5d3a", "background": "#efe9df", "text": "#2b2621"}, "font": "Inter", "headFont": "Bricolage Grotesque", "design": {"banner": "photo", "align": "left", "height": "tall", "bar": "plain", "buttons": "square", "look": "studio"}},
+        {"name": "Paper and thread", "note": "Soft and gentle, for textiles and paper goods", "colors": {"primary": "#6b4f8a", "background": "#fbfaf6", "text": "#2d2a26"}, "font": "Lora", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "glass", "buttons": "rounded", "look": "boutique"}}
+      ],
       faqIdeas: ["Is every piece the same?", "How long does made to order take?", "How do I look after it?", "Do you ship, and is it packed safely?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you make your pieces. For example: your materials, your workshop, and how long one piece takes.",
       itemName: "piece",
       productsHeading: "Pieces",
-      theme: { colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" }, font: "Lora" },
+      theme: { colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" }, font: "Lora", headFont: "Fraunces" },
       fields: [
         { key: "material", label: "Material", input: "select",
           options: ["Ceramic", "Wood", "Textile", "Yarn", "Paper", "Glass", "Wax", "Mixed"] },
@@ -205,11 +254,18 @@ const ShopConfig = {
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "home bakeries",            // used in "We picked a look that suits ..."
       design: { banner: "photo", align: "center", height: "tall", bar: "solid", logoShape: "circle", photoShape: "square", phoneCols: "1", buttons: "pill", menu: "bottom-right", barItems: { message: true } },
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Brown butter", "note": "Warm brown and cream, cosy and homely", "suggested": true},
+        {"name": "Strawberry", "note": "Pink and playful, for cupcakes and party cakes", "colors": {"primary": "#d0475d", "background": "#fff5f6", "text": "#3a1d22"}, "font": "Poppins", "headFont": "Bricolage Grotesque", "design": {"banner": "gradient", "align": "center", "height": "tall", "bar": "solid", "buttons": "pill", "look": "modern"}},
+        {"name": "Bakery board", "note": "Chalkboard menu feel, for bread and pastries", "colors": {"primary": "#2b2118", "background": "#f5efe3", "text": "#2b2118"}, "font": "Inter", "headFont": "DM Serif Display", "design": {"banner": "light", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
+      ],
       faqIdeas: ["How far ahead should I order?", "Do you deliver, or is it pick-up?", "Can you make it eggless, vegan or nut-free?", "How should I store it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you bake. For example: your kitchen, your favourite recipe, and what makes your bakes different.",
       itemName: "bake",
       productsHeading: "Bakes",
-      theme: { colors: { primary: "#8a4b2c", background: "#fff9f0", text: "#2b2018" }, font: "Poppins" },
+      theme: { colors: { primary: "#8a4b2c", background: "#fff9f0", text: "#2b2018" }, font: "Poppins", headFont: "Fraunces" },
       fields: [
         { key: "kind", label: "Kind", input: "select",
           options: ["Cake", "Cupcakes", "Cookies", "Brownies", "Bread", "Pastries", "Other"] },
@@ -228,11 +284,18 @@ const ShopConfig = {
       page: { look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
       label: "General",
-      theme: { colors: { primary: "#2f4858", background: "#f8f7f4", text: "#1f2428" }, font: "Inter" },
+      theme: { colors: { primary: "#2f4858", background: "#f8f7f4", text: "#1f2428" }, font: "Inter", headFont: "Bricolage Grotesque" },
       // The design a new general shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
       shopKind: "small shops",            // used in "We picked a look that suits ..."
       design: {},
+      // Starter looks: complete looks (colours, fonts and layout) the seller can try with one tap.
+      // The first one is the suggested look above.
+      looks: [
+        {"name": "Simple", "note": "Calm slate and off-white", "suggested": true},
+        {"name": "Market stall", "note": "Green and cream, friendly and bold", "colors": {"primary": "#2f6b4f", "background": "#fdf3df", "text": "#2a2016"}, "font": "Inter", "headFont": "Archivo Black", "design": {"banner": "solid", "align": "left", "height": "normal", "bar": "plain", "buttons": "square", "look": "studio"}},
+        {"name": "Gallery", "note": "Black and white, quiet and clean", "colors": {"primary": "#161616", "background": "#ffffff", "text": "#161616"}, "font": "Inter", "headFont": "Instrument Serif", "design": {"banner": "light", "align": "center", "height": "normal", "bar": "plain", "buttons": "square", "look": "boutique"}}
+      ],
       faqIdeas: ["How do I order?", "Do you ship, and how much is it?", "Can I return something?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you sell. Two or three sentences is plenty.",
       itemName: "product",
@@ -317,7 +380,8 @@ const ShopConfig = {
     const t = ShopConfig.PRODUCT_TYPES[type];
     return {
       colors: Object.assign({ primary: "#1f6feb", background: "#ffffff", text: "#1a1a1a" }, t.theme && t.theme.colors),
-      font: (t.theme && t.theme.font) || "Inter"
+      font: (t.theme && t.theme.font) || "Inter",
+      headFont: (t.theme && (t.theme.headFont || t.theme.font)) || "Inter"
     };
   },
 
@@ -336,10 +400,19 @@ const ShopConfig = {
     { name: "Inter", css: "'Inter', sans-serif" },
     { name: "Poppins", css: "'Poppins', sans-serif" },
     { name: "Montserrat", css: "'Montserrat', sans-serif" },
+    { name: "Space Grotesk", css: "'Space Grotesk', sans-serif" },
     { name: "Playfair Display", css: "'Playfair Display', serif" },
     { name: "Lora", css: "'Lora', serif" },
-    { name: "Space Mono", css: "'Space Mono', monospace" }
+    { name: "Space Mono", css: "'Space Mono', monospace" },
+    // Heading-only fonts (too loud for long text). "single" = it has one weight, so
+    // headings are not faked bold.
+    { name: "Fraunces", css: "'Fraunces', serif", headOnly: true },
+    { name: "Instrument Serif", css: "'Instrument Serif', serif", headOnly: true, single: true },
+    { name: "DM Serif Display", css: "'DM Serif Display', serif", headOnly: true, single: true },
+    { name: "Bricolage Grotesque", css: "'Bricolage Grotesque', sans-serif", headOnly: true },
+    { name: "Archivo Black", css: "'Archivo Black', sans-serif", headOnly: true, single: true }
   ],
+  bodyFonts() { return ShopConfig.FONTS.filter(f => !f.headOnly); },
 
   // Most FAQ questions a shop can have (used by the editor and by import checks).
   MAX_FAQ: 8,
@@ -399,6 +472,7 @@ const ShopConfig = {
       logo: "",                       // photo as text (added in M2)
       colors: theme.colors,
       font: theme.font,
+      headFont: theme.headFont,       // headings (shop name, section titles, product names)
       bannerText: "",                 // the editor shows t.defaultBanner as an example
       aboutText: "",
       faq: (t.faqIdeas || []).map(q => ({ q: q, a: "" })),   // shown to buyers only once answered
@@ -408,6 +482,15 @@ const ShopConfig = {
       lookKept: false,                // true once the seller taps "Keep this look"
       products: []
     };
+  },
+
+  // One starter look, filled in: the suggested one uses the type's theme and design.
+  lookFor(type, i) {
+    const l = ShopConfig.PRODUCT_TYPES[type].looks[i];
+    const base = ShopConfig.themeFor(type);
+    if (l.suggested) return Object.assign({ name: l.name, note: l.note }, base, { design: ShopConfig.designFor(type) });
+    const design = Object.assign(ShopConfig.designFor(type), l.design);
+    return { name: l.name, note: l.note, colors: Object.assign({}, l.colors), font: l.font, headFont: l.headFont, design };
   },
 
   // The name to show while the seller has not typed one yet.

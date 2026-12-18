@@ -621,3 +621,10 @@
   .m-body .steps li { flex-direction: row; }
   .m-body .contact-btns { max-width: none; }
 }
+
+/* ---- Heading font (M21) ----
+   Headings use the seller's heading font; the rest of the page uses the text font. */
+.shop h1, .shop h2, .shop h3, .shop .name-btn, .shop .sbar-brand span { font-family: var(--head, inherit); }
+/* Fonts with a single weight: never fake a bold version. */
+.shop.head-single h1, .shop.head-single h2, .shop.head-single h3, .shop.head-single .name-btn { font-weight: 400; }
+.shop.head-single.look-studio .banner h1 { letter-spacing: -.01em; }
