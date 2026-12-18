@@ -576,3 +576,48 @@
   .shop.align-left .banner:not(:has(.hero-art)) { text-align: left; justify-items: start; }
   .shop.align-left .banner:not(:has(.hero-art)) .hero-actions { justify-content: flex-start; }
 }
+
+
+/* ---- The ⋯ corner menu (About, FAQ, How to buy and contact) ----
+   Top corners: a button at either end of the floating bar.
+   Bottom corners: a round button that floats over the page. It sits in a
+   zero-height sticky box at the bottom (like the cart bar), and moves up
+   when the cart bar is showing so the two never overlap. */
+.sbar-left { display: flex; align-items: center; gap: .15rem; min-width: 0; }
+.menu-btn svg, .fab svg { fill: currentColor; stroke: none; }
+.fab-wrap { position: sticky; bottom: 0; z-index: 26; height: 0; pointer-events: none; }
+.fab { pointer-events: auto; position: absolute; bottom: calc(1rem + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%;
+  border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--on-primary); box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  transition: transform .15s var(--ease-out), bottom .25s var(--ease-out); }
+.shop .fab { color: var(--on-primary); }
+.fab svg { width: 24px; height: 24px; }
+.fab:hover { transform: scale(1.06); }
+.fab:active { transform: scale(.94); }
+.fab-bottom-right .fab { right: 1rem; }
+.fab-bottom-left .fab { left: 1rem; }
+.shop:has(.dock:not([hidden])) .fab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+.look-studio .fab { border-radius: 0; box-shadow: 4px 4px 0 var(--text); }
+.look-boutique .fab { box-shadow: 0 0 0 1px var(--on-primary) inset, 0 8px 24px rgba(0,0,0,.25); }
+
+.menu-sheet .sheet-body { padding-top: .3rem; }
+.m-part { border-bottom: 1px solid var(--line); }
+.m-part > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: 1rem 0; font-weight: 700; font-size: 1.02rem; }
+.m-part > summary::-webkit-details-marker { display: none; }
+.m-part > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; font-weight: 400; transition: transform .2s var(--ease-out); }
+.m-part[open] > summary::after { content: "−"; }
+.m-part[open] > .m-body { animation: shop-rise .3s var(--ease-out) both; }
+.m-body { padding: 0 0 1.1rem; }
+.m-body .about-logo { display: block; margin-bottom: .6rem; }
+.m-body .contact-lead { text-align: left; margin: 0 0 .8rem; }
+.m-body .steps { text-align: left; }
+.m-body .faq-list summary { font-weight: 600; font-size: .95rem; }
+@container (min-width: 640px) {
+  .fab-bottom-right .fab { right: 1.6rem; }
+  .fab-bottom-left .fab { left: 1.6rem; }
+  .menu-sheet { max-width: 560px; }
+  .m-body .steps { grid-template-columns: 1fr; text-align: left; }
+  .m-body .steps li { flex-direction: row; }
+  .m-body .contact-btns { max-width: none; }
+}

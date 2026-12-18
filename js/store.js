@@ -79,6 +79,8 @@ const ShopStore = (function () {
     design.announce = str(d.announce, 80);
     const bi = d.barItems && typeof d.barItems === "object" ? d.barItems : {};
     ShopConfig.BAR_ITEMS.forEach(it => { if (typeof bi[it.key] === "boolean") design.barItems[it.key] = bi[it.key]; });
+    const mi = d.menuItems && typeof d.menuItems === "object" ? d.menuItems : {};
+    ShopConfig.MENU_ITEMS.forEach(it => { if (typeof mi[it.key] === "boolean") design.menuItems[it.key] = mi[it.key]; });
     shop.design = design;
 
     // Products. Field keys must exist in some product type's config.

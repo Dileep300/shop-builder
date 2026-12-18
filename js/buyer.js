@@ -24,7 +24,7 @@ const ShopBuyer = (function () {
     savedOnly: false,   // heart in the top bar: show saved items only
     sort: "featured",
     note: "",           // note added in the cart
-    overlay: null       // null, { kind: "cart" } or { kind: "product", id }
+    overlay: null       // null, { kind: "cart" }, { kind: "product", id } or { kind: "menu", open }
   };
 
   function load() {
@@ -155,6 +155,7 @@ const ShopBuyer = (function () {
 
   function open(root, shop, overlay, from) {
     opener = from && from.closest("[data-open-cart]") ? "[data-open-cart]" :
+      from && from.closest("[data-open-menu]") ? (from.matches(".fab, .menu-btn") ? ".fab, .menu-btn" : null) :
       from && from.dataset.view ? '.card[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
     ui.overlay = overlay;
     redrawLayer(root, shop);
@@ -247,6 +248,8 @@ const ShopBuyer = (function () {
       }
       const view = t.closest("[data-view]");
       if (view) { open(root, shop, { kind: "product", id: view.dataset.view }, view); return; }
+      const menu = t.closest("[data-open-menu]");
+      if (menu) { open(root, shop, { kind: "menu", open: menu.dataset.openMenu || "" }, menu); return; }
       const cart = t.closest("[data-open-cart]");
       if (cart) { open(root, shop, { kind: "cart" }, cart); return; }
       if (t.closest("[data-close]")) { close(root, shop); return; }
