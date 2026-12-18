@@ -161,12 +161,12 @@
             </div>
             <div class="editor-top">
               <div class="photo-col">
+                <!-- The big tile shows the cover photo. Tapping it adds more photos. -->
                 <label class="drop square" for="pe-photo">
                   <img id="pe-thumb" alt="" hidden>
-                  <span class="drop-empty" id="pe-drop-empty"><span class="drop-icon" aria-hidden="true">+</span><span>Add photo</span></span>
-                  <input class="sr-file" type="file" id="pe-photo" accept="image/*">
+                  <span class="drop-empty" id="pe-drop-empty"><span class="drop-icon" aria-hidden="true">+</span><span>Add photos</span></span>
+                  <input class="sr-file" type="file" id="pe-photo" accept="image/*" multiple>
                 </label>
-                <button class="btn ghost small" id="pe-photo-remove" hidden>Remove photo</button>
               </div>
               <div class="name-col">
                 <label for="pe-name">Name</label>
@@ -174,6 +174,12 @@
                 <label for="pe-price" id="pe-price-label">Price</label>
                 <div class="money"><span aria-hidden="true">$</span><input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal"></div>
               </div>
+            </div>
+            <!-- Every photo of this product: reorder, remove, add more (up to ShopConfig.MAX_PHOTOS) -->
+            <div class="pe-gallery">
+              <p class="label-like" id="pe-photos-label">Photos <span class="count" id="pe-photo-count"></span></p>
+              <ul class="pe-photos" id="pe-photos" aria-labelledby="pe-photos-label"></ul>
+              <p class="hint">The first photo is the cover. Buyers swipe through the rest right on the product card.</p>
             </div>
             <p class="hint" id="pe-price-hint" hidden></p>
             <div class="field-grid" id="pe-fields"></div>

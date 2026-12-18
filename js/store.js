@@ -76,6 +76,9 @@ const ShopStore = (function () {
       const name = str(p.name, 60).trim();
       const price = Number(p.price);
       if (!name || !isFinite(price) || price < 0 || price > 10000000) return;
+      // Photos: a list (newest backups) or one "photo" (older backups). The first is the cover.
+      const photos = (Array.isArray(p.photos) ? p.photos : [p.photo])
+        .map(ph => image(ph, MAX_PHOTO_CHARS)).filter(Boolean).slice(0, ShopConfig.MAX_PHOTOS);
       const fields = {};
       fieldKeys.forEach(k => { if (p.fields && typeof p.fields[k] === "string") fields[k] = str(p.fields[k], 60); });
       products.push({
@@ -83,7 +86,8 @@ const ShopStore = (function () {
         name: name,
         price: price,
         status: p.status === "sold" ? "sold" : "available",
-        photo: image(p.photo, MAX_PHOTO_CHARS),
+        photos: photos,
+        photo: photos[0] || "",      // the cover, kept so older code and backups still work
         details: str(p.details, 500),
         fields: fields
       });

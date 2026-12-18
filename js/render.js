@@ -46,8 +46,38 @@ const ShopRender = (function () {
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
-    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
   };
+
+  // Every photo of a product, cover first. Older shops only have "photo".
+  function photosOf(p) {
+    if (Array.isArray(p.photos) && p.photos.length) return p.photos;
+    return p.photo ? [p.photo] : [];
+  }
+
+  // Photos that buyers swipe through (a strip that snaps to one photo at a time),
+  // with dots underneath and arrow buttons for a mouse. buyer.js moves the strip and
+  // lights up the right dot. Used on product cards and in the product pop-up.
+  // id: the product, label: its name, opts.view: tapping a photo opens the pop-up.
+  function slides(photos, id, label, opts) {
+    const many = photos.length > 1;
+    const pics = photos.map((src, i) => {
+      const alt = opts.view ? "" : esc(label) + (many ? ", photo " + (i + 1) + " of " + photos.length : "");
+      const img = `<img src="${esc(src)}" alt="${alt}" ${opts.lazy && i ? 'loading="lazy"' : ""} draggable="false">`;
+      // Only the first photo is a stop for the Tab key; the arrows move between the rest.
+      return opts.view
+        ? `<button type="button" class="photo-btn slide" data-view="${esc(id)}" ${i ? 'tabindex="-1"' : ""} aria-label="View ${esc(label)}">${img}</button>`
+        : `<div class="slide">${img}</div>`;
+    }).join("");
+    if (!many) return `<div class="slides" data-slides>${pics}</div>`;
+    const dots = photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+    return `<div class="slides" data-slides>${pics}</div>
+      <button type="button" class="slide-arrow prev" data-slide="-1" aria-label="Previous photo of ${esc(label)}" disabled>${ICONS.prev}</button>
+      <button type="button" class="slide-arrow next" data-slide="1" aria-label="Next photo of ${esc(label)}">${ICONS.next}</button>
+      <span class="dots" aria-hidden="true">${dots}</span>`;
+  }
 
   function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
   function page(shop) { return typeOf(shop).page || {}; }
@@ -188,9 +218,8 @@ const ShopRender = (function () {
     return `<article class="card ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}" data-index="${i}" data-price="${Number(p.price) || 0}"
         data-group="${esc(ff && p.fields ? p.fields[ff] || "" : "")}" data-search="${esc(search)}" data-sold="${sold}">
       <div class="photo">
-        <button type="button" class="photo-btn" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}">
-          ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : "<span>No photo</span>"}
-        </button>
+        ${photosOf(p).length ? slides(photosOf(p), p.id, p.name, { view: true, lazy: true })
+          : `<button type="button" class="photo-btn" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}"><span>No photo</span></button>`}
         ${sold ? '<em class="tag">Sold</em>' : num}
         <button type="button" class="heart ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}" aria-label="Save ${esc(p.name)}">${ICONS.heart}</button>
       </div>
@@ -346,6 +375,14 @@ const ShopRender = (function () {
       <div class="sheet-body">${body}</div></div>`;
   }
 
+  // Small photos under the big one in the pop-up: tap one to jump to it.
+  function thumbs(p) {
+    const photos = photosOf(p);
+    if (photos.length < 2) return "";
+    return `<div class="pd-thumbs" role="group" aria-label="Photos">${photos.map((src, i) =>
+      `<button type="button" data-goto="${i}" aria-label="Show photo ${i + 1}" aria-pressed="${i === 0}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>`;
+  }
+
   function productPanel(shop, p) {
     const w = cartWords(shop);
     const sold = p.status === "sold";
@@ -359,7 +396,10 @@ const ShopRender = (function () {
       <div class="sheet-head"><span class="sheet-kicker ${sold ? "sold" : ""}">${sold ? "Sold" : "Available"}</span>
         <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
       <div class="sheet-body pd">
-        <div class="pd-photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}">` : "<span>No photo</span>"}</div>
+        <div class="pd-media">
+          <div class="pd-photo">${photosOf(p).length ? slides(photosOf(p), p.id, p.name, {}) : "<span>No photo</span>"}</div>
+          ${thumbs(p)}
+        </div>
         <div class="pd-info">
           <h2 id="sheet-title" tabindex="-1">${esc(p.name)}</h2>
           <p class="pd-price">${esc(ShopConfig.formatPrice(p.price))}</p>
@@ -404,5 +444,5 @@ const ShopRender = (function () {
     return `<div class="shop look-${look}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
-  return { renderShop, layer, dock, sendButtons, cartWords, itemWord };
+  return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };
 })();

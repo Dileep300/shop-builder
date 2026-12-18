@@ -120,11 +120,56 @@ function showEditorError(message) {
   err.hidden = !message;
 }
 
+// Photos of the product being edited: the big tile shows the cover (first photo),
+// the row below shows every photo with buttons to move it forward or remove it.
 function refreshEditorPhoto() {
-  $("pe-thumb").hidden = !draft.photo;
-  $("pe-drop-empty").hidden = !!draft.photo;
-  $("pe-photo-remove").hidden = !draft.photo;
-  if (draft.photo) $("pe-thumb").src = draft.photo;
+  const photos = draft.photos;
+  const max = ShopConfig.MAX_PHOTOS;
+  $("pe-thumb").hidden = !photos.length;
+  $("pe-drop-empty").hidden = !!photos.length;
+  if (photos.length) $("pe-thumb").src = photos[0];
+  $("pe-photo-count").textContent = photos.length + " of " + max;
+  const list = $("pe-photos");
+  list.innerHTML = "";
+  photos.forEach((src, i) => {
+    const li = document.createElement("li");
+    li.className = "pe-shot";
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "Photo " + (i + 1);
+    li.appendChild(img);
+    if (i === 0) {
+      const tag = document.createElement("span");
+      tag.className = "cover-tag";
+      tag.textContent = "Cover";
+      li.appendChild(tag);
+    } else {
+      const left = document.createElement("button");
+      left.type = "button";
+      left.className = "shot-btn move";
+      left.textContent = "←";
+      left.setAttribute("aria-label", i === 1 ? "Make photo 2 the cover" : "Move photo " + (i + 1) + " forward");
+      left.onclick = () => { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; refreshEditorPhoto(); };
+      li.appendChild(left);
+    }
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "shot-btn del";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "Remove photo " + (i + 1));
+    del.onclick = () => { photos.splice(i, 1); refreshEditorPhoto(); };
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+  if (photos.length < max) {
+    const li = document.createElement("li");
+    const add = document.createElement("label");
+    add.className = "pe-shot add-shot";
+    add.htmlFor = "pe-photo";
+    add.innerHTML = '<span aria-hidden="true">+</span><span>Add</span>';
+    li.appendChild(add);
+    list.appendChild(li);
+  }
 }
 
 function closeProductEditor() {
@@ -137,7 +182,9 @@ function openProductEditor(index) {
   draftIndex = index;
   draft = index >= 0
     ? JSON.parse(JSON.stringify(shop.products[index]))
-    : { id: newProductId(), name: "", price: "", status: "available", photo: "", details: "", fields: {} };
+    : { id: newProductId(), name: "", price: "", status: "available", photo: "", photos: [], details: "", fields: {} };
+  // Older shops saved one "photo"; the editor always works with the "photos" list.
+  if (!Array.isArray(draft.photos)) draft.photos = draft.photo ? [draft.photo] : [];
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
 
   const item = cfg.itemName || "product";
@@ -255,6 +302,7 @@ function saveProductEditor() {
   draft.price = price;
   draft.details = $("pe-details").value.trim();
   draft.status = editorStatus();
+  draft.photo = draft.photos[0] || "";
   draft.fields = draft.fields || {};
   cfg.fields.forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
 
@@ -278,20 +326,22 @@ function initProductUi() {
     $("pe-price").focus();
   });
 
+  // Several photos can be picked at once. Each is shrunk before it is kept.
   $("pe-photo").addEventListener("change", async e => {
-    const file = e.target.files[0];
-    if (!file || !draft) return;
-    showEditorError("");
-    try {
-      draft.photo = await ImageTools.resize(file, ShopConfig.PRODUCT_PHOTO_SIZE, ShopConfig.PRODUCT_PHOTO_QUALITY);
-      refreshEditorPhoto();
-    } catch (ex) {
-      showEditorError(ex.message);
-    }
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-  });
-  $("pe-photo-remove").addEventListener("click", () => {
-    draft.photo = "";
+    if (!files.length || !draft) return;
+    showEditorError("");
+    const room = ShopConfig.MAX_PHOTOS - draft.photos.length;
+    if (room <= 0) { showEditorError("This product already has " + ShopConfig.MAX_PHOTOS + " photos. Remove one to add another."); return; }
+    for (const file of files.slice(0, room)) {
+      try {
+        draft.photos.push(await ImageTools.resize(file, ShopConfig.PRODUCT_PHOTO_SIZE, ShopConfig.PRODUCT_PHOTO_QUALITY));
+      } catch (ex) {
+        showEditorError(ex.message);
+      }
+    }
+    if (files.length > room) showEditorError("Only " + ShopConfig.MAX_PHOTOS + " photos per product, so " + (files.length - room) + " were left out.");
     refreshEditorPhoto();
   });
 }

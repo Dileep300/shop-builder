@@ -184,6 +184,30 @@ const ShopBuyer = (function () {
     announce(root, ok ? "Copied. Paste it anywhere to share." : "Could not copy.");
   }
 
+  // ---------- photo strips (swipe on a phone, arrows with a mouse) ----------
+  // The strip scrolls sideways and snaps to one photo at a time. Swiping is the
+  // browser's own scrolling, so it feels natural on a phone; we only keep the dots,
+  // arrows and pop-up thumbnails in step with the photo showing.
+  function stripIndex(strip) {
+    return strip.clientWidth ? Math.round(strip.scrollLeft / strip.clientWidth) : 0;
+  }
+  function goToPhoto(strip, i) {
+    const n = strip.children.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollTo({ left: i * strip.clientWidth, behavior: calm ? "auto" : "smooth" });
+  }
+  function syncStrip(strip) {
+    const i = stripIndex(strip);
+    const box = strip.parentElement;
+    box.querySelectorAll(".dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+    const prev = box.querySelector(".slide-arrow.prev"), next = box.querySelector(".slide-arrow.next");
+    if (prev) prev.disabled = i === 0;
+    if (next) next.disabled = i >= strip.children.length - 1;
+    const media = strip.closest(".pd-media");
+    if (media) media.querySelectorAll("[data-goto]").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+  }
+
   // One set of listeners on the shop area handles every buyer button, even after redraws.
   // getShop() returns the current shop (it changes while the seller edits).
   function bind(root, getShop) {
@@ -207,6 +231,18 @@ const ShopBuyer = (function () {
         const on = toggle(saved.wish, wish.dataset.wish);
         refresh(root, shop);
         announce(root, on ? "Saved" : "Removed from saved");
+        return;
+      }
+      const arrow = t.closest("[data-slide]");
+      if (arrow) {
+        const strip = arrow.parentElement.querySelector("[data-slides]");
+        if (strip) goToPhoto(strip, stripIndex(strip) + Number(arrow.dataset.slide));
+        return;
+      }
+      const thumb = t.closest("[data-goto]");
+      if (thumb) {
+        const strip = thumb.closest(".pd-media").querySelector("[data-slides]");
+        if (strip) goToPhoto(strip, Number(thumb.dataset.goto));
         return;
       }
       const view = t.closest("[data-view]");
@@ -239,6 +275,15 @@ const ShopBuyer = (function () {
         applyFilters(root, shop);
       }
     });
+
+    // Scrolling does not bubble, so listen in the capture phase for any photo strip.
+    let syncFrame = 0;
+    root.addEventListener("scroll", e => {
+      const strip = e.target;
+      if (!strip.matches || !strip.matches("[data-slides]")) return;
+      cancelAnimationFrame(syncFrame);
+      syncFrame = requestAnimationFrame(() => syncStrip(strip));
+    }, true);
 
     root.addEventListener("input", e => {
       const shop = getShop();
