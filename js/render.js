@@ -140,7 +140,10 @@ const ShopRender = (function () {
     return shop.sections.some(s => s.id === "products" && s.enabled);
   }
 
-  function available(shop) { return shop.products.filter(p => p.status !== "sold"); }
+  // Main products only. Extra items (straps, care kits...) have their own row, so the
+  // banner, the counts, search and filters are about the main products.
+  function mains(shop) { return ShopConfig.mainItems(shop); }
+  function available(shop) { return mains(shop).filter(p => p.status !== "sold"); }
 
   function total(items) { return items.reduce((s, p) => s + Number(p.price || 0), 0); }
 
@@ -174,7 +177,7 @@ const ShopRender = (function () {
     const n = ShopBuyer.cartItems(shop).length;
     const w = cartWords(shop);
     let actions = "";
-    if (show.search && productsOn(shop) && shop.products.length >= 3) {
+    if (show.search && productsOn(shop) && mains(shop).length >= 3) {
       actions += `<button type="button" class="ibtn" data-jump="products" data-focus-search aria-label="Search ${esc(itemWord(shop, 2))}">${ICONS.search}</button>`;
     }
     if (show.message && canMessage(shop)) actions += `<button type="button" class="bar-msg" ${toContact(shop)}>Message</button>`;
@@ -194,7 +197,7 @@ const ShopRender = (function () {
   // ---------- banner (hero) ----------
   // The art beside the title: an arched photo (boutique) or fanned flash cards (studio).
   function heroArt(shop, look) {
-    const pics = shop.products.filter(p => p.photo && p.status !== "sold");
+    const pics = mains(shop).filter(p => p.photo && p.status !== "sold");
     if (!pics.length || !productsOn(shop) || !design(shop).heroArt) return "";
     if (look === "studio") {
       return `<div class="hero-art fan" aria-hidden="true">${pics.slice(0, 3).map(p =>
@@ -214,14 +217,14 @@ const ShopRender = (function () {
     const wantLogo = logoIn(shop, "banner") && (look !== "studio" || design(shop).logo !== "both");
     const logo = wantLogo ? `<img class="logo" src="${esc(shop.logo)}" alt="">` : "";
     let actions = "";
-    if (productsOn(shop) && shop.products.length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
+    if (productsOn(shop) && mains(shop).length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
     if (canMessage(shop)) actions += jump("contact", "Message seller", "line", toContact(shop));
     const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
     const words = esc(nameOf(shop)).split(" ").map(w => `<span>${w}</span>`).join(" ");
     // Photo banner: the seller's banner photo, or else their first product photo.
     let bg = "";
     if (design(shop).banner === "photo") {
-      const first = shop.products.find(p => p.photo);
+      const first = mains(shop).find(p => p.photo);
       const src = design(shop).bannerPhoto || (first && first.photo);
       if (src) bg = ` style="--hero-img:url('${esc(src)}')"`;
     }
@@ -240,7 +243,7 @@ const ShopRender = (function () {
 
   // Studio look: a moving strip of design names under the hero (still if motion is off).
   function ticker(shop) {
-    const names = shop.products.map(p => esc(p.name));
+    const names = mains(shop).map(p => esc(p.name));
     if (names.length < 2 || !productsOn(shop)) return "";
     const run = names.map(n => `<span>${n}</span><i>✦</i>`).join("");
     return `<div class="ticker" aria-hidden="true"><div class="ticker-run">${run}${run}</div></div>`;
@@ -248,7 +251,7 @@ const ShopRender = (function () {
 
   // Facts only (never invented claims): stock count, how to reach the seller, no sign-up.
   function trust(shop) {
-    if (!productsOn(shop) || !shop.products.length) return "";
+    if (!productsOn(shop) || !mains(shop).length) return "";
     const n = available(shop).length;
     const chips = [`<li><strong>${n}</strong> ${esc(itemWord(shop, n))} available</li>`];
     if (ShopMessage.whatsappUrl(shop, "")) chips.push("<li>Replies on WhatsApp</li>");
@@ -258,12 +261,16 @@ const ShopRender = (function () {
   }
 
   // ---------- products ----------
-  function addButton(shop, p, cls) {
+  // short: the small buttons on extra items just say "Add" / "Added" (the full
+  // "Add to booking" goes in the label read out by screen readers).
+  function addButton(shop, p, cls, short) {
     const w = cartWords(shop);
     if (p.status === "sold") return `<button type="button" class="${cls}" disabled>Sold</button>`;
     const on = ShopBuyer.inCart(p.id);
-    const label = on ? ICONS.check + esc(w.added) : esc(w.add);
-    return `<button type="button" class="${cls} ${on ? "on" : ""}" data-add="${esc(p.id)}" aria-pressed="${on}">${label}</button>`;
+    const word = short ? (on ? "Added" : "Add") : (on ? w.added : w.add);
+    const label = on ? ICONS.check + esc(word) : esc(word);
+    const extra = short ? ` data-short aria-label="${esc(w.add + ": " + p.name)}"` : "";
+    return `<button type="button" class="${cls} ${on ? "on" : ""}" data-add="${esc(p.id)}" aria-pressed="${on}"${extra}>${label}</button>`;
   }
 
   function productCard(shop, p, i) {
@@ -293,11 +300,11 @@ const ShopRender = (function () {
 
   // Search, filter buttons, "Available only" and sort. Only when there is something to sort.
   function tools(shop) {
-    if (shop.products.length < 3) return "";
+    if (mains(shop).length < 3) return "";
     const ui = ShopBuyer.ui;
     const ff = page(shop).filterField;
     const values = [];
-    if (ff) shop.products.forEach(p => { const v = p.fields && p.fields[ff]; if (v && !values.includes(v)) values.push(v); });
+    if (ff) mains(shop).forEach(p => { const v = p.fields && p.fields[ff]; if (v && !values.includes(v)) values.push(v); });
     const chips = values.length > 1
       ? `<div class="chips" role="group" aria-label="Filter">${["", ...values].map(v =>
           `<button type="button" class="fchip" data-chip="${esc(v)}" aria-pressed="${ui.chip === v}">${v ? esc(short(v)) : "All"}</button>`).join("")}</div>`
@@ -315,19 +322,61 @@ const ShopRender = (function () {
     </div>`;
   }
 
+  // ---------- extra items ----------
+  // A small card for one extra item: photo, name, price and an Add button.
+  function extraCard(shop, p) {
+    const sold = p.status === "sold";
+    const pic = p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="x-none" aria-hidden="true">+</span>`;
+    return `<li class="xcard ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}">
+      <button type="button" class="x-photo" data-view="${esc(p.id)}" tabindex="-1" aria-hidden="true">${pic}</button>
+      <div class="x-body">
+        <button type="button" class="name-btn x-name" data-view="${esc(p.id)}">${esc(p.name)}</button>
+        <span class="x-price">${sold ? "Sold out" : esc(ShopConfig.formatPrice(p.price))}</span>
+      </div>
+      ${sold ? "" : addButton(shop, p, "x-add", true)}
+    </li>`;
+  }
+
+  // The row of extra items under the products. Sold-out extras go last.
+  function extrasRow(shop) {
+    const list = ShopConfig.extraItems(shop);
+    if (!list.length) return "";
+    const ex = ShopConfig.extrasFor(shop.type);
+    const sorted = list.filter(p => p.status !== "sold").concat(list.filter(p => p.status === "sold"));
+    return `<div class="shop-extras" aria-labelledby="extras-title">
+      <div class="ex-head"><p class="kicker">${esc(ex.kicker)}</p><h3 id="extras-title">${esc(ex.heading)}</h3></div>
+      <ul class="ex-row">${sorted.map(p => extraCard(shop, p)).join("")}</ul>
+    </div>`;
+  }
+
+  // In a main product's pop-up: up to 4 extras that are in stock, to add in one tap.
+  function goesWith(shop, p) {
+    if (p.extra || p.status === "sold") return "";
+    const list = ShopConfig.extraItems(shop).filter(x => x.status !== "sold").slice(0, 4);
+    if (!list.length) return "";
+    return `<div class="pd-extras"><p class="pd-ex-title">Goes well with</p>
+      <ul class="ex-mini">${list.map(x => `<li>
+        <span class="xm-pic">${x.photo ? `<img src="${esc(x.photo)}" alt="">` : ""}</span>
+        <span class="xm-name">${esc(x.name)}<small>${esc(ShopConfig.formatPrice(x.price))}</small></span>
+        ${addButton(shop, x, "xm-add", true)}</li>`).join("")}</ul></div>`;
+  }
+
   function products(shop) {
-    const n = shop.products.length;
+    const items = mains(shop);
+    const n = items.length;
     const pg = page(shop);
+    const extras = extrasRow(shop);
     const list = n
-      ? `<div class="grid">${shop.products.map((p, i) => productCard(shop, p, i)).join("")}</div>
+      ? `<div class="grid">${items.map((p, i) => productCard(shop, p, i)).join("")}</div>
          <div class="no-match" hidden><p>Nothing matches. Try another word or filter.</p><button type="button" class="link-btn" data-reset>Show everything</button></div>`
-      : `<p class="s-empty">No ${esc(itemWord(shop, 2))} yet. Check back soon.</p>`;
+      : extras ? "" : `<p class="s-empty">No ${esc(itemWord(shop, 2))} yet. Check back soon.</p>`;
     return `<section class="sec products" data-section="products">
       <div class="sec-head"><div><p class="kicker">${esc(pg.collection || "Products")}</p>
         <h2>${esc(typeOf(shop).productsHeading || (typeOf(shop).custom ? "Products" : typeOf(shop).label))}</h2></div>
         ${n ? `<span class="sec-count" data-results aria-live="polite">${n} ${esc(itemWord(shop, n))}</span>` : ""}</div>
       ${tools(shop)}
       ${list}
+      ${extras}
     </section>`;
   }
 
@@ -453,7 +502,7 @@ const ShopRender = (function () {
     }).join("");
     const ask = sold ? "" : messageButtons(shop, p);
     return `<div class="sheet product-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <div class="sheet-head"><span class="sheet-kicker ${sold ? "sold" : ""}">${sold ? "Sold" : "Available"}</span>
+      <div class="sheet-head"><span class="sheet-kicker ${sold ? "sold" : ""}">${sold ? (p.extra ? "Sold out" : "Sold") : (p.extra ? "In stock" : "Available")}</span>
         <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
       <div class="sheet-body pd">
         <div class="pd-media">
@@ -466,11 +515,12 @@ const ShopRender = (function () {
           ${rows ? `<dl class="specs">${rows}</dl>` : ""}
           ${p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
           ${addButton(shop, p, "big-add")}
+          ${goesWith(shop, p)}
           <div class="pd-row">
             <button type="button" class="pill ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}">${ICONS.heartLiquid}<span>${saved ? "Saved" : "Save"}</span></button>
             <button type="button" class="pill" data-share="${esc(p.id)}">${ICONS.share}<span>Share</span></button>
           </div>
-          ${ask ? `<details class="msg"><summary>Ask about this ${esc(typeOf(shop).itemName || "item")}</summary>${ask}</details>` : ""}
+          ${ask ? `<details class="msg"><summary>Ask about this ${esc(p.extra ? "item" : typeOf(shop).itemName || "item")}</summary>${ask}</details>` : ""}
         </div>
       </div></div>`;
   }

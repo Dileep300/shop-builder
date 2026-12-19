@@ -133,7 +133,7 @@ function stepsDone() {
     c.primary !== s0.primary || c.background !== s0.background || c.text !== s0.text;
   return {
     basics: shop.name.trim() !== "" && shop.name !== start.name && shop.aboutText.trim() !== "" && shop.aboutText !== start.aboutText,
-    products: shop.products.length > 0,
+    products: ShopConfig.mainItems(shop).length > 0,
     look: lookChanged || !!shop.lookKept,
     contact: !!(ShopMessage.cleanInstagram(shop.contact.instagram.trim()) || ShopMessage.cleanWhatsapp(shop.contact.whatsapp.trim()))
   };
@@ -393,9 +393,10 @@ $("look-restore").addEventListener("click", () => {
 // Each type is a tile: the big card starts a new shop of that type, and the
 // "See a demo" link under it opens a finished, made-up shop of the same type.
 function demoFor(type) {
-  if (type === "watches") return ShopDemo.create();
-  if (type === "tattoos") return ShopDemo.createTattoo();
-  return ShopDemoMore.forType(type);
+  const shop = type === "watches" ? ShopDemo.create()
+    : type === "tattoos" ? ShopDemo.createTattoo()
+    : ShopDemoMore.forType(type);
+  return ShopDemoExtras.add(shop);     // every demo also shows a few extra items
 }
 
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {

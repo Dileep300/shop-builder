@@ -1,5 +1,6 @@
 // products-ui.js
-// The "Products" part of the edit screen: list, add, edit, delete, Available/Sold.
+// The "Products" part of the edit screen: list, add, edit, delete, Available/Sold,
+// and the "Extra items" box below it (straps, care kits... see ShopConfig.extrasFor).
 // It uses `shop`, `$`, `drawPreview` from app.js, but only when called, so the
 // load order is fine.
 
@@ -30,17 +31,21 @@ function commitProducts(mutate) {
   return result;
 }
 
-// ---- the list ----
+// ---- the lists ----
+// Main products go in #product-list, extra items (extra: true) in #extra-list.
+// Each row keeps the product's real place in shop.products, so Edit and Delete
+// change the right one.
 function renderProductList() {
   const box = $("product-list");
   box.innerHTML = "";
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
   const item = cfg.itemName || "product";
   const plural = (cfg.productsHeading || "Products").toLowerCase();
-  $("products-sub").textContent = shop.products.length
-    ? shop.products.length + (shop.products.length === 1 ? " " + item : " " + plural) + " in your shop. Tap Edit to change one."
+  const mains = ShopConfig.mainItems(shop);
+  $("products-sub").textContent = mains.length
+    ? mains.length + (mains.length === 1 ? " " + item : " " + plural) + " in your shop. Tap Edit to change one."
     : "Add each " + item + " you sell, with a photo and a price.";
-  if (!shop.products.length) {
+  if (!mains.length) {
     // A friendly empty state instead of a bare line of text.
     const empty = document.createElement("div");
     empty.className = "empty";
@@ -55,9 +60,40 @@ function renderProductList() {
     empty.append(art, title, text);
     box.appendChild(empty);
   }
-  shop.products.forEach((p, i) => {
+  const extraBox = $("extra-list");
+  extraBox.innerHTML = "";
+  shop.products.forEach((p, i) => (p.extra ? extraBox : box).appendChild(productRow(p, i)));
+  renderExtraIdeas();
+}
+
+// The extras box: its hint and the one-tap name ideas for this shop type.
+// An idea the seller already added is left out, so the chips never repeat the list.
+function renderExtraIdeas() {
+  const ex = ShopConfig.extrasFor(shop.type);
+  const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
+  const plural = cfg.custom ? "products" : (cfg.productsHeading || cfg.label).toLowerCase();
+  $("extras-hint").textContent = "Other things you sell that go with your " + plural +
+    ". Buyers see them in their own row and can add them to the same order. Tap an idea to start, or add your own.";
+  const have = shop.products.filter(p => p.extra).map(p => p.name.trim().toLowerCase());
+  const holder = $("extra-ideas");
+  holder.querySelectorAll("button").forEach(b => b.remove());
+  const left = ex.ideas.filter(name => !have.includes(name.toLowerCase()));
+  left.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "idea-chip";
+    b.textContent = "+ " + name;
+    b.setAttribute("aria-label", "Add " + name);
+    b.disabled = !!draft;      // waits while another item is being edited
+    b.onclick = () => openProductEditor(-1, { extra: true, name });
+    holder.appendChild(b);
+  });
+  holder.hidden = !left.length;
+}
+
+function productRow(p, i) {
     const row = document.createElement("div");
-    row.className = "prod-row";
+    row.className = "prod-row" + (p.extra ? " is-extra" : "");
 
     const thumb = document.createElement("div");
     thumb.className = "prod-thumb";
@@ -77,14 +113,16 @@ function renderProductList() {
     price.textContent = ShopConfig.formatPrice(p.price);
     const chip = document.createElement("span");
     chip.className = "chip " + (p.status === "sold" ? "sold" : "avail");
-    chip.textContent = p.status === "sold" ? "Sold" : "Available";
+    chip.textContent = p.status === "sold" ? (p.extra ? "Sold out" : "Sold") : (p.extra ? "In stock" : "Available");
     meta.append(price, chip);
     info.append(name, meta);
 
     const sold = document.createElement("button");
     sold.className = "btn ghost small";
-    sold.setAttribute("aria-label", (p.status === "sold" ? "Mark available: " : "Mark sold: ") + p.name);
-    sold.textContent = p.status === "sold" ? "Mark available" : "Mark sold";
+    const soldWord = p.extra ? "sold out" : "sold";
+    const backWord = p.extra ? "in stock" : "available";
+    sold.setAttribute("aria-label", (p.status === "sold" ? "Mark " + backWord + ": " : "Mark " + soldWord + ": ") + p.name);
+    sold.textContent = p.status === "sold" ? "Mark " + backWord : "Mark " + soldWord;
     sold.onclick = () => commitProducts(() => {
       shop.products[i].status = p.status === "sold" ? "available" : "sold";
     });
@@ -109,8 +147,7 @@ function renderProductList() {
     actions.append(sold, edit, del);
 
     row.append(thumb, info, actions);
-    box.appendChild(row);
-  });
+    return row;
 }
 
 // ---- the editor ----
@@ -176,24 +213,38 @@ function closeProductEditor() {
   draft = null;
   $("product-editor").hidden = true;
   $("product-add").hidden = false;
+  $("extra-add").hidden = false;
+  $("extra-ideas").querySelectorAll("button").forEach(b => { b.disabled = false; });
 }
 
-function openProductEditor(index) {
+// opts (new items only): { extra: true } for an extra item, { name } to start with a name.
+function openProductEditor(index, opts) {
+  opts = opts || {};
   draftIndex = index;
   draft = index >= 0
     ? JSON.parse(JSON.stringify(shop.products[index]))
-    : { id: newProductId(), name: "", price: "", status: "available", photo: "", photos: [], details: "", fields: {} };
+    : { id: newProductId(), name: opts.name || "", price: "", status: "available", photo: "", photos: [], details: "", fields: {}, extra: !!opts.extra };
+  const isExtra = !!draft.extra;
   // Older shops saved one "photo"; the editor always works with the "photos" list.
   if (!Array.isArray(draft.photos)) draft.photos = draft.photo ? [draft.photo] : [];
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
 
-  const item = cfg.itemName || "product";
+  const item = isExtra ? "extra item" : (cfg.itemName || "product");
   $("pe-title").textContent = index >= 0 ? "Edit " + item : "New " + item;
+  // The one editor box sits under the list it belongs to.
+  const editorBox = $("product-editor");
+  const anchor = isExtra ? $("extra-add") : $("product-add");
+  if (anchor.nextElementSibling !== editorBox) anchor.after(editorBox);
   $("pe-name").value = draft.name;
   $("pe-price-label").textContent = "Price";
   document.querySelector(".money > span").textContent = ShopConfig.CURRENCY;
   $("pe-price").value = draft.price;
-  $("pe-details-label").textContent = cfg.detailsLabel || "Details";
+  $("pe-details-label").textContent = isExtra ? "Short note (optional)" : (cfg.detailsLabel || "Details");
+  $("pe-details").placeholder = isExtra ? "For example: fits 18 to 22 mm watches" : "";
+  // Status words: an extra item is in stock or sold out, not one of a kind.
+  const segs = document.querySelectorAll("#pe-status label span");
+  segs[0].textContent = isExtra ? "In stock" : "Available";
+  segs[1].textContent = isExtra ? "Sold out" : "Sold";
   $("pe-details").value = draft.details || "";
   ShopPlain.attach($("pe-details"));
   ShopPlain.refresh($("pe-details"));
@@ -205,7 +256,8 @@ function openProductEditor(index) {
   // The fields for this product type come from config.js.
   const holder = $("pe-fields");
   holder.innerHTML = "";
-  ShopConfig.fieldsFor(shop).forEach(f => {
+  holder.hidden = isExtra;
+  (isExtra ? [] : ShopConfig.fieldsFor(shop)).forEach(f => {
     const cell = document.createElement("div");
     cell.className = "field";
     const label = document.createElement("label");
@@ -228,15 +280,19 @@ function openProductEditor(index) {
     holder.appendChild(cell);
   });
 
-  $("pe-price-hint").textContent = cfg.priceHint || "";
-  $("pe-price-hint").hidden = !cfg.priceHint;
+  $("pe-price-hint").textContent = isExtra ? "" : cfg.priceHint || "";
+  $("pe-price-hint").hidden = isExtra || !cfg.priceHint;
   holder.oninput = holder.onchange = updatePriceGuide;
   updatePriceGuide();
 
   $("product-editor").hidden = false;
   $("product-add").hidden = true;
+  $("extra-add").hidden = true;
+  // While the editor is open, the idea chips wait (they would start another new item).
+  $("extra-ideas").querySelectorAll("button").forEach(b => { b.disabled = true; });
   $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
-  $("pe-name").focus();
+  // A name picked from the ideas is already filled in: start at the price.
+  $(index < 0 && opts.name ? "pe-price" : "pe-name").focus();
 }
 
 // Available / Sold is a two-button switch.
@@ -263,7 +319,7 @@ let suggested = null;
 function updatePriceGuide() {
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
   const box = $("pe-guide");
-  const hasGuide = ShopConfig.fieldsFor(shop).some(f => f.price);
+  const hasGuide = !(draft && draft.extra) && ShopConfig.fieldsFor(shop).some(f => f.price);
   box.hidden = !hasGuide;
   if (!hasGuide) return;
   const result = ShopConfig.suggestPrice(shop.type, editorFieldValues());
@@ -306,7 +362,7 @@ function saveProductEditor() {
   draft.status = editorStatus();
   draft.photo = draft.photos[0] || "";
   draft.fields = draft.fields || {};
-  ShopConfig.fieldsFor(shop).forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
+  if (!draft.extra) ShopConfig.fieldsFor(shop).forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
 
   const result = commitProducts(() => {
     if (draftIndex >= 0) shop.products[draftIndex] = draft;
@@ -318,6 +374,7 @@ function saveProductEditor() {
 
 function initProductUi() {
   $("product-add").addEventListener("click", () => openProductEditor(-1));
+  $("extra-add").addEventListener("click", () => openProductEditor(-1, { extra: true }));
   $("pe-cancel").addEventListener("click", closeProductEditor);
   $("pe-close").addEventListener("click", closeProductEditor);
   $("pe-save").addEventListener("click", saveProductEditor);
