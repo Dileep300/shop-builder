@@ -65,6 +65,7 @@ Each item: why, what must change, how hard.
 ## 13. A shop page buyers can open
 - **Why:** In the demo, the shop page only exists inside the seller's browser (the Preview). A buyer cannot open it from an Instagram bio link. This is the biggest gap between the demo and a real product.
 - **Must change:** Needs items 1, 2 and 3: login, a database, and a page that loads a shop by its name.
+- **Update (M28):** Partly solved without a server: sellers can download their shop and host it free (Netlify Drop), and keep prices in a Google Sheet. A hosted link per seller still needs items 1 to 3.
 - **Difficulty:** Medium to hard.
 
 ## 14. Seller guidance
@@ -86,3 +87,9 @@ Each item: why, what must change, how hard.
 - **Why:** Buyers often ask "do you ship to me?" and "how do I pay?" before they message.
 - **Must change:** Three optional seller fields (ships to, payment methods, returns) shown as small badges on the shop and in the cart. Idea only; not approved yet.
 - **Difficulty:** Easy.
+
+## 18. Google Sheet prices: known limits
+- **Why:** M28 lets the downloaded shop read products and prices from a Google Sheet shared as "Anyone with the link can view" (Google's gviz CSV address).
+- **Limits:** Google guesses one type per column; a column that mixes numbers and words (Size: 8, 9, M) can come back with the minority values blank. The sheet must stay viewable by anyone with the link. New products from the sheet can only use a photo link, not an uploaded photo. Changes can take a few minutes to show.
+- **Must change (later):** Test with real sellers; if mixed columns bite, recommend File > Share > Publish to web (CSV), which `sheet.js` already accepts, or move to a real database with a seller login (items 1 and 2).
+- **Difficulty:** Easy (docs) to medium (database).

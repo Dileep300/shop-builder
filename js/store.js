@@ -54,6 +54,8 @@ const ShopStore = (function () {
     shop.sellWhat = str(raw.sellWhat, 40);
     const cf = Array.isArray(raw.customFields) ? raw.customFields : [];
     shop.customFields = ShopConfig.CUSTOM_KEYS.map((k, i) => str(cf[i], 24));
+    // Google Sheet with products and prices for the downloaded shop (only real Sheets links).
+    shop.sheetUrl = typeof ShopSheet !== "undefined" && ShopSheet.isSheetLink(raw.sheetUrl) ? str(raw.sheetUrl, 300).trim() : "";
 
     if (Array.isArray(raw.faq)) {
       shop.faq = raw.faq.slice(0, MAX_FAQ)
