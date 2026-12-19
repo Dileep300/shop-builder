@@ -807,3 +807,40 @@
 @keyframes menu-grow { from { opacity: 0; transform: scale(.1); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes menu-shrink { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.1); } }
 @keyframes fade-out { to { opacity: 0; } }
+
+/* ---- Polish pass (M33): small fixes found by checking all 9 demo shops on phone and laptop ---- */
+
+/* Wide screens: a centred banner keeps its logo centred too (it slid to the left). */
+@container (min-width: 640px) {
+  .banner:not(:has(.hero-art)) .logo { margin: 0 auto 1.2rem; }
+  .shop.align-left .banner:not(:has(.hero-art)) .logo { margin: 0 0 1.2rem; }
+  /* The top bar lines up with the page content, not the screen edge. */
+  .sbar { padding-left: max(1.6rem, calc((100% - 1120px) / 2 + 2rem)); padding-right: max(1.6rem, calc((100% - 1120px) / 2 + 2rem)); }
+}
+
+/* Phones: the two banner buttons are the same width, side by side when they
+   fit, or one full-width row each when they don't (no more ragged sizes). */
+@container (max-width: 639px) {
+  .hero-actions .hbtn { flex: 1 1 8rem; max-width: 20rem; }
+  /* Footer wraps on phones: keep "Back to top" lined up with the shop name. */
+  .foot-end { align-items: flex-start; }
+}
+
+/* Banner text over a photo: a stronger shade behind the words so they stay
+   readable over light parts of any photo. */
+.shop.banner-photo .banner.has-photo {
+  background-image: radial-gradient(ellipse 75% 65% at 50% 55%, rgba(0,0,0,.38), rgba(0,0,0,0) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,.66)), var(--hero-img); }
+.shop.banner-photo .banner.has-photo :is(h1, .hero-text, .kicker) { text-shadow: 0 1px 2px rgba(0,0,0,.35), 0 2px 18px rgba(0,0,0,.35); }
+
+/* Open cards: name and price start on the same line even when the name wraps,
+   and the add buttons line up along the bottom of each row. */
+.shop.cards-open .card-body { align-items: start; grid-template-rows: auto auto 1fr; }
+.shop.cards-open .card h3, .shop.cards-open .price { line-height: 1.3; }
+.shop.cards-open .price { font-size: 1rem; }
+.shop.cards-open .add { grid-row: 3; align-self: end; }
+
+/* Product details table: an odd last detail fills the row (no empty box),
+   and the last row has no extra line on top of the outer border. */
+.specs div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+.specs div:last-child, .specs div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }

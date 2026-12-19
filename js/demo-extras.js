@@ -89,6 +89,8 @@ const ShopDemoExtras = (function () {
       for (let i = 0; i < 3; i++) {
         rrect(x, 100 + i * 8, 270 - i * 42, 200, 52, 14);
         fill(x, i % 2 ? shade(o.color, 0.18) : o.color);
+        // A thin edge so pale cloths (film, cotton) still show on a pale background.
+        x.strokeStyle = shade(o.color, -0.28); x.lineWidth = 2; x.stroke();
       }
       x.strokeStyle = shade(o.color, -0.2); x.lineWidth = 3; x.setLineDash([5, 7]);
       rrect(x, 124, 196, 168, 32, 10); x.stroke(); x.setLineDash([]);
