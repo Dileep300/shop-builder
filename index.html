@@ -87,6 +87,11 @@
     </section>
 
     <section class="alt-actions">
+      <div class="alt-card" id="resume-card" hidden>
+        <h3>Pick up where you left off</h3>
+        <p>Your saved steps from the last 7 days, newest first.</p>
+        <ul class="saves-list" id="resume-list"></ul>
+      </div>
       <div class="alt-card">
         <h3>Made a shop on another device?</h3>
         <p>Bring it here with the backup file you exported.</p>
@@ -132,7 +137,7 @@
           <li><a href="#g-layout"><span class="tick" aria-hidden="true">5</span><span class="rail-text"><b>Layout</b><small>Banner, bar, logo</small></span></a></li>
           <li><a href="#g-sections"><span class="tick" aria-hidden="true">6</span><span class="rail-text"><b>Sections</b><small>Order of the page</small></span></a></li>
           <li><a href="#g-faq"><span class="tick" aria-hidden="true">7</span><span class="rail-text"><b>FAQ</b><small>Common questions</small></span></a></li>
-          <li><a href="#g-backup"><span class="tick" aria-hidden="true">8</span><span class="rail-text"><b>Backup</b><small>Keep a copy</small></span></a></li>
+          <li><a href="#g-backup"><span class="tick" aria-hidden="true">8</span><span class="rail-text"><b>Backup</b><small>Saved steps, a copy</small></span></a></li>
           <li><a href="#g-online"><span class="tick" aria-hidden="true">9</span><span class="rail-text"><b>Put it online</b><small>Download my shop</small></span></a></li>
         </ol>
       </nav>
@@ -365,7 +370,16 @@
         </section>
 
         <section class="group" id="g-backup" aria-labelledby="h-backup">
-          <div class="group-head"><span class="num" aria-hidden="true">08</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Keep a copy.</p></div></div>
+          <div class="group-head"><span class="num" aria-hidden="true">08</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Go back to a saved step, or keep a copy.</p></div></div>
+          <!-- Saved steps: copies made with "Save this step" (step-saves.js). -->
+          <div class="saves" aria-labelledby="h-saves">
+            <h3 id="h-saves">Saved steps</h3>
+            <p class="hint">Each time you press <b>Save this step</b>, a copy of your shop is kept here for 7 days (the last 10 saves). Go back to one, then keep making changes.</p>
+            <p class="hint" id="saves-empty"></p>
+            <ul class="saves-list" id="saves-list"></ul>
+            <p class="hint" id="saves-msg" hidden></p>
+          </div>
+          <h3 class="backup-file-title">Backup file</h3>
           <div class="meter"><div class="meter-bar" id="meter-bar"></div></div>
           <p class="hint" id="meter-text"></p>
           <p class="hint">Export a backup file regularly, and before clearing browser data.</p>
@@ -489,6 +503,7 @@
   <script src="js/demo.js"></script>
   <script src="js/demo-more.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/step-saves.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/export-csv.js"></script>

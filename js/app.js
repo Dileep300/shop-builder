@@ -58,6 +58,7 @@ function showChooser() {
   $("start-over").hidden = true;
   $("leave-demo").hidden = true;
   $("save-status").textContent = "";
+  if (typeof refreshStepSaves === "function") refreshStepSaves();   // step-saves.js
   window.scrollTo(0, 0);
 }
 
@@ -71,6 +72,7 @@ function showBuilder() {
   drawPreview();
   // Play the shop's entrance once when the builder opens (not on every keystroke).
   $("shop-root").firstElementChild.classList.add("enter");
+  if (typeof resetSaveBars === "function") { resetSaveBars(); refreshStepSaves(); }   // step-saves.js
   window.scrollTo(0, 0);
 }
 
@@ -667,6 +669,7 @@ $("leave-demo").addEventListener("click", () => {
   ShopStore.clearShop();
   shop = null;
   if (typeof ShopStats !== "undefined") ShopStats.clear();   // the demo's click counts go too
+  if (typeof ShopSaves !== "undefined") ShopSaves.removeDemos().catch(() => {}).then(refreshStepSaves);   // and its saved steps
   $("dashboard").hidden = true;
   showChooser();
   const types = $("choose-title");

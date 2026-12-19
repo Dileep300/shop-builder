@@ -92,6 +92,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M27 Product list fix: the **Available / Sold** label no longer slides under the Mark sold / Edit / Delete buttons. When the list is narrow, or the seller uses bigger text, the buttons move to their own line under the photo, name and price, and long names show in full (up to two lines)
 - [x] M28 Download my shop: once the four main steps are done, the seller downloads a **zip of their finished shop** (buyer page only, no editor) and puts it online free with **Netlify Drop**; the editor shows the steps after the download. Products and prices sit in their own file (`shop-data.js`), photos are shrunk into real image files, and the only mention of this site is a small "Made with Shop Builder" line. Optional: link a **Google Sheet** so price changes and sold items show on the live shop **without uploading again**
 - [x] M29 Security and safety check: tested every seller and Google Sheet field with attack text (nothing got through), links that open a new tab now use `noopener noreferrer`, the downloaded shop gets a `_headers` file so Netlify blocks clickjacking and sniffing, and sellers get safety tips (check prices in order messages, share the sheet as Viewer only, never share login codes). Details in [SECURITY.md](SECURITY.md)
+- [x] M30 Save this step: a **Save this step** button at the end of every editing step (Basics, Products, Look, Contact, Banner and layout, Page sections, FAQ). Each save keeps a copy of the whole shop for **7 days** (the last 10 saves). The seller keeps making changes and can **go back** to any save under Backup → Saved steps, then edit from there; going back first saves what they had as "Before going back", so it can be undone. After Start over, the start screen offers **Pick up where you left off**. Saves are kept in this browser only (IndexedDB, so photos don't fill the 5 MB shop storage). [Screenshots](docs/screenshots/save-steps/)
 
 ## How the code is organised
 
@@ -102,6 +103,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/images.js`: shrinks photos before saving.
 - `js/message.js`: cleans phone numbers and usernames, writes the message, builds the WhatsApp and Instagram links, and the Copy button.
 - `js/backup-ui.js`: the storage meter and the Export / Import buttons.
+- `js/step-saves.js`: the Save this step buttons and the Saved steps list (copies kept 7 days in the browser's IndexedDB; opened copies are cleaned by `ShopStore.sanitizeShop` like a backup file).
 - `js/products-ui.js`: the add/edit/delete products part of the edit screen.
 - `js/demo.js`: builds the made-up watch and tattoo demo shops and draws their pictures. `js/demo-more.js`: the other 7 demo shops.
 - `js/design-ui.js`: the Banner and layout part of the edit screen (choices come from `ShopConfig.DESIGN_CHOICES`).
@@ -141,6 +143,7 @@ Write down where you got stuck. That list is the first thing to fix.
 
 See [SECURITY.md](SECURITY.md) for what protects buyers, sellers and the site, and how it was tested.
 
+- **Save this step** keeps a copy of the shop in this browser for 7 days, to go back to while editing. It is not a backup: clearing browser data removes it too.
 - **Export backup** downloads a `.json` file with the whole shop (photos included). **Import backup** reads one back, after asking you to confirm.
 - Imported files are never trusted: every field is checked and cleaned (colours, fonts, photos, text lengths, number of products), and anything unknown is dropped.
 - The page has a content rule (CSP) so only its own scripts can run and only Google Fonts load from outside.
