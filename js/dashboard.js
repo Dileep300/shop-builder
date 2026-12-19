@@ -71,8 +71,8 @@ const ShopDashboard = (function () {
     ].join("");
 
     // Products grouped by the type's filter field (Condition, Size, Style ...), else by status.
-    const ff = cfg.page && cfg.page.filterField;
-    const field = ff && cfg.fields.find(f => f.key === ff);
+    const ff = ShopConfig.pageFor(shop).filterField;
+    const field = ff && ShopConfig.fieldsFor(shop).find(f => f.key === ff);
     let groups;
     if (field) {
       const counts = {};

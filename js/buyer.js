@@ -107,7 +107,7 @@ const ShopBuyer = (function () {
       const on = isSaved(b.dataset.wish);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
-      const label = b.querySelector("span");
+      const label = b.querySelector(":scope > span:not(.lh)");   // the "Save" word on the pill (not the heart)
       if (label) label.textContent = on ? "Saved" : "Save";
     });
     const n = cartItems(shop).length;
@@ -159,17 +159,95 @@ const ShopBuyer = (function () {
       from && from.dataset.view ? '.card[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
     ui.overlay = overlay;
     redrawLayer(root, shop);
+    if (overlay.kind === "menu") growFrom(root, from);
     const title = root.querySelector(".layer #sheet-title");
     if (title) title.focus({ preventScroll: true });
   }
 
   function close(root, shop) {
+    if (!ui.overlay || closing) return;
+    // The ⋯ menu shrinks back into the button it came from, then the layer goes.
+    const sheet = root.querySelector(".layer [data-menu-sheet].grow");
+    if (sheet && !calm()) {
+      closing = true;
+      sheet.closest(".layer").classList.add("closing");
+      sheet.classList.add("shrink");
+      let done = false;
+      const finish = () => { if (done) return; done = true; closing = false; closeNow(root, shop); };
+      sheet.addEventListener("animationend", finish, { once: true });
+      setTimeout(finish, 320);      // in case the animation never runs
+      return;
+    }
+    closeNow(root, shop);
+  }
+
+  function closeNow(root, shop) {
     if (!ui.overlay) return;
     ui.overlay = null;
     redrawLayer(root, shop);
     document.querySelectorAll(".shop-locked").forEach(el => el.classList.remove("shop-locked"));
     const back = opener && root.querySelector(opener);
     if (back) back.focus({ preventScroll: true });
+  }
+
+  // ---------- small moments (M26, from "10 high-craft transitions") ----------
+  let closing = false;
+  function calm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+  // Origin-aware menu: the ⋯ menu grows out of the button that opened it,
+  // wherever that button is (any corner, the top bar, or a Message button).
+  function growFrom(root, from) {
+    const sheet = root.querySelector(".layer [data-menu-sheet]");
+    if (!sheet || !from || calm()) return;
+    sheet.style.animation = "none";          // measure where the sheet sits when still
+    const s = sheet.getBoundingClientRect(), b = from.getBoundingClientRect();
+    // The laptop preview is scaled down: turn screen pixels into the sheet's own pixels.
+    const k = s.width ? sheet.offsetWidth / s.width : 1;
+    const x = (b.left + b.width / 2 - s.left) * k, y = (b.top + b.height / 2 - s.top) * k;
+    sheet.style.transformOrigin = Math.round(x) + "px " + Math.round(y) + "px";
+    sheet.style.animation = "";
+    sheet.classList.add("grow");
+  }
+
+  // Liquid heart: replay the fill and splash on the heart(s) of the item just saved.
+  function splashHearts(root, id, on) {
+    root.querySelectorAll('[data-wish="' + CSS.escape(id) + '"]').forEach(b => {
+      b.classList.remove("just-saved");
+      if (!on || calm()) return;
+      void b.offsetWidth;                    // restart the animation
+      b.classList.add("just-saved");
+      clearTimeout(b._splash);
+      b._splash = setTimeout(() => b.classList.remove("just-saved"), 1100);   // after the splash ends
+    });
+  }
+
+  // Button to progress: the send buttons in the cart fill like a progress bar,
+  // then show a tick, so the buyer sees that something happened.
+  // WhatsApp opens straight away (it is a normal link); copying waits for the copy.
+  async function progressButton(btn) {
+    if (btn.classList.contains("busy")) return;
+    const label = btn.textContent;
+    const isCopy = btn.matches("[data-copy]");
+    const isWa = /wa\.me|whatsapp/i.test(btn.getAttribute("href") || "");
+    const show = (cls, text) => {
+      btn.classList.remove("busy", "done", "failed");
+      if (cls) btn.classList.add(cls);
+      btn.innerHTML = (cls ? '<span class="pb-fill" aria-hidden="true"></span>' : "") +
+        (cls === "done" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : "") +
+        '<span class="pb-text"></span>';
+      btn.querySelector(".pb-text").textContent = text;
+    };
+    const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
+    show("busy", isCopy ? "Copying..." : isWa ? "Opening WhatsApp..." : "Opening Instagram...");
+    if (isCopy) btn.disabled = true;
+    const [ok] = await Promise.all([isCopy ? ShopMessage.copyText(btn.dataset.copy) : Promise.resolve(true), wait(650)]);
+    btn.disabled = false;
+    if (ok) show("done", isCopy ? "Copied. Now paste it in the Instagram chat" : isWa ? "WhatsApp opened" : "Instagram opened");
+    else show("failed", "Could not copy. Select the text and copy it yourself");
+    const live = btn.closest(".shop") && btn.closest(".shop").querySelector("[data-announce]");
+    if (live) { live.textContent = ""; setTimeout(() => { live.textContent = btn.textContent; }, 30); }
+    await new Promise(r => setTimeout(r, 2600));   // the message stays readable, motion or not
+    if (btn.isConnected) { btn.classList.remove("done", "failed"); btn.textContent = label; }
   }
 
   async function share(root, shop, id) {
@@ -231,6 +309,7 @@ const ShopBuyer = (function () {
       if (wish) {
         const on = toggle(saved.wish, wish.dataset.wish);
         refresh(root, shop);
+        splashHearts(root, wish.dataset.wish, on);
         announce(root, on ? "Saved" : "Removed from saved");
         return;
       }
@@ -253,6 +332,8 @@ const ShopBuyer = (function () {
       const cart = t.closest("[data-open-cart]");
       if (cart) { open(root, shop, { kind: "cart" }, cart); return; }
       if (t.closest("[data-close]")) { close(root, shop); return; }
+      const send = t.closest("[data-send] .mbtn");
+      if (send) { progressButton(send); return; }
       const sh = t.closest("[data-share]");
       if (sh) { share(root, shop, sh.dataset.share); return; }
       const chip = t.closest("[data-chip]");

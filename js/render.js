@@ -43,6 +43,10 @@ const ShopRender = (function () {
   const ICONS = {
     bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+    // The Save heart on products: an outline, a fill that rises like liquid when saved,
+    // and a little splash (M26, shop.css "Liquid heart").
+    heartLiquid: '<span class="lh" aria-hidden="true"><svg class="lh-line" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>' +
+      '<svg class="lh-fill" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><i class="lh-drops"></i></span>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
@@ -82,7 +86,7 @@ const ShopRender = (function () {
 
   function nameOf(shop) { return ShopConfig.displayName(shop); }
   function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
-  function page(shop) { return typeOf(shop).page || {}; }
+  function page(shop) { return ShopConfig.pageFor(shop); }
   // The seller's layout choices (Layout section in the editor), with defaults filled in.
   function design(shop) { return Object.assign(ShopConfig.designFor(shop.type), shop.design); }
   // The page look: the seller's pick, or the one that comes with the shop type.
@@ -276,7 +280,7 @@ const ShopRender = (function () {
         ${photosOf(p).length ? slides(photosOf(p), p.id, p.name, { view: true, lazy: true })
           : `<button type="button" class="photo-btn" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}"><span>No photo</span></button>`}
         ${sold ? '<em class="tag">Sold</em>' : num}
-        <button type="button" class="heart ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}" aria-label="Save ${esc(p.name)}">${ICONS.heart}</button>
+        <button type="button" class="heart ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}" aria-label="Save ${esc(p.name)}">${ICONS.heartLiquid}</button>
       </div>
       <div class="card-body">
         <h3><button type="button" class="name-btn" data-view="${esc(p.id)}">${esc(p.name)}</button></h3>
@@ -320,7 +324,7 @@ const ShopRender = (function () {
       : `<p class="s-empty">No ${esc(itemWord(shop, 2))} yet. Check back soon.</p>`;
     return `<section class="sec products" data-section="products">
       <div class="sec-head"><div><p class="kicker">${esc(pg.collection || "Products")}</p>
-        <h2>${esc(typeOf(shop).productsHeading || typeOf(shop).label)}</h2></div>
+        <h2>${esc(typeOf(shop).productsHeading || (typeOf(shop).custom ? "Products" : typeOf(shop).label))}</h2></div>
         ${n ? `<span class="sec-count" data-results aria-live="polite">${n} ${esc(itemWord(shop, n))}</span>` : ""}</div>
       ${tools(shop)}
       ${list}
@@ -443,7 +447,7 @@ const ShopRender = (function () {
     const w = cartWords(shop);
     const sold = p.status === "sold";
     const saved = ShopBuyer.isSaved(p.id);
-    const rows = typeOf(shop).fields.map(f => {
+    const rows = ShopConfig.fieldsFor(shop).map(f => {
       const v = p.fields && p.fields[f.key];
       return v ? `<div><dt>${esc(f.label)}</dt><dd>${esc(v)}</dd></div>` : "";
     }).join("");
@@ -463,7 +467,7 @@ const ShopRender = (function () {
           ${p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
           ${addButton(shop, p, "big-add")}
           <div class="pd-row">
-            <button type="button" class="pill ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}">${ICONS.heart}<span>${saved ? "Saved" : "Save"}</span></button>
+            <button type="button" class="pill ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}">${ICONS.heartLiquid}<span>${saved ? "Saved" : "Save"}</span></button>
             <button type="button" class="pill" data-share="${esc(p.id)}">${ICONS.share}<span>Share</span></button>
           </div>
           ${ask ? `<details class="msg"><summary>Ask about this ${esc(typeOf(shop).itemName || "item")}</summary>${ask}</details>` : ""}
@@ -494,7 +498,7 @@ const ShopRender = (function () {
     ShopConfig.MENU_ITEMS.forEach(it => { if (!titles[it.key]) titles[it.key] = it.title; });
     const body = ids.map(id => `<details class="m-part m-${id}" ${id === first ? "open" : ""}>
         <summary>${esc(titles[id])}</summary><div class="m-body">${parts[id]()}</div></details>`).join("");
-    return `<div class="sheet menu-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    return `<div class="sheet menu-sheet" data-menu-sheet role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-head"><h2 id="sheet-title" tabindex="-1">${esc(nameOf(shop))}</h2>
         <button type="button" class="ibtn" data-close aria-label="Close">${ICONS.close}</button></div>
       <div class="sheet-body">${body}</div></div>`;

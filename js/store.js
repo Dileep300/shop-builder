@@ -50,6 +50,10 @@ const ShopStore = (function () {
     if (typeof raw.aboutText === "string") shop.aboutText = str(raw.aboutText, 600);
     shop.lookKept = raw.lookKept === true;
     shop.isDemo = raw.isDemo === true;   // a made-up demo shop, opened from a type tile
+    // "Others" shops: what they sell, and the names of their own product details.
+    shop.sellWhat = str(raw.sellWhat, 40);
+    const cf = Array.isArray(raw.customFields) ? raw.customFields : [];
+    shop.customFields = ShopConfig.CUSTOM_KEYS.map((k, i) => str(cf[i], 24));
 
     if (Array.isArray(raw.faq)) {
       shop.faq = raw.faq.slice(0, MAX_FAQ)
@@ -93,6 +97,7 @@ const ShopStore = (function () {
     // Products. Field keys must exist in some product type's config.
     const fieldKeys = [];
     Object.values(ShopConfig.PRODUCT_TYPES).forEach(t => t.fields.forEach(f => fieldKeys.push(f.key)));
+    ShopConfig.CUSTOM_KEYS.forEach(k => fieldKeys.push(k));
     const products = [];
     (Array.isArray(raw.products) ? raw.products : []).slice(0, MAX_PRODUCTS).forEach((p, i) => {
       if (!p || typeof p !== "object") return;

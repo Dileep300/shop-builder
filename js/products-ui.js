@@ -205,7 +205,7 @@ function openProductEditor(index) {
   // The fields for this product type come from config.js.
   const holder = $("pe-fields");
   holder.innerHTML = "";
-  cfg.fields.forEach(f => {
+  ShopConfig.fieldsFor(shop).forEach(f => {
     const cell = document.createElement("div");
     cell.className = "field";
     const label = document.createElement("label");
@@ -251,7 +251,7 @@ function editorStatus() {
 // The values typed in the editor's type fields right now.
 function editorFieldValues() {
   const values = {};
-  ShopConfig.PRODUCT_TYPES[shop.type].fields.forEach(f => {
+  ShopConfig.fieldsFor(shop).forEach(f => {
     const el = $("pe-f-" + f.key);
     if (el) values[f.key] = el.value.trim();
   });
@@ -263,7 +263,7 @@ let suggested = null;
 function updatePriceGuide() {
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
   const box = $("pe-guide");
-  const hasGuide = cfg.fields.some(f => f.price);
+  const hasGuide = ShopConfig.fieldsFor(shop).some(f => f.price);
   box.hidden = !hasGuide;
   if (!hasGuide) return;
   const result = ShopConfig.suggestPrice(shop.type, editorFieldValues());
@@ -306,7 +306,7 @@ function saveProductEditor() {
   draft.status = editorStatus();
   draft.photo = draft.photos[0] || "";
   draft.fields = draft.fields || {};
-  cfg.fields.forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
+  ShopConfig.fieldsFor(shop).forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
 
   const result = commitProducts(() => {
     if (draftIndex >= 0) shop.products[draftIndex] = draft;

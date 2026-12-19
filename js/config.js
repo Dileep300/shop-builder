@@ -283,7 +283,12 @@ const ShopConfig = {
     general: {
       page: { ornament: "rule", look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
-      label: "General",
+      // "Others": for anything not in the list above (candles, plants, phone cases...).
+      // The seller says what they sell and names up to 3 details of their own
+      // ("Scent", "Size"...). See fieldsFor() and pageFor() below. The key stays
+      // "general" so shops saved before M26 keep working.
+      label: "Others",
+      custom: true,
       theme: { colors: { primary: "#2f4858", background: "#f8f7f4", text: "#1f2428" }, font: "Inter", headFont: "Bricolage Grotesque" },
       // The design a new general shop starts with (only what differs from DESIGN_DEFAULTS).
       // The seller can change all of it; the editor marks these as "Suggested".
@@ -298,6 +303,7 @@ const ShopConfig = {
       ],
       faqIdeas: ["How do I order?", "Do you ship, and how much is it?", "Can I return something?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you sell. Two or three sentences is plenty.",
+      tileText: "Anything not listed here. You choose the details to ask for",
       itemName: "product",
       fields: [],
       detailsLabel: "Description",   // the big text box is this type's description
@@ -397,6 +403,32 @@ const ShopConfig = {
     { name: "Night", colors: { primary: "#e0b354", background: "#16181d", text: "#f2efe8" } }
   ],
 
+  // ---- "Others" shops: the seller's own product details ----
+  // Up to 3 details, named by the seller. Saved on products as fields c1, c2, c3.
+  CUSTOM_KEYS: ["c1", "c2", "c3"],
+  // The product fields for this shop: the type's own list, or the seller's own
+  // details for an "Others" shop (only the ones that have a name).
+  fieldsFor(shop) {
+    const t = ShopConfig.PRODUCT_TYPES[shop.type];
+    if (!t.custom) return t.fields;
+    const names = Array.isArray(shop.customFields) ? shop.customFields : [];
+    return ShopConfig.CUSTOM_KEYS
+      .map((key, i) => ({ key, label: String(names[i] || "").trim(), input: "text" }))
+      .filter(f => f.label);
+  },
+  // How the buyer page talks for this shop. "Others" shops use what the seller
+  // sells as the small line above the name, and show their first two details on cards.
+  pageFor(shop) {
+    const t = ShopConfig.PRODUCT_TYPES[shop.type];
+    const pg = Object.assign({}, t.page);
+    if (t.custom) {
+      const what = String(shop.sellWhat || "").trim();
+      if (what) pg.eyebrow = what;
+      pg.cardFields = ShopConfig.fieldsFor(shop).slice(0, 2).map(f => f.key);
+    }
+    return pg;
+  },
+
   // A small fixed list of free Google Fonts.
   FONTS: [
     { name: "Inter", css: "'Inter', sans-serif" },
@@ -482,6 +514,8 @@ const ShopConfig = {
       sections: ShopConfig.SECTIONS.map(s => ({ id: s.id, enabled: true })),
       design: ShopConfig.designFor(type),    // banner, floating bar, logo and layout choices
       lookKept: false,                // true once the seller taps "Keep this look"
+      sellWhat: "",                   // "Others" shops: what they sell, in their words
+      customFields: ["", "", ""],     // "Others" shops: names of their own product details
       products: []
     };
   },

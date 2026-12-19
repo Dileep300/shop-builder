@@ -710,3 +710,59 @@
   .hero-art .flash:nth-child(2) { left: calc(50% - 66px); }
   .hero-art .flash:nth-child(3) { left: calc(50% + 28px); }
 }
+
+/* =====================================================================
+   SMALL MOMENTS (M26). Three ideas from "10 high-craft transitions":
+   liquid heart, button to progress, origin-aware menu. All are skipped
+   under reduced motion (the block above turns animations off in .shop).
+   ===================================================================== */
+
+/* Liquid heart: the outline stays, a fill rises like liquid, then a splash. */
+.lh { position: relative; display: inline-block; width: 18px; height: 18px; flex: none; }
+.shop .lh svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: none; }
+.shop .lh-line { fill: none; }
+.shop .lh-fill { fill: currentColor; stroke: none; clip-path: inset(100% 0 0 0); }
+.shop [data-wish].on .lh-line { fill: none; }
+.shop [data-wish].on .lh-fill { clip-path: inset(0 0 0 0); }
+.shop .just-saved .lh { animation: lh-pop .55s .25s var(--ease-out) both; }
+.shop .just-saved .lh-fill { animation: lh-rise .6s cubic-bezier(.3, .7, .4, 1) both; }
+/* The top edge of the fill is a wave that moves as it rises. */
+@keyframes lh-rise {
+  0%   { clip-path: polygon(0 100%, 17% 100%, 33% 100%, 50% 100%, 67% 100%, 83% 100%, 100% 100%, 100% 100%, 0 100%); }
+  35%  { clip-path: polygon(0 72%, 17% 64%, 33% 70%, 50% 80%, 67% 72%, 83% 64%, 100% 70%, 100% 100%, 0 100%); }
+  70%  { clip-path: polygon(0 34%, 17% 42%, 33% 48%, 50% 38%, 67% 30%, 83% 38%, 100% 46%, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 -10%, 17% -10%, 33% -10%, 50% -10%, 67% -10%, 83% -10%, 100% -10%, 100% 100%, 0 100%); }
+}
+@keyframes lh-pop { 0% { transform: scale(1); } 40% { transform: scale(1.28, 1.18); } 70% { transform: scale(.94, 1.02); } 100% { transform: scale(1); } }
+/* The splash: six drops fly out from the middle and fade. */
+.lh-drops { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; opacity: 0; pointer-events: none; }
+.shop .just-saved .lh-drops { animation: lh-drops .55s .45s ease-out both; }
+@keyframes lh-drops {
+  0%   { opacity: 1; box-shadow: 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor, 0 0 0 0 currentColor; }
+  100% { opacity: 0; box-shadow: 0 -17px 0 -1px currentColor, 15px -9px 0 -1px currentColor, 15px 9px 0 -1px currentColor,
+                                 0 17px 0 -1px currentColor, -15px 9px 0 -1px currentColor, -15px -9px 0 -1px currentColor; }
+}
+
+/* Button to progress: the cart's send buttons fill up, then show a tick. */
+.mbtn.busy, .mbtn.done, .mbtn.failed { position: relative; overflow: hidden; gap: .45rem; }
+.mbtn.busy { transform: scale(.985); cursor: progress; }
+.pb-fill { position: absolute; inset: 0; background: currentColor; opacity: .2; transform-origin: left center; transform: scaleX(0); pointer-events: none; }
+.mbtn.busy .pb-fill { animation: pb-fill .65s cubic-bezier(.4, 0, .2, 1) forwards; }
+.mbtn.done .pb-fill { transform: scaleX(1); animation: pb-flash .6s ease-out forwards; }
+.pb-text { position: relative; }
+.shop .mbtn.done svg { position: relative; width: 18px; height: 18px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 0; animation: pb-tick .35s var(--ease-out) both; }
+.shop .mbtn.done { border-color: #2da44e; }
+.shop .mbtn.alt.done { color: var(--text); }
+.shop .mbtn.failed { border-color: #b42318; }
+@keyframes pb-fill { 0% { transform: scaleX(0); } 60% { transform: scaleX(.75); } 100% { transform: scaleX(.92); } }
+@keyframes pb-flash { from { opacity: .3; } to { opacity: 0; } }
+@keyframes pb-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* Origin-aware menu: the ⋯ menu grows out of the button that opened it
+   (buyer.js sets transform-origin to that button), and shrinks back into it. */
+.shop .menu-sheet.grow { animation: menu-grow .38s cubic-bezier(.2, .9, .3, 1.08) both; }
+.shop .menu-sheet.shrink { animation: menu-shrink .22s cubic-bezier(.5, 0, .75, 0) both; }
+.shop .layer.closing .backdrop { animation: fade-out .22s ease both; }
+@keyframes menu-grow { from { opacity: 0; transform: scale(.1); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes menu-shrink { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.1); } }
+@keyframes fade-out { to { opacity: 0; } }
