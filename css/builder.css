@@ -342,7 +342,7 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .font-card:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---- Products: list, empty state, editor ---- */
-#product-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; }
+#product-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; container-type: inline-size; }
 .empty { text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 1.6rem 1rem 1.3rem; background: #fbfaf7; }
 .empty strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; }
 .empty p { margin: .25rem auto 0; font-size: .88rem; color: var(--muted); max-width: 300px; }
@@ -364,12 +364,20 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .prod-info { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .prod-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.prod-meta { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+.prod-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .85rem; }
 .prod-meta b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.chip { font-size: .7rem; font-weight: 600; border-radius: 999px; padding: .1rem .5rem; }
+.chip { font-size: .7rem; font-weight: 600; border-radius: 999px; padding: .1rem .5rem; white-space: nowrap; }
 .chip.avail { background: var(--mint); color: var(--green); }
 .chip.sold { background: #efece5; color: var(--muted); }
 .prod-actions { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+/* When the list is narrow, the buttons get their own line under the photo,
+   name, price and status, so nothing ever sits on top of anything else. */
+@container (max-width: 32em) {
+  .prod-row { grid-template-columns: 60px 1fr; row-gap: .7rem; }
+  .prod-info strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .prod-actions { grid-column: 1 / -1; justify-content: stretch; padding-top: .7rem; border-top: 1px solid var(--line); }
+  .prod-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
 
 .editor { border: 1px solid var(--ink); border-radius: 16px; padding: 1.1rem 1.2rem 1.2rem; margin-top: .4rem; background: #fbfaf7; scroll-margin-top: 1rem; }
 .motion .editor { animation: rise .35s var(--ease-out) both; }
@@ -741,7 +749,6 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   .photo-col .btn { font-size: .78rem; padding: .3rem .5rem; }
   .prod-row { grid-template-columns: 52px 1fr; }
   .prod-thumb { width: 52px; height: 52px; }
-  .prod-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .editor .editor-actions .btn { flex: 1; }
 }
 
