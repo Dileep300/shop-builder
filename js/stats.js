@@ -16,7 +16,7 @@ const ShopStats = (function () {
   function empty() {
     const totals = {};
     KINDS.forEach(k => { totals[k] = 0; });
-    return { totals, byProduct: {}, days: {}, since: new Date().toISOString().slice(0, 10) };
+    return { totals, byProduct: {}, days: {}, since: dayKey(new Date()) };
   }
 
   function load() {
@@ -32,7 +32,13 @@ const ShopStats = (function () {
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage full: skip counting */ }
   }
 
-  function today() { return new Date().toISOString().slice(0, 10); }
+  // A day as "2026-12-19" in the seller's own time zone (not UTC), so a click at
+  // 9 PM counts for today, not tomorrow.
+  function dayKey(d) {
+    const pad = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function today() { return dayKey(new Date()); }
 
   // Add one event. productId may be null (for example a message to the whole shop).
   function track(kind, productId) {
@@ -73,5 +79,5 @@ const ShopStats = (function () {
     }, true);
   }
 
-  return { KINDS, load, track, clear, bind };
+  return { KINDS, load, track, clear, bind, dayKey };
 })();
