@@ -169,6 +169,7 @@ function updateProgress() {
     btn.setAttribute("href", "#phone");
   }
   $("b-name").textContent = shop.name.trim() || "your shop";
+  if (typeof updateOnline === "function") updateOnline(done);   // online-ui.js: Download my shop
 }
 
 // The "Next" button: on phones the preview is a separate tab, so open it first.

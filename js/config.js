@@ -516,6 +516,7 @@ const ShopConfig = {
       lookKept: false,                // true once the seller taps "Keep this look"
       sellWhat: "",                   // "Others" shops: what they sell, in their words
       customFields: ["", "", ""],     // "Others" shops: names of their own product details
+      sheetUrl: "",                   // optional Google Sheet with products and prices (sheet.js)
       products: []
     };
   },

@@ -283,11 +283,11 @@ a.btn { display: inline-flex; align-items: center; gap: .45rem; text-decoration:
 
 /* Fields */
 label, .label-like { display: block; margin: 1rem 0 .35rem; font-size: .85rem; font-weight: 600; }
-input[type=text], input[type=tel], input[type=number], select, textarea {
+input[type=text], input[type=url], input[type=tel], input[type=number], select, textarea {
   width: 100%; padding: .7rem .8rem; border: 1px solid var(--line-strong); border-radius: 10px; font: inherit; background: #fff; color: var(--ink);
   transition: border-color .15s, box-shadow .15s; }
-input[type=text]:hover, input[type=tel]:hover, input[type=number]:hover, select:hover, textarea:hover { border-color: #a9a395; }
-input[type=text]:focus, input[type=tel]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px rgba(47,125,87,.15); }
+input[type=text]:hover, input[type=url]:hover, input[type=tel]:hover, input[type=number]:hover, select:hover, textarea:hover { border-color: #a9a395; }
+input[type=text]:focus, input[type=url]:focus, input[type=tel]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px rgba(47,125,87,.15); }
 select { appearance: none; -webkit-appearance: none; padding-right: 2.3rem; cursor: pointer;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231b1b1b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .9rem center; }
 textarea { min-height: 5rem; resize: vertical; line-height: 1.5; }
@@ -714,7 +714,7 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
   body:not(.full-shop):not(.device-laptop) #shop-root .sheet-body { padding-bottom: 5.5rem; }
   .btn { min-height: 44px; }
   .section-list button { width: 2.8rem; height: 2.8rem; }
-  input[type=text], input[type=tel], input[type=number], select, textarea { font-size: 16px; }
+  input[type=text], input[type=url], input[type=tel], input[type=number], select, textarea { font-size: 16px; }
 }
 
 @media (max-width: 620px) {
@@ -826,3 +826,24 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
 #start-over .hold-text { position: relative; }
 #start-over.holding, #start-over.holding:hover { background: #fff; color: var(--danger); border-color: var(--danger); }
 #start-over.letgo .hold-fill { transition: transform .25s var(--ease-out, ease-out); }
+
+/* ---- Put your shop online (step 9): Download my shop, Google Sheet, hosting steps ---- */
+.dl-jump { display: none; width: 100%; justify-content: center; border-radius: 999px; margin-top: .5rem; background: var(--lime); color: var(--ink); border-color: var(--lime); }
+.b-progress .dl-jump { display: none; }
+.all-done .b-progress .dl-jump { display: inline-flex; }
+.all-done .dl-jump:hover { background: #fff; border-color: #fff; }
+.dl-wait { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 10px; background: var(--page); border: 1px dashed var(--line-strong); font-size: .9rem; color: var(--muted); }
+.dl-wait[hidden] { display: none; }
+.sheet-box { margin: 0 0 1.2rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sheet-box summary { cursor: pointer; font-weight: 600; font-size: .95rem; }
+.sheet-box summary .opt-word { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.sheet-steps li:first-child .btn { vertical-align: top; }
+.sheet-steps, .go-steps { margin: .6rem 0 1rem; padding-left: 1.3rem; display: grid; gap: .45rem; font-size: .92rem; }
+.sheet-steps a, .go-steps a, .go-online a { color: var(--green); font-weight: 600; }
+.dl-actions { margin-top: .2rem; }
+.dl-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.dl-btn.busy { opacity: .7; cursor: progress; }
+.go-online { margin-top: 1.2rem; padding: 1.1rem 1.2rem; border-radius: var(--radius); background: var(--mint); border: 1px solid var(--sage); outline: none; }
+.go-online:focus-visible { box-shadow: 0 0 0 3px var(--green); }
+.go-online h3 { margin: 0 0 .3rem; font-family: var(--serif); font-weight: 400; font-size: 1.35rem; }
+.go-online .hint { color: #34413a; }
