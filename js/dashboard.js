@@ -169,6 +169,17 @@ const ShopDashboard = (function () {
       </div>`);
   }
 
+  // ---------- download the data (CSV for Excel, Sheets, SQL or Python) ----------
+  function downloads() {
+    return section("csv", "Download your data", "real", "Real: your products and this device's clicks",
+      `<p class="dash-note">Open these in Excel or Google Sheets, or load them into SQL or Python. The products file has one row per product with its price, status, details and clicks. The activity file has one row per day.</p>
+      <div class="csv-row">
+        <button type="button" class="btn small" id="csv-products">Download products (CSV)</button>
+        <button type="button" class="btn ghost small" id="csv-activity">Download daily activity (CSV)</button>
+      </div>
+      <p class="hint" id="csv-msg" role="status" aria-live="polite"></p>`);
+  }
+
   function section(id, title, kind, tag, body) {
     return `<section class="dash-sec dash-${kind}" aria-labelledby="dash-h-${id}">
       <div class="dash-sec-head"><h2 id="dash-h-${id}">${esc(title)}</h2><span class="data-tag tag-${kind}">${esc(tag)}</span></div>${body}</section>`;
@@ -177,7 +188,13 @@ const ShopDashboard = (function () {
   // ---------- the screen ----------
   function draw() {
     $("dash-name").textContent = shop.name.trim() || "your shop";
-    $("dash-body").innerHTML = shopNow() + activity() + sample();
+    $("dash-body").innerHTML = shopNow() + activity() + downloads() + sample();
+    $("csv-products").addEventListener("click", () => {
+      $("csv-msg").textContent = "Downloaded " + ShopExport.products(shop) + ".";
+    });
+    $("csv-activity").addEventListener("click", () => {
+      $("csv-msg").textContent = "Downloaded " + ShopExport.activity(shop) + ".";
+    });
     $("stats-reset").addEventListener("click", () => {
       if (!confirm("Reset the activity counts on this device?")) return;
       ShopStats.clear();

@@ -87,6 +87,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M22 Plain and honest design: "Open" product cards (no box, name and price on one line), quieter Modern look (normal-case section labels with a small mark per shop type, plain facts strip, no hover lift), a footer signed with the shop name and contact links, and a plain-words tip that flags tired words like "curated" or "premium" in the seller's own text. [Screenshots](docs/screenshots/plain-design/)
 - [x] M23 Polish pass over all 9 demo shops and the editor (phone and laptop): the ⋯ button no longer covers the cart bar or the Edit/Preview switch on phones, long shop names wrap instead of being cut off, tattoo flash cards stay centred on phones and inside the page on tablets, and a starter look with one font shows its name once. No new features. [Before and after](docs/screenshots/polish/)
 - [x] M24 New 30-second demo video showing the current product: 9 shop types with demo shops, suggested design and starter looks, the editor with live preview, Phone / Laptop preview, photo swipe, cart with WhatsApp checkout, the ⋯ corner menu and the seller dashboard. Made with the free HyperFrames command-line tool from real screenshots of the demo shops
+- [x] M25 Fixes and analyst upgrades: a link preview picture and title when the site is shared (LinkedIn, WhatsApp, X), a green tab icon that matches the brand, an **All shop types** button to leave a demo without deleting anything, a label for the logo upload (screen readers), readable text on Sold items and the footer, **Download your data** on the dashboard (products and daily activity as CSV), and an [SQL + Python analysis on sample data](analysis/) (funnel, traffic sources, product ranking, price bands)
 
 ## How the code is organised
 
@@ -101,6 +102,8 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/demo.js`: builds the made-up watch and tattoo demo shops and draws their pictures. `js/demo-more.js`: the other 7 demo shops.
 - `js/design-ui.js`: the Banner and layout part of the edit screen (choices come from `ShopConfig.DESIGN_CHOICES`).
 - `js/stats.js` and `js/dashboard.js`: counts buyer clicks in this browser and draws the seller dashboard.
+- `js/export-csv.js`: the dashboard's Download your data buttons (products and daily activity as CSV files).
+- `analysis/`: SQL and Python on sample data (see [analysis/README.md](analysis/README.md)).
 - `js/motion.js`: the start screen's movement. Runs only if the device does not ask for reduced motion.
 - `js/app.js`: connects the form, preview and saving.
 - `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen.
@@ -157,6 +160,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M10: Component libraries such as 21st.dev are written for React and Tailwind, but the useful part is the layout and the motion, which plain CSS can copy. Every animation is switched off for people who ask their device for reduced motion. A demo video can be made from HTML too (HyperFrames renders a web page to MP4), so it reuses the real screenshots.
 - M11: A pricing rule can live in the config as data (a starting price per size, a multiplier per body area, ink and detail level), so a new type gets a price guide without new code. Showing the working ("Large $450 x Ribs 1.3 ...") makes a suggested price easier to trust. Movement should add meaning, not hide content: with reduced motion asked for, the page shows the same content standing still.
 - M13: A shop feels "made for you" when the layout matches what is sold (a boutique for watches, a flash sheet for tattoos), and the differences can still live in config as data. Without a backend, a cart can still be useful: it turns into one clear message for the seller.
+- M25: A shared link shows a preview only if the page has Open Graph tags (`og:title`, `og:image` and so on), and the image needs a full web address. Data a seller types can become a formula when opened in a spreadsheet, so CSV cells that start with `=`, `+`, `-` or `@` get a leading `'`. Sample data must say it is sample data everywhere it appears.
 - M12: A long form feels lighter when it shows progress and the next step, and when each type starts with a good-looking default instead of a blank one. Words should follow the shop type ("Add a design" for tattoos, "Add a watch" for watches), which the config already knows, so no new if-statements were needed.
 
 ## Message button links (checked in the official docs)

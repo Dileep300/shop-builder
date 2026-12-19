@@ -49,6 +49,7 @@ const ShopStore = (function () {
     if (typeof raw.bannerText === "string") shop.bannerText = str(raw.bannerText, 80);
     if (typeof raw.aboutText === "string") shop.aboutText = str(raw.aboutText, 600);
     shop.lookKept = raw.lookKept === true;
+    shop.isDemo = raw.isDemo === true;   // a made-up demo shop, opened from a type tile
 
     if (Array.isArray(raw.faq)) {
       shop.faq = raw.faq.slice(0, MAX_FAQ)
