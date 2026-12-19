@@ -93,3 +93,8 @@ Each item: why, what must change, how hard.
 - **Limits:** Google guesses one type per column; a column that mixes numbers and words (Size: 8, 9, M) can come back with the minority values blank. The sheet must stay viewable by anyone with the link. New products from the sheet can only use a photo link, not an uploaded photo. Changes can take a few minutes to show.
 - **Must change (later):** Test with real sellers; if mixed columns bite, recommend File > Share > Publish to web (CSV), which `sheet.js` already accepts, or move to a real database with a seller login (items 1 and 2).
 - **Difficulty:** Easy (docs) to medium (database).
+
+## 19. Self-host the fonts
+- **Why:** The pages load fonts from Google Fonts, so Google sees each visitor's IP address. Some buyers (and EU privacy rules) prefer no third-party requests.
+- **Must change:** Download only the fonts in use (as `.woff2`, all are open licence), put them in `fonts/`, and point the CSS and the Content Security Policy at `'self'`. Also lets the downloaded shop work fully offline.
+- **Difficulty:** Easy to medium (many font choices).

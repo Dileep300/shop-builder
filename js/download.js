@@ -216,6 +216,34 @@ Good to know (checked December 2026):
   Deploys page in Netlify.
 - Your products and prices are in shop-data.js. The page code is in
   index.html, css/ and js/.
+- Keep the _headers file. Netlify reads it and sends extra safety rules
+  with your page (for example, other sites cannot show your shop inside
+  theirs to trick buyers).
+
+Stay safe:
+- Orders arrive as a normal WhatsApp or Instagram message, and a buyer
+  can change the text before sending. Always check the items and prices
+  against your own shop before you accept money or send anything.
+- Share your Google Sheet as "Anyone with the link" with Viewer access.
+  Never Editor: anyone with an edit link could change your prices.
+- Never send anyone your Netlify, Google or Instagram password or a
+  login code, even if the message looks like it comes from support.
+`;
+
+  // Safety rules Netlify sends with every file of the shop (Netlify reads a file
+  // named _headers in the uploaded folder). GitHub Pages and opening the file on a
+  // computer ignore it, so nothing breaks there.
+  //  - frame-ancestors / X-Frame-Options: no other site can show the shop inside
+  //    its own page (a trick called clickjacking).
+  //  - nosniff: browsers treat each file only as what it says it is.
+  //  - Referrer-Policy: other sites see only the shop's address, never the full page path.
+  //  - Permissions-Policy: the shop never asks for the camera, microphone or location.
+  const HEADERS_TEXT = `/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 `;
 
   // ---------- build ----------
@@ -236,6 +264,7 @@ Good to know (checked December 2026):
     zip.file("shop-data.js", dataFile(data));
     zip.file("index.html", pageHtml(data));
     zip.file("HOW-TO-PUT-ONLINE.txt", GUIDE_TEXT.replace(/\n/g, "\r\n"));
+    zip.file("_headers", HEADERS_TEXT);
 
     say("Making the zip…");
     const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });

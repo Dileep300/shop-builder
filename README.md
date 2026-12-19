@@ -91,6 +91,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M26 Small moments and an Others type: a **liquid heart** when a buyer saves an item, **press and hold** to Start over (no scary pop-up, and a quick tap never deletes), cart send buttons that **fill like a progress bar and show a tick**, a ⋯ menu that **grows out of the button** that opened it, and an **Others** shop type where sellers name their own product details. All movement is skipped when the device asks for reduced motion. Ideas from a "10 high-craft transitions" reel, built in plain CSS and JavaScript
 - [x] M27 Product list fix: the **Available / Sold** label no longer slides under the Mark sold / Edit / Delete buttons. When the list is narrow, or the seller uses bigger text, the buttons move to their own line under the photo, name and price, and long names show in full (up to two lines)
 - [x] M28 Download my shop: once the four main steps are done, the seller downloads a **zip of their finished shop** (buyer page only, no editor) and puts it online free with **Netlify Drop**; the editor shows the steps after the download. Products and prices sit in their own file (`shop-data.js`), photos are shrunk into real image files, and the only mention of this site is a small "Made with Shop Builder" line. Optional: link a **Google Sheet** so price changes and sold items show on the live shop **without uploading again**
+- [x] M29 Security and safety check: tested every seller and Google Sheet field with attack text (nothing got through), links that open a new tab now use `noopener noreferrer`, the downloaded shop gets a `_headers` file so Netlify blocks clickjacking and sniffing, and sellers get safety tips (check prices in order messages, share the sheet as Viewer only, never share login codes). Details in [SECURITY.md](SECURITY.md)
 
 ## How the code is organised
 
@@ -138,6 +139,8 @@ Write down where you got stuck. That list is the first thing to fix.
 
 ## Backups and safety
 
+See [SECURITY.md](SECURITY.md) for what protects buyers, sellers and the site, and how it was tested.
+
 - **Export backup** downloads a `.json` file with the whole shop (photos included). **Import backup** reads one back, after asking you to confirm.
 - Imported files are never trusted: every field is checked and cleaned (colours, fonts, photos, text lengths, number of products), and anything unknown is dropped.
 - The page has a content rule (CSP) so only its own scripts can run and only Google Fonts load from outside.
@@ -169,6 +172,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M26: An animation is only worth adding if it tells the user something: the heart says "saved", the progress button says "it worked", the hold says "this deletes". To find where a menu should grow from, measure the button that opened it, and remember that a scaled preview needs the numbers scaled back. Renaming a type on screen (General to Others) does not need a new saved key, so old shops keep working.
 - M27: A layout can look fine at normal text size and break when someone zooms or uses larger text. Measuring the breakpoint in `em` inside a container query makes the layout switch based on how much text fits, not on screen pixels.
 - M28: Keeping the data (products and prices) in a different file from the page code is what makes cheap updates possible: the page can read new prices from a Google Sheet while the photos and code stay put. A fallback matters: if the sheet cannot be read, buyers still see the last saved products instead of an empty page. Free hosting has limits (Netlify Free counts each upload), so the update path should avoid re-uploading.
+- M29: Security for a site with no server is mostly about one rule: never trust text that comes from outside (a seller, a backup file, a spreadsheet). Escape it before it goes into the page, check it field by field, and add a Content Security Policy so that even a mistake cannot run a script. Some protections (like blocking other sites from framing the page) need server headers, which GitHub Pages cannot set but Netlify can.
 - M12: A long form feels lighter when it shows progress and the next step, and when each type starts with a good-looking default instead of a blank one. Words should follow the shop type ("Add a design" for tattoos, "Add a watch" for watches), which the config already knows, so no new if-statements were needed.
 
 ## Message button links (checked in the official docs)

@@ -353,9 +353,9 @@ const ShopRender = (function () {
     const ig = ShopMessage.instagramUrl(shop);
     if (!wa && !ig) return "";
     let html = "";
-    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener">Message on WhatsApp</a>`;
+    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>`;
     if (ig) {
-      html += `<a class="mbtn" href="${esc(ig)}" target="_blank" rel="noopener">Message on Instagram</a>`;
+      html += `<a class="mbtn" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Message on Instagram</a>`;
       html += `<button type="button" class="mbtn alt" data-copy="${esc(msg)}">Copy message</button>`;
       html += `<p class="mnote">Instagram cannot pre-fill text. Copy the message, then paste it in the chat. On a computer, open Instagram on your phone.</p>`;
     }
@@ -401,9 +401,9 @@ const ShopRender = (function () {
     const wa = ShopMessage.whatsappUrl(shop, msg);
     const ig = ShopMessage.instagramUrl(shop);
     let html = "";
-    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener">${esc(w.send)} on WhatsApp</a>`;
+    if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${esc(w.send)} on WhatsApp</a>`;
     if (ig) html += `<button type="button" class="mbtn ${wa ? "alt" : ""}" data-copy="${esc(msg)}">Copy ${w.verb === "book" ? "request" : "order"} for Instagram</button>
-      <a class="mbtn alt" href="${esc(ig)}" target="_blank" rel="noopener">Open Instagram chat</a>
+      <a class="mbtn alt" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Open Instagram chat</a>
       <p class="mnote">Instagram cannot pre-fill text: copy first, then paste it in the chat.</p>`;
     if (!html) html = `<p class="mnote">The seller has not added WhatsApp or Instagram yet, so this cannot be sent.</p>`;
     return html;
@@ -523,8 +523,8 @@ const ShopRender = (function () {
     const wa = ShopMessage.whatsappUrl(shop, ShopMessage.text(shop, null));
     const ig = ShopMessage.instagramUrl(shop);
     const links = [
-      wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : "",
-      ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ""
+      wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : "",
+      ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : ""
     ].filter(Boolean).join("");
     return `<footer class="shop-foot">
       <div class="foot-sign"><p class="foot-name">${esc(nameOf(shop))}</p>
