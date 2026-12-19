@@ -35,7 +35,8 @@
       <span class="status" id="save-status" role="status" aria-live="polite"></span>
       <button class="btn small dash-btn" id="dash-btn" aria-pressed="false" hidden>Dashboard</button>
       <button class="btn outline" id="leave-demo" aria-label="All shop types" hidden><span aria-hidden="true">← All <span class="wide-only">shop </span>types</span></button>
-      <button class="btn outline" id="start-over" hidden>Start over</button>
+      <button class="btn outline" id="start-over" aria-describedby="start-over-help" hidden><span class="hold-fill" aria-hidden="true"></span><span class="hold-text">Start over</span></button>
+      <span class="sr-only" id="start-over-help">Press and hold to delete this shop and start again. Export a backup first if you want to keep it.</span>
     </div>
   </header>
 
@@ -144,6 +145,21 @@
               <label for="f-type">Shop type</label>
               <select id="f-type"></select>
             </div>
+          </div>
+
+          <div class="others-box" id="others-box" hidden>
+            <label for="f-sell-what">What do you sell?</label>
+            <input type="text" id="f-sell-what" data-path="sellWhat" maxlength="40" placeholder="For example: candles, plants or phone cases">
+            <p class="hint">Shown in small letters above your shop name.</p>
+            <fieldset class="own-details">
+              <legend>Details to ask for each product <span class="opt-word">(optional)</span></legend>
+              <p class="hint">Name up to 3. Each one becomes a box when you add a product, and buyers see it on the product.</p>
+              <div class="three">
+                <input type="text" id="f-detail-1" data-path="customFields.0" maxlength="24" placeholder="For example: Scent" aria-label="Detail 1">
+                <input type="text" id="f-detail-2" data-path="customFields.1" maxlength="24" placeholder="Size" aria-label="Detail 2">
+                <input type="text" id="f-detail-3" data-path="customFields.2" maxlength="24" placeholder="Burn time" aria-label="Detail 3">
+              </div>
+            </fieldset>
           </div>
 
           <label for="f-banner">Banner text</label>

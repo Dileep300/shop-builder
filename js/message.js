@@ -91,7 +91,7 @@ const ShopMessage = (function () {
   function bindCopy(root) {
     root.addEventListener("click", async e => {
       const btn = e.target.closest("[data-copy]");
-      if (!btn) return;
+      if (!btn || btn.closest("[data-send]")) return;   // cart buttons: buyer.js shows the progress
       const ok = await copyText(btn.dataset.copy);
       const old = btn.dataset.label || btn.textContent;
       btn.dataset.label = old;

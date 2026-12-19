@@ -29,10 +29,12 @@ const ShopExport = (function () {
   // so a tattoo shop gets style/size/placement and a watch shop gets brand/condition.
   function productsCsv(shop) {
     const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
-    const fields = cfg.fields || [];
+    const fields = ShopConfig.fieldsFor(shop);
+    // "Others" shops name their own details: use the name as the column ("detail_scent", not "c1").
+    const column = f => cfg.custom ? "detail_" + (f.label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || f.key) : f.key;
     const stats = ShopStats.load();
     const header = ["product_id", "name", "shop_type", "price", "status", "photo_count", "has_details"]
-      .concat(fields.map(f => f.key))
+      .concat(fields.map(column))
       .concat(ShopStats.KINDS.map(k => k + "_clicks"));
     const rows = shop.products.map(p => {
       const counts = stats.byProduct[p.id] || {};

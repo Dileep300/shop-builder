@@ -106,7 +106,9 @@ function typeWords() {
 }
 function fillTypeWords() {
   const w = typeWords();
-  $("b-eyebrow").textContent = "Step 2 · " + w.label + " shop";
+  $("b-eyebrow").textContent = "Step 2 · " + (w.cfg.custom ? "Your shop" : w.label + " shop");
+  // "Others" shops say what they sell and name their own product details.
+  $("others-box").hidden = !w.cfg.custom;
   $("product-add-text").textContent = "Add " + (/^[aeiou]/.test(w.item) ? "an " : "a ") + w.item;
   $("h-products").textContent = w.plural;
   $("rail-products").textContent = w.plural;
@@ -402,7 +404,7 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   const title = document.createElement("strong");
   title.textContent = cfg.label;
   const asks = document.createElement("span");
-  asks.textContent = cfg.fields.length
+  asks.textContent = cfg.tileText ? cfg.tileText : cfg.fields.length
     ? "Asks for " + cfg.fields.map(f => f.label.toLowerCase()).join(", ")
     : "Asks for a description";
   const go = document.createElement("span");
@@ -596,13 +598,66 @@ $("faq-add").addEventListener("click", () => {
   changed();
 });
 
-// Start over
-$("start-over").addEventListener("click", () => {
-  if (!confirm("Delete this shop and start again? Export a backup first if you want to keep it.")) return;
-  ShopStore.clearShop();
-  shop = null;
-  showChooser();
-});
+// Start over: press and hold (about 1.2 seconds) instead of a pop-up.
+// A red fill grows while you hold. Let go early and nothing is deleted.
+// Works with a mouse, a finger, and the keyboard (hold Space or Enter).
+(function holdToStartOver() {
+  const btn = $("start-over");
+  const text = btn.querySelector(".hold-text");
+  const HOLD_MS = 1200;
+  let start = 0, frame = 0, hintTimer = 0;
+
+  function setText(t) { text.textContent = t; }
+  function begin(e) {
+    if (frame) return;
+    if (e && e.type === "pointerdown") {
+      if (e.button !== 0) return;
+      btn.setPointerCapture(e.pointerId);
+    }
+    clearTimeout(hintTimer);
+    btn.classList.remove("letgo");
+    btn.classList.add("holding");
+    setText("Keep holding...");
+    start = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - start) / HOLD_MS);
+      btn.style.setProperty("--hold", k);
+      if (k >= 1) { frame = 0; finish(); return; }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+  function cancel() {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    const quick = performance.now() - start < 350;
+    btn.classList.remove("holding");
+    btn.classList.add("letgo");
+    btn.style.setProperty("--hold", 0);
+    // A quick tap explains what to do instead of deleting.
+    setText(quick ? "Hold to delete" : "Start over");
+    if (quick) hintTimer = setTimeout(() => setText("Start over"), 1800);
+  }
+  function finish() {
+    btn.classList.remove("holding");
+    btn.style.setProperty("--hold", 0);
+    setText("Start over");
+    ShopStore.clearShop();
+    shop = null;
+    showChooser();
+  }
+
+  btn.addEventListener("pointerdown", begin);
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, cancel));
+  btn.addEventListener("contextmenu", e => e.preventDefault());    // long press on a phone
+  btn.addEventListener("keydown", e => {
+    if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); begin(); }
+  });
+  btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") cancel(); });
+  btn.addEventListener("blur", cancel);
+  btn.addEventListener("click", e => e.preventDefault());           // a click alone never deletes
+})();
 
 // Leave a demo: back to the type tiles to start a shop or see another demo.
 // Demos are made-up, so this asks only if the visitor changed something.

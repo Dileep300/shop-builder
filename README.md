@@ -4,7 +4,7 @@
 
 A free website builder for small sellers on Instagram and TikTok who have no website.
 A seller picks a template for their product type (watches, clothing, shoes, tattoos, jewelry,
-beauty, handmade, home bakes or general), customizes it, and gets a shop page. Buyers message the seller to buy.
+beauty, handmade, home bakes or others), customizes it, and gets a shop page. Buyers message the seller to buy.
 
 | | |
 | --- | --- |
@@ -32,7 +32,7 @@ beauty, handmade, home bakes or general), customizes it, and gets a shop page. B
 
 ## What it does
 
-1. Pick a product type: watches, clothing, shoes, tattoos, jewelry, beauty, handmade, home bakes or general. Each type asks for different product details and has its own demo shop.
+1. Pick a product type: watches, clothing, shoes, tattoos, jewelry, beauty, handmade, home bakes or **others**. Each type asks for different product details and has its own demo shop. **Others** is for anything not in the list: the seller says what they sell and names up to 3 details of their own (for example Scent, Size, Burn time).
 2. Customize the shop: name, logo, colors, font, banner text, about text, FAQ and contact details.
 3. Turn page sections on or off and move them up or down with buttons.
 4. Add, edit and delete products, each with up to 5 photos (buyers swipe through them on the card), name, price, details and Available/Sold.
@@ -88,6 +88,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M23 Polish pass over all 9 demo shops and the editor (phone and laptop): the ⋯ button no longer covers the cart bar or the Edit/Preview switch on phones, long shop names wrap instead of being cut off, tattoo flash cards stay centred on phones and inside the page on tablets, and a starter look with one font shows its name once. No new features. [Before and after](docs/screenshots/polish/)
 - [x] M24 New 30-second demo video showing the current product: 9 shop types with demo shops, suggested design and starter looks, the editor with live preview, Phone / Laptop preview, photo swipe, cart with WhatsApp checkout, the ⋯ corner menu and the seller dashboard. Made with the free HyperFrames command-line tool from real screenshots of the demo shops
 - [x] M25 Fixes and analyst upgrades: a link preview picture and title when the site is shared (LinkedIn, WhatsApp, X), a green tab icon that matches the brand, an **All shop types** button to leave a demo without deleting anything, a label for the logo upload (screen readers), readable text on Sold items and the footer, **Download your data** on the dashboard (products and daily activity as CSV), and an [SQL + Python analysis on sample data](analysis/) (funnel, traffic sources, product ranking, price bands)
+- [x] M26 Small moments and an Others type: a **liquid heart** when a buyer saves an item, **press and hold** to Start over (no scary pop-up, and a quick tap never deletes), cart send buttons that **fill like a progress bar and show a tick**, a ⋯ menu that **grows out of the button** that opened it, and an **Others** shop type where sellers name their own product details. All movement is skipped when the device asks for reduced motion. Ideas from a "10 high-craft transitions" reel, built in plain CSS and JavaScript
 
 ## How the code is organised
 
@@ -152,7 +153,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M1: Keeping differences between product types in one config file means one template can serve all of them. Text typed by a seller must be escaped before going into the page.
 - M2: A form can update one plain data object as you type, and the preview just redraws from that object. Text colour must be chosen from the background colour or it can become unreadable.
 - M3: The page order is just the order of a list in the data. Moving a section means swapping two items, then redrawing. When a list of inputs is rebuilt on every keystroke you lose your cursor, so only rebuild on add or delete.
-- M4: A change that can fail (storage full) should be saved first and undone if it fails, so the seller never loses data. The big text box means "Description" for General and "Details" for the other types, set in the config.
+- M4: A change that can fail (storage full) should be saved first and undone if it fails, so the seller never loses data. The big text box means "Description" for General (now Others) and "Details" for the other types, set in the config.
 - M5: WhatsApp has an official link that pre-fills the message (`wa.me/<number>?text=...`). Instagram's official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web, so the page offers a Copy message button.
 - M6: Data that comes from outside (a backup file) must be checked field by field, even if you made the file yourself. A save that can fail should never lose the old data.
 - M7: Test on a real small phone width (320 px) and make tap targets big enough. Drawn images made by code avoid any photo licence worry.
@@ -161,6 +162,7 @@ Write down where you got stuck. That list is the first thing to fix.
 - M11: A pricing rule can live in the config as data (a starting price per size, a multiplier per body area, ink and detail level), so a new type gets a price guide without new code. Showing the working ("Large $450 x Ribs 1.3 ...") makes a suggested price easier to trust. Movement should add meaning, not hide content: with reduced motion asked for, the page shows the same content standing still.
 - M13: A shop feels "made for you" when the layout matches what is sold (a boutique for watches, a flash sheet for tattoos), and the differences can still live in config as data. Without a backend, a cart can still be useful: it turns into one clear message for the seller.
 - M25: A shared link shows a preview only if the page has Open Graph tags (`og:title`, `og:image` and so on), and the image needs a full web address. Data a seller types can become a formula when opened in a spreadsheet, so CSV cells that start with `=`, `+`, `-` or `@` get a leading `'`. Sample data must say it is sample data everywhere it appears.
+- M26: An animation is only worth adding if it tells the user something: the heart says "saved", the progress button says "it worked", the hold says "this deletes". To find where a menu should grow from, measure the button that opened it, and remember that a scaled preview needs the numbers scaled back. Renaming a type on screen (General to Others) does not need a new saved key, so old shops keep working.
 - M12: A long form feels lighter when it shows progress and the next step, and when each type starts with a good-looking default instead of a blank one. Words should follow the shop type ("Add a design" for tattoos, "Add a watch" for watches), which the config already knows, so no new if-statements were needed.
 
 ## Message button links (checked in the official docs)

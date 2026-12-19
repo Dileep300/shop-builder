@@ -405,6 +405,8 @@ const ShopDemoMore = (function () {
     shop.aboutText = "This is a made-up demo shop. " + d.about;
     shop.faq = d.faq.map(([q, a]) => ({ q, a }));
     shop.contact = { instagram: "", whatsapp: d.phone };
+    if (d.sellWhat) shop.sellWhat = d.sellWhat;           // "Others" shops only
+    if (d.customFields) shop.customFields = d.customFields;
     shop.products = d.items.map((it, i) => {
       const photos = twoPhotos(it.draw, it.art);
       return {
@@ -509,12 +511,15 @@ const ShopDemoMore = (function () {
       about: "Imagine a small shop that sells a mix of homeware and stationery through Instagram.",
       faq: [["How do I order?", "Add things to your cart and send the order by WhatsApp."], ["Do you restock?", "Most things, yes. Message me to be told when."]],
       phone: "15555550150",
+      // An "Others" shop names its own details.
+      sellWhat: "Home and desk goods",
+      customFields: ["Material", "Size", ""],
       items: [
-        { name: "Stripe mug", price: 12, draw: drawGoods, art: { kind: "mug", bg: "#eef3fb", color: "#f6f4ee", trim: "#1f6feb", alt: { trim: "#e4572e", bg: "#fbefeb" } }, details: "Holds 350 ml. Blue or red stripe." },
-        { name: "Canvas tote", price: 16, draw: drawGoods, art: { kind: "tote", bg: "#f2efe8", color: "#e8dcc4", trim: "#2b2b2b" }, details: "Heavy cotton with an inside pocket." },
-        { name: "Linen notebook", price: 9, draw: drawGoods, art: { kind: "notebook", bg: "#eef1ec", color: "#7d9b76", trim: "#e9c46a", word: "NOTES", zx: 280, zy: 250 }, details: "A5, 120 dotted pages." },
-        { name: "Little pothos plant", price: 14, draw: drawGoods, art: { kind: "plant", bg: "#eef4ee", color: "#d98c5f", zx: 300, zy: 220 }, details: "Easy-care plant in a terracotta pot." },
-        { name: "Desk mug, matte black", price: 13, sold: true, draw: drawGoods, art: { kind: "mug", bg: "#ecedef", color: "#2b2d31", trim: "#8a8f98" }, details: "Sold out." }
+        { name: "Stripe mug", price: 12, draw: drawGoods, art: { kind: "mug", bg: "#eef3fb", color: "#f6f4ee", trim: "#1f6feb", alt: { trim: "#e4572e", bg: "#fbefeb" } }, fields: { c1: "Stoneware", c2: "350 ml" }, details: "Holds 350 ml. Blue or red stripe." },
+        { name: "Canvas tote", price: 16, draw: drawGoods, art: { kind: "tote", bg: "#f2efe8", color: "#e8dcc4", trim: "#2b2b2b" }, fields: { c1: "Cotton canvas", c2: "38 x 42 cm" }, details: "Heavy cotton with an inside pocket." },
+        { name: "Linen notebook", price: 9, draw: drawGoods, art: { kind: "notebook", bg: "#eef1ec", color: "#7d9b76", trim: "#e9c46a", word: "NOTES", zx: 280, zy: 250 }, fields: { c1: "Linen cover", c2: "A5" }, details: "A5, 120 dotted pages." },
+        { name: "Little pothos plant", price: 14, draw: drawGoods, art: { kind: "plant", bg: "#eef4ee", color: "#d98c5f", zx: 300, zy: 220 }, fields: { c1: "Terracotta pot", c2: "12 cm pot" }, details: "Easy-care plant in a terracotta pot." },
+        { name: "Desk mug, matte black", price: 13, sold: true, draw: drawGoods, art: { kind: "mug", bg: "#ecedef", color: "#2b2d31", trim: "#8a8f98" }, fields: { c1: "Stoneware", c2: "300 ml" }, details: "Sold out." }
       ]
     })
   };

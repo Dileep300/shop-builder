@@ -8,7 +8,8 @@
 (function () {
   const $ = id => document.getElementById(id);
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const labels = Object.values(ShopConfig.PRODUCT_TYPES).map(t => t.label);
+  // "Others" is not a kind of product, so it stays out of the moving words.
+  const labels = Object.values(ShopConfig.PRODUCT_TYPES).filter(t => !t.custom).map(t => t.label);
 
   // ---- moving strip of shop types (filled in either way; CSS stops it if motion is off) ----
   const track = $("marquee");
@@ -33,7 +34,7 @@
   // ---- headline word that changes every 2.2 seconds ----
   const word = $("rot-word");
   if (word) {
-    const list = labels.filter(l => l !== "General").map(l => l.toLowerCase()).concat(["what you sell"]);
+    const list = labels.map(l => l.toLowerCase()).concat(["what you sell"]);
     // Screen readers hear the full sentence once, not a word that keeps changing.
     const h1 = word.closest("h1");
     h1.setAttribute("aria-label", "A simple shop page for what you sell");
