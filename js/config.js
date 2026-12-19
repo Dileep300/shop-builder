@@ -28,6 +28,9 @@ const ShopConfig = {
       faqIdeas: ["Are the watches authentic?", "Do you service them before selling?", "Do you ship, and how long does it take?", "Can I return a watch?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your watches. For example: how long you have collected, and what you check before you sell.",
       itemName: "watch",              // one product, in the editor ("Add a watch")
+      // Extra items the seller can sell beside the main products (straps, care kits, gift wrap...).
+      // "ideas" are one-tap name suggestions in the editor; the seller can type anything.
+      extras: { heading: "Straps and care", kicker: "Add-ons for your watch", ideas: ["Leather strap", "Steel bracelet", "Watch cleaning kit", "Watch box", "Strap change tool", "Battery replacement"] },
       theme: { colors: { primary: "#1f3a34", background: "#faf7f2", text: "#232323" }, font: "Playfair Display", headFont: "Playfair Display" },
       fields: [
         { key: "brand", label: "Brand", input: "text" },
@@ -57,6 +60,7 @@ const ShopConfig = {
       faqIdeas: ["Are the clothes washed?", "How do I know my size?", "Do you ship, and how much is it?", "Can I return or swap?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and where your clothes come from. For example: thrifted, pre-loved or made by you, and how you pick them.",
       itemName: "item",
+      extras: { heading: "Finish the look", kicker: "Add-ons", ideas: ["Belt", "Scarf", "Tote bag", "Fabric shaver", "Gift wrap"] },
       theme: { colors: { primary: "#7a4b8c", background: "#fbf8fb", text: "#231f26" }, font: "Poppins", headFont: "Bricolage Grotesque" },
       fields: [
         { key: "size", label: "Size", input: "select",
@@ -86,6 +90,7 @@ const ShopConfig = {
       faqIdeas: ["Are the shoes real?", "Are they cleaned before you sell them?", "Do you ship, and how fast?", "Can I try them on before I pay?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you find your pairs. For example: what you check, and how you clean them.",
       itemName: "pair",
+      extras: { heading: "Shoe care", kicker: "Keep them clean", ideas: ["Shoe cleaning kit", "Spare laces", "Insoles", "Protector spray", "Shoe bag"] },
       theme: { colors: { primary: "#1d4e89", background: "#f7f9fc", text: "#1a1f29" }, font: "Montserrat", headFont: "Archivo Black" },
       fields: [
         { key: "size", label: "Size (US)", input: "number" },
@@ -117,6 +122,7 @@ const ShopConfig = {
       faqIdeas: ["How is the price set?", "Do you take a deposit?", "Can you change a design for me?", "How should I prepare and look after it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are as an artist. For example: your style, how long you have tattooed, and where your studio is.",
       itemName: "design",
+      extras: { heading: "Aftercare and extras", kicker: "Add to your booking", ideas: ["Aftercare balm", "Healing film", "Gift voucher", "Signed flash print", "Touch-up session"] },
       theme: { colors: { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" }, font: "Space Mono", headFont: "DM Serif Display" },
       productsHeading: "Designs",    // what the shop page calls this type's products
       fields: [
@@ -167,6 +173,7 @@ const ShopConfig = {
       faqIdeas: ["What is it made of?", "Will it tarnish or turn my skin green?", "Do you gift wrap?", "How long does shipping take?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how your pieces are made or chosen. For example: the metals you use and why.",
       itemName: "piece",
+      extras: { heading: "Care and gifting", kicker: "Add-ons", ideas: ["Gift box", "Polishing cloth", "Chain extender", "Travel pouch", "Gift wrap"] },
       productsHeading: "Jewelry",
       theme: { colors: { primary: "#3d2f4f", background: "#fbf8f4", text: "#231d29" }, font: "Lora", headFont: "Instrument Serif" },
       fields: [
@@ -199,6 +206,7 @@ const ShopConfig = {
       faqIdeas: ["Is it safe for sensitive skin?", "How long does it last after opening?", "Are the products sealed and new?", "How fast do you ship?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and why you sell these products. For example: your skin story, or how you test what you sell.",
       itemName: "product",
+      extras: { heading: "Tools and extras", kicker: "Add-ons", ideas: ["Face roller", "Reusable cotton pads", "Travel minis", "Makeup bag", "Gift box"] },
       theme: { colors: { primary: "#b04a6a", background: "#fff7f8", text: "#2b1d22" }, font: "Poppins", headFont: "Fraunces" },
       fields: [
         { key: "category", label: "Category", input: "select",
@@ -231,6 +239,7 @@ const ShopConfig = {
       faqIdeas: ["Is every piece the same?", "How long does made to order take?", "How do I look after it?", "Do you ship, and is it packed safely?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and how you make your pieces. For example: your materials, your workshop, and how long one piece takes.",
       itemName: "piece",
+      extras: { heading: "Little extras", kicker: "Add-ons", ideas: ["Gift wrap", "Greeting card", "Care kit", "Matching coaster", "Gift box"] },
       productsHeading: "Pieces",
       theme: { colors: { primary: "#b4532a", background: "#fdf6ef", text: "#2a1d16" }, font: "Lora", headFont: "Fraunces" },
       fields: [
@@ -264,6 +273,7 @@ const ShopConfig = {
       faqIdeas: ["How far ahead should I order?", "Do you deliver, or is it pick-up?", "Can you make it eggless, vegan or nut-free?", "How should I store it?"],     // questions a new shop starts with; the answers are left for the seller
       aboutHint: "Who you are and what you bake. For example: your kitchen, your favourite recipe, and what makes your bakes different.",
       itemName: "bake",
+      extras: { heading: "Add to your order", kicker: "Party extras", ideas: ["Birthday candles", "Cake topper", "Message plaque", "Gift box", "Extra cupcakes"] },
       productsHeading: "Bakes",
       theme: { colors: { primary: "#8a4b2c", background: "#fff9f0", text: "#2b2018" }, font: "Poppins", headFont: "Fraunces" },
       fields: [
@@ -305,6 +315,7 @@ const ShopConfig = {
       aboutHint: "Who you are and what you sell. Two or three sentences is plenty.",
       tileText: "Anything not listed here. You choose the details to ask for",
       itemName: "product",
+      extras: { heading: "Extras", kicker: "Add-ons", ideas: ["Gift wrap", "Greeting card", "Gift box"] },
       fields: [],
       detailsLabel: "Description",   // the big text box is this type's description
       defaultBanner: "Small shop, big finds",
@@ -529,6 +540,19 @@ const ShopConfig = {
     const design = Object.assign(ShopConfig.designFor(type), l.design);
     return { name: l.name, note: l.note, colors: Object.assign({}, l.colors), font: l.font, headFont: l.headFont, design };
   },
+
+  // ---- Extra items ----
+  // A product with extra: true is an "extra item": something related the seller also
+  // sells (a strap for a watch shop, aftercare balm for a tattoo studio). Extras have a
+  // name, price, photos, a short note and a status, but none of the type's details.
+  // They live in shop.products like everything else, so the cart, the Google Sheet and
+  // the download all work the same; the page just shows them in their own row.
+  extrasFor(type) {
+    const t = ShopConfig.PRODUCT_TYPES[type];
+    return Object.assign({ heading: "Extras", kicker: "Add-ons", ideas: [] }, t && t.extras);
+  },
+  mainItems(shop) { return shop.products.filter(p => !p.extra); },
+  extraItems(shop) { return shop.products.filter(p => p.extra); },
 
   // The name to show while the seller has not typed one yet.
   displayName(shop) { return (shop.name || "").trim() || "Your shop name"; },

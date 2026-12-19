@@ -234,6 +234,21 @@
               <button class="btn ghost" id="pe-cancel">Cancel</button>
             </div>
           </div>
+
+          <!-- Extra items: related things the seller also sells (straps, care kits, gift wrap).
+               products-ui.js fills the list and the idea chips; the editor above moves here
+               while an extra item is being edited. -->
+          <div class="extras-box" id="extras-box">
+            <div class="extras-head">
+              <h3 id="h-extras">Extra items <span class="opt-word">(optional)</span></h3>
+              <p class="hint" id="extras-hint">Other things you sell that go with your products. Buyers see them in their own row and can add them to the same order.</p>
+            </div>
+            <div class="idea-chips" id="extra-ideas" role="group" aria-labelledby="extra-ideas-label">
+              <span class="idea-label" id="extra-ideas-label">Ideas:</span>
+            </div>
+            <div id="extra-list"></div>
+            <button class="btn add-btn light" id="extra-add"><span aria-hidden="true">+</span> Add an extra item</button>
+          </div>
         </section>
 
         <section class="group" id="g-look" aria-labelledby="h-look">
@@ -413,7 +428,7 @@
               <button type="button" class="btn ghost small" id="sheet-remove" hidden>Remove link</button>
             </div>
             <p class="hint" id="sheet-msg" role="status" aria-live="polite"></p>
-            <p class="hint">In the sheet: keep the <b>id</b> column as it is (it matches each row to its photos). Delete a row to remove a product. A new row with an empty id is a new product; paste a photo link (https://…) in <b>photo link</b> if it has one. Write <b>sold</b> in <b>status</b> when something sells.</p>
+            <p class="hint">In the sheet: keep the <b>id</b> column as it is (it matches each row to its photos). Delete a row to remove a product. A new row with an empty id is a new product; paste a photo link (https://…) in <b>photo link</b> if it has one. Write <b>sold</b> in <b>status</b> when something sells. Write <b>yes</b> in <b>extra item</b> for extras like straps or care kits, so they show in their own row.</p>
           </details>
 
           <div class="editor-actions dl-actions">
@@ -503,6 +518,7 @@
   <script src="js/backup-ui.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/demo-more.js"></script>
+  <script src="js/demo-extras.js"></script>
   <script src="js/app.js"></script>
   <script src="js/step-saves.js"></script>
   <script src="js/motion.js"></script>

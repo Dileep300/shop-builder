@@ -44,18 +44,19 @@ const ShopDashboard = (function () {
 
   // What the seller is looking at. Kept while the dashboard is open and between visits,
   // and cleared when a different shop is loaded.
-  const state = { tab: "overview", range: 14, q: "", status: "all", field: null, ids: null, sort: { key: "name", dir: 1 } };
+  // kind: null (everything), "main" (main products) or "extra" (extra items like straps or care kits).
+  const state = { tab: "overview", range: 14, q: "", status: "all", kind: null, field: null, ids: null, sort: { key: "name", dir: 1 } };
   let forShop = null;             // the shop object the filters belong to
   let checklistIds = {};          // "nophoto" -> [product ids], filled by the overview
 
   // ---------- small building blocks ----------
   // A number box. `num` (optional) lets the number count up when the dashboard opens.
-  // `show` (optional) makes the box a button that opens the Products tab filtered.
+  // `show` (optional, { status, kind }) makes the box a button that opens the Products tab filtered.
   function tile(label, value, note, num, show) {
     const count = num ? ` data-count="${num.value}" data-fmt="${num.fmt || "int"}"` : "";
     const inner = `<span class="stat-label">${esc(label)}</span><strong${count}>${esc(value)}</strong>${note ? `<small>${esc(note)}</small>` : ""}`;
     if (!show) return `<div class="stat">${inner}</div>`;
-    return `<button type="button" class="stat stat-btn" data-show-status="${esc(show)}" aria-label="${esc(label + ": " + value + ". Show these products")}">${inner}<span class="stat-go" aria-hidden="true">→</span></button>`;
+    return `<button type="button" class="stat stat-btn" data-show-status="${esc(show.status || "all")}" data-show-kind="${esc(show.kind || "")}" aria-label="${esc(label + ": " + value + ". Show these products")}">${inner}<span class="stat-go" aria-hidden="true">→</span></button>`;
   }
 
   // Horizontal bars, one colour, each row labelled with its value (no legend needed).
@@ -121,7 +122,9 @@ const ShopDashboard = (function () {
 
   // ---------- 1. Overview (real) ----------
   function overview() {
-    const items = shop.products;
+    // Main products. Extra items (straps, care kits...) get their own tile.
+    const items = ShopConfig.mainItems(shop);
+    const extras = ShopConfig.extraItems(shop);
     const avail = items.filter(p => p.status !== "sold");
     const sold = items.filter(p => p.status === "sold");
     const sum = list => list.reduce((s, p) => s + Number(p.price || 0), 0);
@@ -130,9 +133,12 @@ const ShopDashboard = (function () {
     const avg = items.length ? sum(items) / items.length : 0;
 
     const tiles = [
-      tile("Listed", items.length, word, { value: items.length }, "all"),
-      tile("Available", avail.length, "ready to sell", { value: avail.length }, "available"),
-      tile("Sold", sold.length, pct(sold.length, items.length) + " of everything listed", { value: sold.length }, "sold"),
+      tile("Listed", items.length, word, { value: items.length }, { kind: "main" }),
+      tile("Extra items", extras.length, extras.filter(p => p.status !== "sold").length + " in stock", { value: extras.length }, { kind: "extra" }),
+      tile("Available", avail.length, "ready to sell", { value: avail.length }, { status: "available", kind: "main" }),
+      tile("Sold", sold.length, pct(sold.length, items.length) + " of everything listed", { value: sold.length }, { status: "sold", kind: "main" })
+    ].join("");
+    const money3 = [
       tile("Value available", money(sum(avail)), "if everything sells at its price", { value: sum(avail), fmt: "money" }),
       tile("Value sold", money(sum(sold)), "at listed prices", { value: sum(sold), fmt: "money" }),
       tile("Average price", items.length ? money(avg) : "-", "", items.length ? { value: avg, fmt: "money" } : null)
@@ -175,7 +181,8 @@ const ShopDashboard = (function () {
 
     return section("now", "Your shop right now", "real", "Real: worked out from your products",
       `<p class="dash-note">Tap a number or a bar to see those products in the Products tab.</p>
-      <div class="stats">${tiles}</div>
+      <div class="stats four">${tiles}</div>
+      <div class="stats three">${money3}</div>
       <div class="dash-two">${groups}<div class="chart"><p class="figcap">Listing checklist <span class="cap-hint">${todo ? todo + " to fix" : "all done"}</span></p>${checklist}</div></div>`);
   }
 
@@ -192,6 +199,8 @@ const ShopDashboard = (function () {
     const p = r.p;
     if (state.status === "available" && p.status === "sold") return false;
     if (state.status === "sold" && p.status !== "sold") return false;
+    if (state.kind === "main" && p.extra) return false;
+    if (state.kind === "extra" && !p.extra) return false;
     if (state.field && ((p.fields && p.fields[state.field.key]) || "") !== state.field.value) return false;
     if (state.ids && !state.ids.list.includes(p.id)) return false;
     const q = state.q.trim().toLowerCase();
@@ -236,10 +245,11 @@ const ShopDashboard = (function () {
     const seg = `<div class="dseg" role="group" aria-label="Show">${[["all", "All"], ["available", "Available"], ["sold", "Sold"]].map(([v, l]) =>
       `<button type="button" data-status="${v}" aria-pressed="${state.status === v}">${l} <span class="dseg-n">${count(v)}</span></button>`).join("")}</div>`;
     const chips = [];
+    if (state.kind) chips.push(`<button type="button" class="filter-chip" data-clear="kind" aria-label="Remove filter ${state.kind === "extra" ? "Extra items" : "Main products"}">${state.kind === "extra" ? "Extra items" : "Main products"} <span aria-hidden="true">×</span></button>`);
     if (state.field) chips.push(`<button type="button" class="filter-chip" data-clear="field" aria-label="Remove filter ${esc(state.field.label)}">${esc(state.field.label)} <span aria-hidden="true">×</span></button>`);
     if (state.ids) chips.push(`<button type="button" class="filter-chip" data-clear="ids" aria-label="Remove filter ${esc(state.ids.label)}">${esc(state.ids.label)} <span aria-hidden="true">×</span></button>`);
     const rows = sorted(all.filter(r => matches(r, fields)));
-    const filtered = state.q.trim() || state.field || state.ids || state.status !== "all";
+    const filtered = state.q.trim() || state.kind || state.field || state.ids || state.status !== "all";
     const summary = `<p class="prod-count" id="prod-count">${rows.length === all.length ? "Showing all " + all.length : "Showing " + rows.length + " of " + all.length}${filtered ? ' <button type="button" class="link-btn" data-clear="all">Clear filters</button>' : ""}</p>`;
 
     let body;
@@ -267,14 +277,15 @@ const ShopDashboard = (function () {
     const body = rows.map(r => {
       const p = r.p;
       const sold = p.status === "sold";
+      const words = p.extra ? ["In stock", "Sold out"] : ["Available", "Sold"];
       const pic = (Array.isArray(p.photos) && p.photos[0]) || p.photo || "";
       const detail = fields.map(f => p.fields && p.fields[f.key]).filter(Boolean).slice(0, 3).join(" · ");
       return `<tr class="${sold ? "is-sold" : ""}">
-        <td class="c-name"><div class="t-prod"><span class="t-thumb">${pic ? `<img src="${esc(pic)}" alt="">` : ""}</span><span class="t-name"><b>${esc(p.name)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span></div></td>
+        <td class="c-name"><div class="t-prod"><span class="t-thumb">${pic ? `<img src="${esc(pic)}" alt="">` : ""}</span><span class="t-name"><b>${esc(p.name)}${p.extra ? ' <span class="t-extra">Extra</span>' : ""}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span></div></td>
         <td class="c-price" data-label="Price"><span class="t-money"><span aria-hidden="true">${esc(ShopConfig.CURRENCY)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-set-price="${r.i}" data-key="price-${esc(p.id)}"
           value="${esc(Number(p.price) || 0)}" aria-label="Price of ${esc(p.name)}"></span></td>
         <td class="c-status" data-label="Status"><button type="button" class="status-btn ${sold ? "sold" : "avail"}" data-toggle="${r.i}" data-key="status-${esc(p.id)}"
-          aria-label="${esc(p.name)} is ${sold ? "sold" : "available"}. Mark as ${sold ? "available" : "sold"}">${sold ? "Sold" : "Available"}</button></td>
+          aria-label="${esc(p.name)} is ${esc(words[sold ? 1 : 0].toLowerCase())}. Mark as ${esc(words[sold ? 0 : 1].toLowerCase())}">${sold ? words[1] : words[0]}</button></td>
         <td class="c-num" data-label="Views">${r.views}</td>
         <td class="c-num" data-label="In cart">${r.carts}</td>
         <td class="c-num" data-label="Saved">${r.saves}</td>
@@ -396,6 +407,7 @@ const ShopDashboard = (function () {
   function showProducts(filter) {
     state.q = "";
     state.status = filter.status || "all";
+    state.kind = filter.kind || null;
     state.field = filter.field || null;
     state.ids = filter.ids || null;
     state.tab = "products";
@@ -476,8 +488,8 @@ const ShopDashboard = (function () {
     const p = shop.products[i];
     if (!p) return;
     const sold = p.status === "sold";
-    changeProducts(() => { p.status = sold ? "available" : "sold"; },
-      `"${p.name}" is now ${sold ? "available" : "sold"}.`);
+    const now = p.extra ? (sold ? "in stock" : "sold out") : (sold ? "available" : "sold");
+    changeProducts(() => { p.status = sold ? "available" : "sold"; }, `"${p.name}" is now ${now}.`);
   }
 
   function setPrice(input) {
@@ -520,7 +532,7 @@ const ShopDashboard = (function () {
     if (on && ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
     if (on && forShop !== shop) {
       forShop = shop;
-      state.q = ""; state.status = "all"; state.field = null; state.ids = null;
+      state.q = ""; state.status = "all"; state.kind = null; state.field = null; state.ids = null;
     }
     $("dashboard").hidden = !on;
     $("builder").hidden = on;
@@ -540,11 +552,11 @@ const ShopDashboard = (function () {
       const tab = t.closest("[data-tab]");
       if (tab) { showTab(tab.dataset.tab, false); return; }
       const st = t.closest("[data-show-status]");
-      if (st) { showProducts({ status: st.dataset.showStatus }); return; }
+      if (st) { showProducts({ status: st.dataset.showStatus, kind: st.dataset.showKind || null }); return; }
       const bar = t.closest("[data-show-field]");
       if (bar) {
         const f = ShopConfig.fieldsFor(shop).find(x => x.key === bar.dataset.showField);
-        showProducts({ field: { key: bar.dataset.showField, value: bar.dataset.showValue, label: (f ? f.label + ": " : "") + bar.dataset.showLabel } });
+        showProducts({ kind: "main", field: { key: bar.dataset.showField, value: bar.dataset.showValue, label: (f ? f.label + ": " : "") + bar.dataset.showLabel } });
         return;
       }
       const list = t.closest("[data-show-list]");
@@ -558,6 +570,7 @@ const ShopDashboard = (function () {
       const cl = t.closest("[data-clear]");
       if (cl) {
         const what = cl.dataset.clear;
+        if (what === "kind" || what === "all") state.kind = null;
         if (what === "field" || what === "all") state.field = null;
         if (what === "ids" || what === "all") state.ids = null;
         if (what === "all") { state.status = "all"; state.q = ""; $("prod-search").value = ""; }

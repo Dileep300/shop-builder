@@ -342,7 +342,26 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .font-card:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---- Products: list, empty state, editor ---- */
-#product-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; container-type: inline-size; }
+#product-list, #extra-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; container-type: inline-size; }
+#extra-list:empty { display: none; }
+
+/* Extra items: a softer box under the main products (straps, care kits, gift wrap...) */
+.extras-box { margin-top: 1.6rem; padding: 1.1rem 1rem 1rem; border-radius: 16px; background: #fbfaf7; border: 1px solid var(--line); }
+.extras-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.extras-head h3 .opt-word { font-family: inherit; font-size: .8rem; color: var(--muted); font-weight: 400; }
+.extras-head .hint { margin: .3rem 0 .8rem; }
+.idea-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .9rem; }
+.idea-chips[hidden] { display: none; }
+.idea-label { font-size: .8rem; color: var(--muted); margin-right: .1rem; }
+.idea-chip { font: inherit; font-size: .82rem; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: .4rem .75rem; min-height: 36px; cursor: pointer;
+  transition: background .15s, border-color .15s; }
+.idea-chip:hover { background: var(--mint); border-color: var(--green); }
+.idea-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.idea-chip:disabled { opacity: .45; cursor: default; background: #fff; border-color: var(--line-strong); }
+.extras-box .add-btn.light { border: 1.5px dashed var(--line-strong); background: #fff; }
+.extras-box .add-btn.light:hover { border-color: var(--green); background: var(--mint); }
+.extras-box .editor { margin-top: .8rem; }
+.prod-row.is-extra .prod-thumb { width: 48px; height: 48px; justify-self: center; }
 .empty { text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 1.6rem 1rem 1.3rem; background: #fbfaf7; }
 .empty strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; }
 .empty p { margin: .25rem auto 0; font-size: .88rem; color: var(--muted); max-width: 300px; }
@@ -602,6 +621,7 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
 .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
 .stats.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .6rem; }
 .stat { border: 1px solid var(--line); border-radius: 14px; padding: .8rem .9rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; background: #fbfaf7; }
 .stat-label { font-size: .78rem; color: var(--muted); font-weight: 500; }
 .stat strong { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -652,7 +672,7 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
 }
 @media (max-width: 860px) {
   .stats, .stats.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.four, .stats.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-two { grid-template-columns: 1fr; }
   .dash-sec { padding: 1.1rem 1rem 1.2rem; border-radius: 16px; }
   .stat strong { font-size: 1.5rem; }
@@ -960,6 +980,7 @@ input[type=search]:focus { outline: none; border-color: var(--focus); box-shadow
 .t-name { display: flex; flex-direction: column; min-width: 0; }
 .t-name b { font-weight: 600; overflow-wrap: anywhere; }
 .t-name small { color: var(--muted); font-size: .76rem; }
+.t-extra { display: inline-block; margin-left: .3rem; font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--lilac); color: #3d2a52; border-radius: 999px; padding: .05rem .45rem; vertical-align: .1em; }
 .prod-table tr.is-sold .t-thumb { opacity: .55; }
 .c-num { font-variant-numeric: tabular-nums; }
 .t-money { position: relative; display: inline-flex; align-items: center; }

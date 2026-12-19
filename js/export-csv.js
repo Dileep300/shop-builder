@@ -2,7 +2,7 @@
 // "Download your data" on the dashboard: two CSV files a seller (or an analyst)
 // can open in Excel, Google Sheets, or load into SQL or Python.
 //
-//  1. products CSV  - one row per product: price, status, photos, the type's
+//  1. products CSV  - one row per product: main or extra item, price, status, photos, the type's
 //     own fields (size, condition, style ...) and the clicks counted on this device.
 //  2. activity CSV  - one row per day: views, carts, saves, messages, shares
 //     counted on this device (see stats.js: this browser only, not real buyers yet).
@@ -33,13 +33,13 @@ const ShopExport = (function () {
     // "Others" shops name their own details: use the name as the column ("detail_scent", not "c1").
     const column = f => cfg.custom ? "detail_" + (f.label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || f.key) : f.key;
     const stats = ShopStats.load();
-    const header = ["product_id", "name", "shop_type", "price", "status", "photo_count", "has_details"]
+    const header = ["product_id", "name", "shop_type", "item_kind", "price", "status", "photo_count", "has_details"]
       .concat(fields.map(column))
       .concat(ShopStats.KINDS.map(k => k + "_clicks"));
     const rows = shop.products.map(p => {
       const counts = stats.byProduct[p.id] || {};
       const photos = Array.isArray(p.photos) ? p.photos.length : (p.photo ? 1 : 0);
-      return [p.id, p.name, shop.type, Number(p.price) || 0, p.status === "sold" ? "sold" : "available",
+      return [p.id, p.name, shop.type, p.extra ? "extra" : "main", Number(p.price) || 0, p.status === "sold" ? "sold" : "available",
         photos, (p.details || "").trim() ? "yes" : "no"]
         .concat(fields.map(f => (p.fields && p.fields[f.key]) || ""))
         .concat(ShopStats.KINDS.map(k => counts[k] || 0));

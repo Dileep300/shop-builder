@@ -111,6 +111,7 @@ const ShopStore = (function () {
         .map(ph => image(ph, MAX_PHOTO_CHARS)).filter(Boolean).slice(0, ShopConfig.MAX_PHOTOS);
       const fields = {};
       fieldKeys.forEach(k => { if (p.fields && typeof p.fields[k] === "string") fields[k] = str(p.fields[k], 60); });
+      const extra = p.extra === true;   // an extra item (strap, care kit...): no type details
       products.push({
         id: str(p.id, 40) || "p" + i,
         name: name,
@@ -119,7 +120,8 @@ const ShopStore = (function () {
         photos: photos,
         photo: photos[0] || "",      // the cover, kept so older code and backups still work
         details: str(p.details, 500),
-        fields: fields
+        fields: extra ? {} : fields,
+        extra: extra
       });
     });
     shop.products = products;

@@ -25,7 +25,8 @@
 const ShopSheet = (function () {
   const MAX_ROWS = 100;
   const TIMEOUT_MS = 6000;
-  const BASE_COLS = ["id", "name", "price", "status", "details", "photo link"];
+  // "extra item": "yes" marks an extra (strap, care kit...) shown in its own row on the page.
+  const BASE_COLS = ["id", "name", "price", "status", "details", "photo link", "extra item"];
 
   // Turn a link to a Google Sheet into an address that returns it as CSV.
   //  - "Publish to the web" link (.../spreadsheets/d/e/<id>/pub...): the published CSV.
@@ -80,8 +81,8 @@ const ShopSheet = (function () {
     const head = BASE_COLS.concat(fields.map(f => f.label));
     const lines = [head.map(csvCell).join(",")];
     shop.products.forEach(p => {
-      const row = [p.id, p.name, p.price, p.status === "sold" ? "sold" : "available", p.details || "", ""]
-        .concat(fields.map(f => (p.fields && p.fields[f.key]) || ""));
+      const row = [p.id, p.name, p.price, p.status === "sold" ? "sold" : "available", p.details || "", "", p.extra ? "yes" : ""]
+        .concat(fields.map(f => (!p.extra && p.fields && p.fields[f.key]) || ""));
       lines.push(row.map(csvCell).join(","));
     });
     return lines.join("\r\n") + "\r\n";
@@ -123,8 +124,11 @@ const ShopSheet = (function () {
       used[id] = true;
       const link = photoLink(get("photo link"));
       const photos = link ? [link] : (old ? old.photos || (old.photo ? [old.photo] : []) : []);
-      const f = Object.assign({}, old ? old.fields : {});
-      fields.forEach(fd => {
+      // Extra item: the "extra item" column says so (yes / y / extra); sheets made before
+      // that column existed keep what the product was.
+      const extra = col("extra item") >= 0 ? /^\s*(yes|y|extra|true|x)\s*$/i.test(get("extra item") || "") : !!(old && old.extra);
+      const f = extra ? {} : Object.assign({}, old ? old.fields : {});
+      if (!extra) fields.forEach(fd => {
         const c = head.indexOf(fd.label.toLowerCase());
         if (c >= 0) f[fd.key] = str(r[c], 60);
       });
@@ -136,7 +140,8 @@ const ShopSheet = (function () {
         photos: photos,
         photo: photos[0] || "",
         details: col("details") >= 0 ? str(get("details"), 500) : (old ? old.details : ""),
-        fields: f
+        fields: f,
+        extra: extra
       });
     });
     return out.length ? out : null;
