@@ -100,8 +100,9 @@ const ShopBuyer = (function () {
       const on = inCart(b.dataset.add);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + escText(w.added)
-        : escText(w.add);
+      const short = b.hasAttribute("data-short");     // small Add buttons on extra items
+      b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + escText(short ? "Added" : w.added)
+        : escText(short ? "Add" : w.add);
     });
     root.querySelectorAll("[data-wish]").forEach(b => {
       const on = isSaved(b.dataset.wish);
@@ -156,7 +157,7 @@ const ShopBuyer = (function () {
   function open(root, shop, overlay, from) {
     opener = from && from.closest("[data-open-cart]") ? "[data-open-cart]" :
       from && from.closest("[data-open-menu]") ? (from.matches(".fab, .menu-btn") ? ".fab, .menu-btn" : null) :
-      from && from.dataset.view ? '.card[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
+      from && from.dataset.view ? '[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
     ui.overlay = overlay;
     redrawLayer(root, shop);
     if (overlay.kind === "menu") growFrom(root, from);

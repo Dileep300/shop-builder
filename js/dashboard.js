@@ -54,7 +54,9 @@ const ShopDashboard = (function () {
 
   // ---------- 1. the shop right now (real) ----------
   function shopNow() {
-    const items = shop.products;
+    // Main products. Extra items (straps, care kits...) get their own tile below.
+    const items = ShopConfig.mainItems(shop);
+    const extras = ShopConfig.extraItems(shop);
     const avail = items.filter(p => p.status !== "sold");
     const sold = items.filter(p => p.status === "sold");
     const sum = list => list.reduce((s, p) => s + Number(p.price || 0), 0);
@@ -63,6 +65,7 @@ const ShopDashboard = (function () {
 
     const tiles = [
       tile("Listed", items.length, word),
+      tile("Extra items", extras.length, extras.filter(p => p.status !== "sold").length + " in stock"),
       tile("Available", avail.length, "ready to sell"),
       tile("Sold", sold.length, pct(sold.length, items.length) + " of everything listed"),
       tile("Value available", money(sum(avail)), "if everything sells at its price"),

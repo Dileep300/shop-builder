@@ -342,7 +342,26 @@ input[type=color] { width: 100%; height: 2.6rem; border: 1px solid var(--line-st
 .font-card:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---- Products: list, empty state, editor ---- */
-#product-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; container-type: inline-size; }
+#product-list, #extra-list { margin: .4rem 0 1rem; display: grid; gap: .6rem; container-type: inline-size; }
+#extra-list:empty { display: none; }
+
+/* Extra items: a softer box under the main products (straps, care kits, gift wrap...) */
+.extras-box { margin-top: 1.6rem; padding: 1.1rem 1rem 1rem; border-radius: 16px; background: #fbfaf7; border: 1px solid var(--line); }
+.extras-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; }
+.extras-head h3 .opt-word { font-family: inherit; font-size: .8rem; color: var(--muted); font-weight: 400; }
+.extras-head .hint { margin: .3rem 0 .8rem; }
+.idea-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .9rem; }
+.idea-chips[hidden] { display: none; }
+.idea-label { font-size: .8rem; color: var(--muted); margin-right: .1rem; }
+.idea-chip { font: inherit; font-size: .82rem; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 999px; padding: .4rem .75rem; min-height: 36px; cursor: pointer;
+  transition: background .15s, border-color .15s; }
+.idea-chip:hover { background: var(--mint); border-color: var(--green); }
+.idea-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.idea-chip:disabled { opacity: .45; cursor: default; background: #fff; border-color: var(--line-strong); }
+.extras-box .add-btn.light { border: 1.5px dashed var(--line-strong); background: #fff; }
+.extras-box .add-btn.light:hover { border-color: var(--green); background: var(--mint); }
+.extras-box .editor { margin-top: .8rem; }
+.prod-row.is-extra .prod-thumb { width: 48px; height: 48px; justify-self: center; }
 .empty { text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 1.6rem 1rem 1.3rem; background: #fbfaf7; }
 .empty strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; }
 .empty p { margin: .25rem auto 0; font-size: .88rem; color: var(--muted); max-width: 300px; }
