@@ -1,0 +1,7 @@
+product_id,name,brand,year,condition,price,status
+p1,Marlowe Field Watch,Marlowe,1968,Good,240,available
+p2,Kestrel Diver,Kestrel,1974,Good,320,available
+p3,Aldine Dress Watch,Aldine,1959,Like new,185,available
+p4,Norvik Chronograph,Norvik,1981,Fair,410,sold
+p5,Calder Pilot,Calder,1992,Good,150,available
+p6,Veyra Minimal,Veyra,2003,Like new,95,available

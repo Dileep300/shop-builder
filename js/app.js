@@ -36,7 +36,10 @@ function checkContact() {
   $("wa-error").hidden = !wa || !!ShopMessage.cleanWhatsapp(wa);
 }
 
+let demoTouched = false;   // has the visitor changed the demo shop they opened?
+
 function changed() {
+  if (shop.isDemo) demoTouched = true;
   checkContact();
   drawPreview();
   updateProgress();
@@ -53,6 +56,7 @@ function showChooser() {
   $("chooser").hidden = false;
   $("builder").hidden = true;
   $("start-over").hidden = true;
+  $("leave-demo").hidden = true;
   $("save-status").textContent = "";
   window.scrollTo(0, 0);
 }
@@ -60,7 +64,9 @@ function showChooser() {
 function showBuilder() {
   $("chooser").hidden = true;
   $("builder").hidden = false;
-  $("start-over").hidden = false;
+  // A demo shop gets a way back to the other types; the seller's own shop gets Start over.
+  $("start-over").hidden = !!shop.isDemo;
+  $("leave-demo").hidden = !shop.isDemo;
   fillForm();
   drawPreview();
   // Play the shop's entrance once when the builder opens (not on every keystroke).
@@ -425,7 +431,9 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   demo.onclick = () => {
     const made = demoFor(type);
     if (!made) return;
+    made.isDemo = true;
     shop = made;
+    demoTouched = false;
     saveNow();
     showBuilder();
   };
@@ -594,6 +602,19 @@ $("start-over").addEventListener("click", () => {
   ShopStore.clearShop();
   shop = null;
   showChooser();
+});
+
+// Leave a demo: back to the type tiles to start a shop or see another demo.
+// Demos are made-up, so this asks only if the visitor changed something.
+$("leave-demo").addEventListener("click", () => {
+  if (demoTouched && !confirm("Leave this demo? Your changes to it won't be kept.")) return;
+  ShopStore.clearShop();
+  shop = null;
+  if (typeof ShopStats !== "undefined") ShopStats.clear();   // the demo's click counts go too
+  $("dashboard").hidden = true;
+  showChooser();
+  const types = $("choose-title");
+  if (types) types.scrollIntoView();
 });
 
 // Phone screens: switch between Edit and Preview.
