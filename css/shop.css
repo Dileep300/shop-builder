@@ -953,3 +953,22 @@
   .shop .rv { opacity: 1 !important; transform: none !important; }
   .pd-photo .slide img { transition: none; }
 }
+
+/* ---- Delivery, payment and returns badges (optional seller lines) ---- */
+.info-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.info-badges li { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; padding: .3rem .7rem .3rem .55rem;
+  border-radius: 999px; font-size: .78rem; line-height: 1.3; border: 1px solid var(--line); background: var(--soft); text-align: left; }
+.info-badges li span { overflow-wrap: anywhere; }
+.info-badges b { font-weight: 700; }
+.info-badges svg { width: 16px; height: 16px; }
+.ib-hero { margin-top: 1rem; }
+.ib-hero li { border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: rgba(255,255,255,.1); color: var(--on-primary); }
+.banner.has-photo .ib-hero li { background: rgba(0,0,0,.3); border-color: rgba(255,255,255,.45); }
+.shop.align-left .ib-hero { justify-content: flex-start; }
+.ib-contact { margin: 0 0 1rem; }
+.ib-cart { justify-content: flex-start; margin: 0 0 .6rem; }
+.look-boutique .info-badges li { border-radius: 0; }
+.look-studio .info-badges li { border-radius: 4px; border-width: 1.5px; border-color: currentColor; }
+
+/* Instagram fallback: a plain link to the seller's profile under the chat buttons */
+.ig-fallback a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

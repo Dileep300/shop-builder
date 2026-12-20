@@ -35,6 +35,7 @@ Each item: why, what must change, how hard.
 ## 7. Instagram pre-filled message and desktop
 - **Why:** The official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web. It is documented for business accounts, so it may not work for every personal account.
 - **Must change:** The demo uses a Copy message button. Real fix: test with real sellers; consider also showing an `instagram.com/<username>` profile link as a fallback, or the Instagram messaging API (needs a business account and app review).
+- **Update (M36):** Done for the fallback: every Instagram button now has a plain `instagram.com/<username>` profile link under it ("Chat not opening? Open @name on Instagram"), and the footer and Share text use the profile link. Still to do: test `ig.me` with real sellers' personal accounts; the messaging API stays a later option.
 - **Difficulty:** Easy (fallback link) to hard (API).
 
 ## 8. Photo and logo size limits
@@ -71,6 +72,7 @@ Each item: why, what must change, how hard.
 ## 14. Seller guidance
 - **Why:** First-time sellers may not know what a country code is, or how to photograph a product.
 - **Must change:** Short tips next to fields, a sample-message editor, and a checklist before sharing the shop.
+- **Update (M36):** Done: Tip buttons next to confusing fields (country codes with examples, photo, price and About tips), a live WhatsApp check with a Test link and a missing-country-code warning, and a Ready to share? checklist above Download my shop. Still open: a sample-message editor (let sellers change the words of the WhatsApp message), and testing the tips with real first-time sellers.
 - **Difficulty:** Easy.
 
 ## 15. Accessibility and testing
@@ -85,7 +87,8 @@ Each item: why, what must change, how hard.
 
 ## 17. Delivery and payment info on the shop
 - **Why:** Buyers often ask "do you ship to me?" and "how do I pay?" before they message.
-- **Must change:** Three optional seller fields (ships to, payment methods, returns) shown as small badges on the shop and in the cart. Idea only; not approved yet.
+- **Must change:** Three optional seller fields (ships to, payment methods, returns) shown as small badges on the shop and in the cart.
+- **Update (M36):** Done: Delivery, Payment and Returns lines in Contact, with one-tap ideas. Filled lines show as badges under the banner, in Contact and in the cart; empty lines are hidden. Payment is still agreed in the chat (no online payment, see item 5).
 - **Difficulty:** Easy.
 
 ## 18. Google Sheet prices: known limits

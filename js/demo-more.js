@@ -401,6 +401,7 @@ const ShopDemoMore = (function () {
     const shop = ShopConfig.createDefaultShop(type);
     shop.name = d.name;
     shop.city = d.city || "";
+    if (d.info) shop.info = d.info;                       // delivery, payment and returns badges
     shop.logo = d.logo;
     shop.bannerText = d.banner;
     shop.aboutText = "This is a made-up demo shop. " + d.about;
@@ -422,7 +423,7 @@ const ShopDemoMore = (function () {
 
   const SHOPS = {
     clothing: () => build("clothing", {
-      name: "Second Bloom Thrift", city: "Brooklyn", logo: monogram("SB", "#7a4b8c", "#f7eefa"),
+      name: "Second Bloom Thrift", info: { ships: "Ships across the US", pay: "Zelle or Venmo", returns: "All sales final" }, city: "Brooklyn", logo: monogram("SB", "#7a4b8c", "#f7eefa"),
       banner: "Thrifted and pre-loved clothing, washed and ready to wear",
       about: "Imagine a student who thrifts good-quality clothes, washes and photographs them, and sells them on Instagram.",
       faq: [["Are the clothes washed?", "Yes, every piece is washed and checked before it is listed."], ["Do you ship?", "Yes, tracked post in 2 to 4 days, or pick up nearby."]],
@@ -437,7 +438,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     shoes: () => build("shoes", {
-      name: "Laced Up Resale", city: "Jersey City", logo: monogram("LU", "#1d4e89", "#eef4fb"),
+      name: "Laced Up Resale", info: { ships: "Ships across the US, or pickup in Jersey City", pay: "Zelle or Cash App", returns: "Exchange within 7 days" }, city: "Jersey City", logo: monogram("LU", "#1d4e89", "#eef4fb"),
       banner: "Clean sneakers and boots, checked and fairly priced",
       about: "Imagine a reseller who buys sneakers, deep-cleans them and sells them through TikTok and WhatsApp.",
       faq: [["Are they real?", "Every pair is checked by hand before it is listed."], ["Can I try them on?", "Pick-up is possible in town, so you can try before paying."]],
@@ -451,7 +452,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     jewelry: () => build("jewelry", {
-      name: "Little Lune Studio", city: "Hoboken", logo: monogram("L", "#3d2f4f", "#e9d8b4", true),
+      name: "Little Lune Studio", info: { ships: "Ships across the US", pay: "Venmo or PayPal", returns: "Exchange within 14 days" }, city: "Hoboken", logo: monogram("L", "#3d2f4f", "#e9d8b4", true),
       banner: "Everyday jewelry, finished by hand in small batches",
       about: "Imagine a maker who sets stones and threads pearls at their kitchen table, and sells through Instagram.",
       faq: [["Will it tarnish?", "Sterling silver can darken; a soft cloth brings it back. Plated pieces last longest kept dry."], ["Do you do gift wrap?", "Yes, every order comes in a small gift box."]],
@@ -465,7 +466,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     beauty: () => build("beauty", {
-      name: "Petal and Pine", city: "Princeton", logo: monogram("P", "#b04a6a", "#fff0f4", true),
+      name: "Petal and Pine", info: { ships: "Ships across the US", pay: "Zelle or Venmo", returns: "Unopened items within 14 days" }, city: "Princeton", logo: monogram("P", "#b04a6a", "#fff0f4", true),
       banner: "Small-batch skincare and lip colour, sold by message",
       about: "Imagine a maker who blends face oils and balms in small batches and sells them on Instagram and WhatsApp.",
       faq: [["Is it safe for sensitive skin?", "Each product says who it suits. Patch test first if your skin is sensitive."], ["How long does it last?", "Every product lists a use-by time after opening."]],
@@ -479,7 +480,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     handmade: () => build("handmade", {
-      name: "Kiln and Loom", city: "Philadelphia", logo: monogram("K", "#b4532a", "#fdf1e6", true),
+      name: "Kiln and Loom", info: { ships: "Ships across the US", pay: "PayPal or Zelle", returns: "Custom orders are final" }, city: "Philadelphia", logo: monogram("K", "#b4532a", "#fdf1e6", true),
       banner: "Handmade pottery, candles and knits for slow homes",
       about: "Imagine a maker with a small studio who throws pots, pours candles and knits in winter, and sells by message.",
       faq: [["Is every piece the same?", "No, each is made by hand, so glaze and size vary a little."], ["What does made to order mean?", "It is made after you order. It takes about 2 weeks."]],
@@ -493,7 +494,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     bakes: () => build("bakes", {
-      name: "Sunday Crumb", city: "Edison", logo: monogram("SC", "#8a4b2c", "#fff3e3"),
+      name: "Sunday Crumb", info: { ships: "Pickup in Edison, or local delivery", pay: "Cash or Zelle", returns: "Fresh bakes are final" }, city: "Edison", logo: monogram("SC", "#8a4b2c", "#fff3e3"),
       banner: "Cakes, cookies and bread from a home kitchen, made to order",
       about: "Imagine a home baker who takes orders through WhatsApp for birthdays and weekends.",
       faq: [["How far ahead should I order?", "Each bake says how much notice it needs. Cakes need 2 days."], ["Pick-up or delivery?", "Pick-up, or delivery within 5 km for a small fee."], ["Allergies?", "Each bake lists its dietary info. Ask if you need anything left out."]],
@@ -507,7 +508,7 @@ const ShopDemoMore = (function () {
       ]
     }),
     general: () => build("general", {
-      name: "Corner Finds", city: "Newark", logo: monogram("CF", "#1f6feb", "#eef4ff"),
+      name: "Corner Finds", info: { ships: "Local pickup in Newark", pay: "Cash on pickup, or Zelle", returns: "Exchange within 7 days" }, city: "Newark", logo: monogram("CF", "#1f6feb", "#eef4ff"),
       banner: "Useful little things for home and desk",
       about: "Imagine a small shop that sells a mix of homeware and stationery through Instagram.",
       faq: [["How do I order?", "Add things to your cart and send the order by WhatsApp."], ["Do you restock?", "Most things, yes. Message me to be told when."]],

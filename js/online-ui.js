@@ -18,6 +18,7 @@ function updateOnline(done) {
   if (document.activeElement !== input) input.value = shop.sheetUrl || "";
   $("sheet-remove").hidden = !shop.sheetUrl;
   if (shop.sheetUrl) $("sheet-box").open = true;
+  if (typeof updateSellerHelp === "function") updateSellerHelp();   // seller-help.js: tips and Ready to share?
 }
 
 function sizeText(bytes) {
