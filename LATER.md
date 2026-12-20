@@ -35,7 +35,7 @@ Each item: why, what must change, how hard.
 ## 7. Instagram pre-filled message and desktop
 - **Why:** The official `ig.me/m/<username>` link opens a chat but cannot pre-fill text, and is not supported on Instagram Web. It is documented for business accounts, so it may not work for every personal account.
 - **Must change:** The demo uses a Copy message button. Real fix: test with real sellers; consider also showing an `instagram.com/<username>` profile link as a fallback, or the Instagram messaging API (needs a business account and app review).
-- **Update (M36):** Done for the fallback: every Instagram button now has a plain `instagram.com/<username>` profile link under it ("Chat not opening? Open @name on Instagram"), and the footer and Share text use the profile link. Still to do: test `ig.me` with real sellers' personal accounts; the messaging API stays a later option.
+- **Update (M37):** Done for the fallback: every Instagram button now has a plain `instagram.com/<username>` profile link under it ("Chat not opening? Open @name on Instagram"), and the footer and Share text use the profile link. Still to do: test `ig.me` with real sellers' personal accounts; the messaging API stays a later option.
 - **Difficulty:** Easy (fallback link) to hard (API).
 
 ## 8. Photo and logo size limits
@@ -50,8 +50,10 @@ Each item: why, what must change, how hard.
 
 ## 10. Message tracking
 - **Why:** Sellers cannot see which products buyers ask about; the buttons just open WhatsApp or Instagram.
-- **Must change:** Needs a server to count clicks per product.
-- **Difficulty:** Medium.
+- **Update (M36):** Done for free, without a server. A seller can link their own Google Form; the downloaded shop sends one row per tap (action, product code, app, random cart number, no buyer details) and the form's Google Sheet feeds SQL and a free Data Studio dashboard ([analysis/order-taps](analysis/order-taps/)).
+- **Limits left:** Posting to a Google Form's `formResponse` address is widely used but not an official Google API, so Google could change or block it. Ad blockers may stop some rows, and a tap is interest, not a sale (the buyer may not press Send). Anyone who finds the form could add fake rows, so the numbers are a guide, not accounting.
+- **Must change (later):** With a real server (items 1 to 3), count taps there, link them to real orders (item 16), and drop the form.
+- **Difficulty:** Done (form); medium (server).
 
 ## 11. Stronger security headers
 - **Why:** GitHub Pages cannot set custom HTTP headers. The demo uses a content rule in the page itself, which cannot stop other sites embedding the page (clickjacking).
@@ -72,7 +74,7 @@ Each item: why, what must change, how hard.
 ## 14. Seller guidance
 - **Why:** First-time sellers may not know what a country code is, or how to photograph a product.
 - **Must change:** Short tips next to fields, a sample-message editor, and a checklist before sharing the shop.
-- **Update (M36):** Done: Tip buttons next to confusing fields (country codes with examples, photo, price and About tips), a live WhatsApp check with a Test link and a missing-country-code warning, and a Ready to share? checklist above Download my shop. Still open: a sample-message editor (let sellers change the words of the WhatsApp message), and testing the tips with real first-time sellers.
+- **Update (M37):** Done: Tip buttons next to confusing fields (country codes with examples, photo, price and About tips), a live WhatsApp check with a Test link and a missing-country-code warning, and a Ready to share? checklist above Download my shop. Still open: a sample-message editor (let sellers change the words of the WhatsApp message), and testing the tips with real first-time sellers.
 - **Difficulty:** Easy.
 
 ## 15. Accessibility and testing
@@ -88,7 +90,7 @@ Each item: why, what must change, how hard.
 ## 17. Delivery and payment info on the shop
 - **Why:** Buyers often ask "do you ship to me?" and "how do I pay?" before they message.
 - **Must change:** Three optional seller fields (ships to, payment methods, returns) shown as small badges on the shop and in the cart.
-- **Update (M36):** Done: Delivery, Payment and Returns lines in Contact, with one-tap ideas. Filled lines show as badges under the banner, in Contact and in the cart; empty lines are hidden. Payment is still agreed in the chat (no online payment, see item 5).
+- **Update (M37):** Done: Delivery, Payment and Returns lines in Contact, with one-tap ideas. Filled lines show as badges under the banner, in Contact and in the cart; empty lines are hidden. Payment is still agreed in the chat (no online payment, see item 5).
 - **Difficulty:** Easy.
 
 ## 18. Google Sheet prices: known limits

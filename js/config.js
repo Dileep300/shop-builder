@@ -528,6 +528,7 @@ const ShopConfig = {
       sellWhat: "",                   // "Others" shops: what they sell, in their words
       customFields: ["", "", ""],     // "Others" shops: names of their own product details
       sheetUrl: "",                   // optional Google Sheet with products and prices (sheet.js)
+      tapsForm: "",                   // optional Google Form that counts order taps (order-taps.js)
       city: "",                       // shown under the shop name in the banner
       info: { ships: "", pay: "", returns: "" },   // optional delivery, payment and returns badges
       shareChecks: { tested: false, phone: false, prices: false },   // "Ready to share?" ticks

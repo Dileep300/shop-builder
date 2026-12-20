@@ -7,7 +7,7 @@
 //                         page code, so products can change without touching the page)
 //   photos/               every photo as a real image file, shrunk on the way out
 //   css/shop.css          the shop page styles (same file the live preview uses)
-//   js/...                config, message, buyer, shop-life, render, sheet and shop-page scripts
+//   js/...                config, message, buyer, shop-life, render, sheet, order-taps and shop-page scripts
 //   HOW-TO-PUT-ONLINE.txt the same steps the editor shows after the download
 //
 // The zip is made in the browser with JSZip (free, MIT licence, js/vendor/). It is
@@ -16,7 +16,7 @@
 const ShopDownload = (function () {
   // Files copied from this site into the zip, as they are.
   const PAGE_FILES = ["css/shop.css", "js/config.js", "js/message.js", "js/buyer.js", "js/shop-life.js",
-    "js/render.js", "js/sheet.js", "js/shop-page.js"];
+    "js/render.js", "js/sheet.js", "js/order-taps.js", "js/shop-page.js"];
 
   // Photo sizes in the download (longest side in pixels). A phone screen is about
   // 1200 pixels wide at most, so bigger photos only make the shop slower.
@@ -154,6 +154,7 @@ const ShopDownload = (function () {
     const fontLink = fonts ? `\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="${esc(fonts.getAttribute("href"))}" rel="stylesheet">` : "";
     // Content rule: only this shop's own scripts run. Photos may also come from https
     // links in the seller's Google Sheet, and the sheet itself is read from Google.
+    // docs.google.com is also where order taps go, if the seller linked a Google Form.
     const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "font-src https://fonts.gstatic.com; img-src 'self' data: https:; " +
       "connect-src https://docs.google.com https://*.googleusercontent.com; " +
@@ -182,6 +183,7 @@ const ShopDownload = (function () {
   <script src="js/shop-life.js"></script>
   <script src="js/render.js"></script>
   <script src="js/sheet.js"></script>
+  <script src="js/order-taps.js"></script>
   <script src="shop-data.js"></script>
   <script src="js/shop-page.js"></script>
 </body>
