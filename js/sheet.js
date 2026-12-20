@@ -14,10 +14,12 @@
 //    download are used, so the shop never shows up empty.
 //
 // Rules for the sheet:
-//  - One row per product. Columns: id, name, price, status, details, photo link,
+//  - One row per product. Columns: id, code, name, price, status, details, photo link,
 //    then one column per product detail (named like in the editor: Brand, Size...).
 //  - The id ties a row to the photos inside the download. A row with a new or
 //    empty id is a new product; it can use a photo link (https://...) or none.
+//  - "code" is the product code buyers' orders use (WAT-003). It must not repeat: a
+//    repeated, empty or broken code gets the next free one, so orders stay clear.
 //  - Deleting a row removes that product; the order of rows is the order on the page.
 //
 // Used by the editor (starter CSV, "Check my sheet") and by the downloaded shop.
@@ -26,7 +28,7 @@ const ShopSheet = (function () {
   const MAX_ROWS = 100;
   const TIMEOUT_MS = 6000;
   // "extra item": "yes" marks an extra (strap, care kit...) shown in its own row on the page.
-  const BASE_COLS = ["id", "name", "price", "status", "details", "photo link", "extra item"];
+  const BASE_COLS = ["id", "code", "name", "price", "status", "details", "photo link", "extra item"];
 
   // Turn a link to a Google Sheet into an address that returns it as CSV.
   //  - "Publish to the web" link (.../spreadsheets/d/e/<id>/pub...): the published CSV.
@@ -81,7 +83,7 @@ const ShopSheet = (function () {
     const head = BASE_COLS.concat(fields.map(f => f.label));
     const lines = [head.map(csvCell).join(",")];
     shop.products.forEach(p => {
-      const row = [p.id, p.name, p.price, p.status === "sold" ? "sold" : "available", p.details || "", "", p.extra ? "yes" : ""]
+      const row = [p.id, p.code || "", p.name, p.price, p.status === "sold" ? "sold" : "available", p.details || "", "", p.extra ? "yes" : ""]
         .concat(fields.map(f => (!p.extra && p.fields && p.fields[f.key]) || ""));
       lines.push(row.map(csvCell).join(","));
     });
@@ -113,6 +115,14 @@ const ShopSheet = (function () {
     shop.products.forEach(p => { byId[p.id] = p; });
     const used = {};
     const out = [];
+    // The sheet's code if it is usable and not taken by an earlier row; else the code
+    // the product already had; else "" and fillCodes() below gives it the next free one.
+    const codes = new Set();
+    const pickCode = (typed, old) => {
+      const c = [typed, old && ShopConfig.cleanCode(old.code)].find(x => x && !codes.has(x)) || "";
+      if (c) codes.add(c);
+      return c;
+    };
     rows.slice(1, MAX_ROWS + 1).forEach((r, i) => {
       const get = name => (col(name) >= 0 ? r[col(name)] : "");
       const name = str(get("name"), 60);
@@ -134,6 +144,7 @@ const ShopSheet = (function () {
       });
       out.push({
         id: id,
+        code: pickCode(ShopConfig.cleanCode(get("code")), old),
         name: name,
         price: price,
         status: /^\s*(sold|sold out|no|0)\s*$/i.test(get("status") || "") ? "sold" : "available",
@@ -144,7 +155,9 @@ const ShopSheet = (function () {
         extra: extra
       });
     });
-    return out.length ? out : null;
+    if (!out.length) return null;
+    ShopConfig.fillCodes({ type: shop.type, products: out });   // no repeats, none missing
+    return out;
   }
 
   // Ask Google for the sheet. Resolves to { ok: true, products } or { ok: false, error }.

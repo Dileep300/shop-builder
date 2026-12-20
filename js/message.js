@@ -26,21 +26,28 @@ const ShopMessage = (function () {
     return /^[A-Za-z0-9._]{1,30}$/.test(u) ? u : "";
   }
 
-  // The message the buyer sends. With a product it mentions that product.
+  // How a product is named in a message to the seller: its code (WAT-003), which is
+  // unique in the shop, so the seller never has to guess which piece the buyer means.
+  // Products saved before codes existed fall back to the name in quotes.
+  function ref(product) {
+    return product.code ? product.code : "\"" + product.name + "\"";
+  }
+
+  // The message the buyer sends. With a product it mentions that product by its code.
   function text(shop, product) {
     const name = (shop.name || "").trim();
     if (product) {
       const price = ShopConfig.formatPrice(product.price);
-      return "Hi! I'm interested in \"" + product.name + "\"" +
+      return "Hi! I'm interested in " + ref(product) +
         (price ? " (" + price + ")" : "") + (name ? " from " + name : "") + ". Is it still available?";
     }
     return "Hi" + (name ? " " + name : "") + "! I found your shop and have a question.";
   }
 
-  // The message for a whole cart: one line per item, the total, and the buyer's note.
+  // The message for a whole cart: one line per item (by code), the total, and the buyer's note.
   // verb is "order" for most shops and "book" for tattoos (from config page.cart).
   function orderText(shop, items, note, verb) {
-    const lines = items.map((p, i) => (i + 1) + ". " + p.name + " (" + ShopConfig.formatPrice(p.price) + ")");
+    const lines = items.map((p, i) => (i + 1) + ". " + ref(p) + " (" + ShopConfig.formatPrice(p.price) + ")");
     const total = items.reduce((sum, p) => sum + Number(p.price || 0), 0);
     const name = (shop.name || "").trim();
     let msg = "Hi" + (name ? " " + name : "") + "! I'd like to " + (verb || "order") + ":\n" + lines.join("\n") +
@@ -53,7 +60,7 @@ const ShopMessage = (function () {
   // so we share the item and the seller's WhatsApp or Instagram link instead.
   function shareText(shop, product) {
     const where = whatsappUrl(shop, text(shop, product)) || instagramUrl(shop);
-    return product.name + " (" + ShopConfig.formatPrice(product.price) + ")" + ((shop.name || "").trim() ? " from " + shop.name.trim() : "") +
+    return product.name + (product.code ? " [" + product.code + "]" : "") + " (" + ShopConfig.formatPrice(product.price) + ")" + ((shop.name || "").trim() ? " from " + shop.name.trim() : "") +
       (where ? ". Message the seller: " + where : "");
   }
 
@@ -100,5 +107,5 @@ const ShopMessage = (function () {
     });
   }
 
-  return { cleanWhatsapp, cleanInstagram, text, orderText, shareText, whatsappUrl, instagramUrl, copyText, bindCopy };
+  return { cleanWhatsapp, cleanInstagram, ref, text, orderText, shareText, whatsappUrl, instagramUrl, copyText, bindCopy };
 })();

@@ -52,6 +52,7 @@ const ShopStore = (function () {
     shop.isDemo = raw.isDemo === true;   // a made-up demo shop, opened from a type tile
     // "Others" shops: what they sell, and the names of their own product details.
     shop.sellWhat = str(raw.sellWhat, 40);
+    shop.city = str(raw.city, ShopConfig.CITY_MAX).trim();
     const cf = Array.isArray(raw.customFields) ? raw.customFields : [];
     shop.customFields = ShopConfig.CUSTOM_KEYS.map((k, i) => str(cf[i], 24));
     // Google Sheet with products and prices for the downloaded shop (only real Sheets links).
@@ -114,6 +115,7 @@ const ShopStore = (function () {
       const extra = p.extra === true;   // an extra item (strap, care kit...): no type details
       products.push({
         id: str(p.id, 40) || "p" + i,
+        code: ShopConfig.cleanCode(p.code),   // checked for repeats below
         name: name,
         price: price,
         status: p.status === "sold" ? "sold" : "available",
@@ -125,6 +127,7 @@ const ShopStore = (function () {
       });
     });
     shop.products = products;
+    ShopConfig.fillCodes(shop);   // every product gets its own code, never repeated
     return shop;
   }
 
@@ -143,6 +146,8 @@ const ShopStore = (function () {
   // Returns { ok: true } or { ok: false, error: "..." }.
   // It never throws, so the app can show a friendly message instead of crashing.
   function saveShop(shop) {
+    // Safety net: whatever changed the products, every one leaves here with its own code.
+    if (shop && Array.isArray(shop.products)) ShopConfig.fillCodes(shop);
     try {
       localStorage.setItem(KEY, JSON.stringify(shop));
       return { ok: true };

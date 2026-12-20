@@ -56,9 +56,11 @@ const ShopBuyer = (function () {
   function wishCount(shop) { return saved.wish.filter(id => shop.products.some(p => p.id === id)).length; }
 
   // ---------- filter + sort (show/hide cards without redrawing them) ----------
-  function applyFilters(root, shop) {
+  // animate: the buyer changed a filter, so cards glide to their new places (shop-life.js).
+  function applyFilters(root, shop, animate) {
     const grid = root.querySelector(".grid");
     if (!grid) return;
+    if (animate && typeof ShopLife !== "undefined") { ShopLife.flip(grid, () => applyFilters(root, shop, false)); return; }
     const q = ui.q.trim().toLowerCase();
     const cards = Array.from(grid.querySelectorAll(".card"));
     let shown = 0;
@@ -300,6 +302,7 @@ const ShopBuyer = (function () {
         const p = shop.products.find(x => x.id === add.dataset.add);
         const added = toggle(saved.cart, add.dataset.add);
         refresh(root, shop);
+        if (added && typeof ShopLife !== "undefined") ShopLife.flyToCart(root, add);
         const w = ShopRender.cartWords(shop);
         announce(root, (p ? p.name : "Item") + (added ? " added to " : " removed from ") + w.title.toLowerCase());
         return;
@@ -341,12 +344,12 @@ const ShopBuyer = (function () {
       if (chip) {
         ui.chip = chip.dataset.chip;
         root.querySelectorAll("[data-chip]").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
-        applyFilters(root, shop);
+        applyFilters(root, shop, true);
         return;
       }
       if (t.closest("[data-saved-only]")) {
         ui.savedOnly = !ui.savedOnly;
-        applyFilters(root, shop);
+        applyFilters(root, shop, true);
         const sec = root.querySelector('[data-section="products"]');
         if (ui.savedOnly && sec) sec.scrollIntoView({ block: "start" });
         return;
@@ -357,9 +360,13 @@ const ShopBuyer = (function () {
         const a = root.querySelector("[data-avail]"); if (a) a.checked = false;
         const s = root.querySelector("[data-sort]"); if (s) s.value = "featured";
         root.querySelectorAll("[data-chip]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.chip === "")));
-        applyFilters(root, shop);
+        applyFilters(root, shop, true);
       }
     });
+
+    // Movement and small extras on the page: progress line, reveals, Pick one for me,
+    // photo zoom (shop-life.js). The shop works the same without it.
+    if (typeof ShopLife !== "undefined") ShopLife.bind(root, getShop, (shop, id, from) => open(root, shop, { kind: "product", id }, from));
 
     // Scrolling does not bubble, so listen in the capture phase for any photo strip.
     let syncFrame = 0;
@@ -383,8 +390,8 @@ const ShopBuyer = (function () {
     root.addEventListener("change", e => {
       const shop = getShop();
       if (!shop) return;
-      if (e.target.matches("[data-avail]")) { ui.avail = e.target.checked; applyFilters(root, shop); }
-      if (e.target.matches("[data-sort]")) { ui.sort = e.target.value; applyFilters(root, shop); }
+      if (e.target.matches("[data-avail]")) { ui.avail = e.target.checked; applyFilters(root, shop, true); }
+      if (e.target.matches("[data-sort]")) { ui.sort = e.target.value; applyFilters(root, shop, true); }
     });
 
     // Keyboard: Esc closes the panel; Tab stays inside the open panel.
@@ -406,6 +413,7 @@ const ShopBuyer = (function () {
     // The seller deleted the product that is open in the pop-up: close it.
     if (ui.overlay && ui.overlay.kind === "product" && !shop.products.some(p => p.id === ui.overlay.id)) ui.overlay = null;
     applyFilters(root, shop);
+    if (typeof ShopLife !== "undefined") ShopLife.after(root, shop);
     if (!ui.overlay) document.querySelectorAll(".shop-locked").forEach(el => el.classList.remove("shop-locked"));
   }
 

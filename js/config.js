@@ -528,6 +528,7 @@ const ShopConfig = {
       sellWhat: "",                   // "Others" shops: what they sell, in their words
       customFields: ["", "", ""],     // "Others" shops: names of their own product details
       sheetUrl: "",                   // optional Google Sheet with products and prices (sheet.js)
+      city: "",                       // shown under the shop name in the banner
       products: []
     };
   },
@@ -551,6 +552,68 @@ const ShopConfig = {
     const t = ShopConfig.PRODUCT_TYPES[type];
     return Object.assign({ heading: "Extras", kicker: "Add-ons", ideas: [] }, t && t.extras);
   },
+  // ---------- product codes ----------
+  // Every product (extras too) has a short code like "WAT-003" that no other product
+  // in the shop uses. Buyers' WhatsApp orders use the code instead of the name, so the
+  // seller knows exactly which piece they mean, even if two names look alike.
+  // A new product gets the next number; the seller can type their own code instead.
+  CODE_PREFIX: { watches: "WAT", clothing: "CLO", shoes: "SHO", tattoos: "TAT", jewelry: "JWL",
+    beauty: "BTY", handmade: "HND", bakes: "BAK", general: "ITM" },
+  CODE_MAX: 12,
+  codePrefix(type) { return ShopConfig.CODE_PREFIX[type] || "ITM"; },
+  // " wat 7 " -> "WAT-7". Letters, numbers and dashes only, 2 to 12 long. "" if not a code.
+  cleanCode(value) {
+    const c = String(value == null ? "" : value).trim().toUpperCase().replace(/\s+/g, "-");
+    return /^[A-Z0-9](?:[A-Z0-9-]{0,10}[A-Z0-9])$/.test(c) ? c : "";
+  },
+  // The next free code for this shop: its prefix and one more than the highest number.
+  // taken: extra codes to avoid (upper case), on top of the ones already in the shop.
+  nextCode(shop, taken) {
+    const prefix = ShopConfig.codePrefix(shop.type);
+    const used = new Set((taken || []).map(c => String(c).toUpperCase()));
+    let top = 0;
+    shop.products.forEach(p => {
+      const c = String(p.code || "").toUpperCase();
+      used.add(c);
+      const m = /-(\d+)$/.exec(c);
+      if (m) top = Math.max(top, Number(m[1]));
+    });
+    let n = top + 1, code;
+    do { code = prefix + "-" + String(n++).padStart(3, "0"); } while (used.has(code));
+    return code;
+  },
+  // Who already uses this code (not counting the product with id `exceptId`)? null if free.
+  codeOwner(shop, code, exceptId) {
+    const c = String(code || "").toUpperCase();
+    return shop.products.find(p => p.id !== exceptId && String(p.code || "").toUpperCase() === c) || null;
+  },
+  // Gives every product a valid code and makes sure no two are the same.
+  // Older shops (saved before codes) get WAT-001, WAT-002... in list order.
+  fillCodes(shop) {
+    const seen = new Set();
+    const missing = [];
+    shop.products.forEach(p => {
+      const c = ShopConfig.cleanCode(p.code);
+      if (c && !seen.has(c)) { p.code = c; seen.add(c); } else { p.code = ""; missing.push(p); }
+    });
+    missing.forEach(p => { p.code = ShopConfig.nextCode(shop); });
+    return shop;
+  },
+
+  // ---------- city ----------
+  // Shown under the shop name in the banner. The seller picks one from this list or
+  // types their own (the box suggests these as they type).
+  CITY_MAX: 40,
+  CITIES: [
+    "New York", "Brooklyn", "Queens", "Jersey City", "Newark", "Hoboken", "Edison", "Princeton",
+    "Philadelphia", "Boston", "Washington, DC", "Baltimore", "Chicago", "Detroit", "Atlanta", "Miami",
+    "Orlando", "Tampa", "Charlotte", "Nashville", "Dallas", "Houston", "Austin", "San Antonio",
+    "Denver", "Phoenix", "Las Vegas", "Los Angeles", "San Diego", "San Francisco", "San Jose",
+    "Seattle", "Portland", "Minneapolis", "Toronto", "Vancouver", "London", "Dubai", "Singapore", "Sydney",
+    "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur",
+    "Kochi", "Tirupati", "Visakhapatnam", "Vijayawada", "Coimbatore", "Lucknow", "Chandigarh", "Goa"
+  ],
+
   mainItems(shop) { return shop.products.filter(p => !p.extra); },
   extraItems(shop) { return shop.products.filter(p => p.extra); },
 

@@ -171,6 +171,11 @@
             </fieldset>
           </div>
 
+          <label for="f-city">City</label>
+          <input type="text" id="f-city" data-path="city" maxlength="40" list="city-list" autocomplete="off" placeholder="Pick or type your city">
+          <datalist id="city-list"></datalist>
+          <p class="hint">Shown with a pin under your shop name, so buyers know where you are. Leave it empty to hide it.</p>
+
           <label for="f-banner">Banner text</label>
           <input type="text" id="f-banner" data-path="bannerText" maxlength="80">
           <p class="hint">One short line under your shop name. Leave it empty to hide it.</p>
@@ -205,6 +210,14 @@
                 <label for="pe-price" id="pe-price-label">Price</label>
                 <div class="money"><span aria-hidden="true">$</span><input type="number" id="pe-price" min="0" step="0.01" inputmode="decimal"></div>
               </div>
+            </div>
+            <div class="code-row">
+              <label for="pe-code">Product code</label>
+              <div class="code-box">
+                <input type="text" id="pe-code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="pe-code-hint">
+                <button type="button" class="btn ghost small" id="pe-code-new">New code</button>
+              </div>
+              <p class="hint" id="pe-code-hint">Every product has its own code. Buyers' WhatsApp orders use it instead of the name, so you know exactly which one they mean. Letters, numbers and dashes, never the same as another product.</p>
             </div>
             <!-- Every photo of this product: reorder, remove, add more (up to ShopConfig.MAX_PHOTOS) -->
             <div class="pe-gallery">
@@ -428,7 +441,7 @@
               <button type="button" class="btn ghost small" id="sheet-remove" hidden>Remove link</button>
             </div>
             <p class="hint" id="sheet-msg" role="status" aria-live="polite"></p>
-            <p class="hint">In the sheet: keep the <b>id</b> column as it is (it matches each row to its photos). Delete a row to remove a product. A new row with an empty id is a new product; paste a photo link (https://…) in <b>photo link</b> if it has one. Write <b>sold</b> in <b>status</b> when something sells. Write <b>yes</b> in <b>extra item</b> for extras like straps or care kits, so they show in their own row.</p>
+            <p class="hint">In the sheet: keep the <b>id</b> column as it is (it matches each row to its photos). Delete a row to remove a product. A new row with an empty id is a new product; paste a photo link (https://…) in <b>photo link</b> if it has one. Write <b>sold</b> in <b>status</b> when something sells. Write <b>yes</b> in <b>extra item</b> for extras like straps or care kits, so they show in their own row. Each product's <b>code</b> must be different; a repeated or empty code gets the next free one.</p>
           </details>
 
           <div class="editor-actions dl-actions">
@@ -511,6 +524,7 @@
   <script src="js/images.js"></script>
   <script src="js/message.js"></script>
   <script src="js/buyer.js"></script>
+  <script src="js/shop-life.js"></script>
   <script src="js/render.js"></script>
   <script src="js/plain-words.js"></script>
   <script src="js/products-ui.js"></script>

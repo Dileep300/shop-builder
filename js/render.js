@@ -52,6 +52,8 @@ const ShopRender = (function () {
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
     dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg>',
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
   };
@@ -220,7 +222,10 @@ const ShopRender = (function () {
     if (productsOn(shop) && mains(shop).length) actions += jump("products", "Shop the " + esc(itemWord(shop, 2)), "solid");
     if (canMessage(shop)) actions += jump("contact", "Message seller", "line", toContact(shop));
     const ornament = look === "boutique" ? '<span class="ornament" aria-hidden="true"></span>' : "";
-    const words = esc(nameOf(shop)).split(" ").map(w => `<span>${w}</span>`).join(" ");
+    const words = esc(nameOf(shop)).split(" ").map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ");
+    // The seller's city, with a pin, right under the shop name.
+    const city = (shop.city || "").trim();
+    const where = city ? `<p class="hero-city">${ICONS.pin}<span><span class="sr-only">Based in </span>${esc(city)}</span></p>` : "";
     // Photo banner: the seller's banner photo, or else their first product photo.
     let bg = "";
     if (design(shop).banner === "photo") {
@@ -233,6 +238,7 @@ const ShopRender = (function () {
         ${logo}
         <p class="kicker">${esc(pg.eyebrow || typeOf(shop).label)}</p>
         <h1>${words}</h1>
+        ${where}
         ${ornament}
         ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
         ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
@@ -279,7 +285,7 @@ const ShopRender = (function () {
     const saved = ShopBuyer.isSaved(p.id);
     const meta = metaLine(shop, p);
     const ff = page(shop).filterField;
-    const search = [p.name, p.details].concat(Object.values(p.fields || {})).join(" ").toLowerCase();
+    const search = [p.name, p.code, p.details].concat(Object.values(p.fields || {})).join(" ").toLowerCase();
     const num = look === "studio" ? `<em class="num-tag">No. ${String(i + 1).padStart(2, "0")}</em>` : "";
     return `<article class="card ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}" data-index="${i}" data-price="${Number(p.price) || 0}"
         data-group="${esc(ff && p.fields ? p.fields[ff] || "" : "")}" data-search="${esc(search)}" data-sold="${sold}">
@@ -291,6 +297,7 @@ const ShopRender = (function () {
       </div>
       <div class="card-body">
         <h3><button type="button" class="name-btn" data-view="${esc(p.id)}">${esc(p.name)}</button></h3>
+        ${p.code ? `<p class="pcode"><span class="sr-only">Code </span>${esc(p.code)}</p>` : ""}
         ${meta ? `<p class="meta">${esc(meta)}</p>` : ""}
         <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
         ${addButton(shop, p, "add")}
@@ -361,6 +368,13 @@ const ShopRender = (function () {
         ${addButton(shop, x, "xm-add", true)}</li>`).join("")}</ul></div>`;
   }
 
+  // "Pick one for me": a playful way in when a buyer does not know where to start
+  // (shop-life.js does the spin). Only when there are at least 2 to choose from.
+  function pickButton(shop) {
+    if (available(shop).length < 2) return "";
+    return `<button type="button" class="pick-btn" data-pick>${ICONS.dice}<span>Pick one for me</span></button>`;
+  }
+
   function products(shop) {
     const items = mains(shop);
     const n = items.length;
@@ -373,7 +387,7 @@ const ShopRender = (function () {
     return `<section class="sec products" data-section="products">
       <div class="sec-head"><div><p class="kicker">${esc(pg.collection || "Products")}</p>
         <h2>${esc(typeOf(shop).productsHeading || (typeOf(shop).custom ? "Products" : typeOf(shop).label))}</h2></div>
-        ${n ? `<span class="sec-count" data-results aria-live="polite">${n} ${esc(itemWord(shop, n))}</span>` : ""}</div>
+        ${n ? `<div class="sec-side"><span class="sec-count" data-results aria-live="polite">${n} ${esc(itemWord(shop, n))}</span>${pickButton(shop)}</div>` : ""}</div>
       ${tools(shop)}
       ${list}
       ${extras}
@@ -467,7 +481,7 @@ const ShopRender = (function () {
     } else {
       const rows = items.map(p => `<li class="cline">
         <span class="line-pic">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ""}</span>
-        <span class="line-name"><strong>${esc(p.name)}</strong>${metaLine(shop, p) ? `<small>${esc(metaLine(shop, p))}</small>` : ""}</span>
+        <span class="line-name"><strong>${esc(p.name)}</strong>${p.code || metaLine(shop, p) ? `<small>${esc([p.code, metaLine(shop, p)].filter(Boolean).join(" · "))}</small>` : ""}</span>
         <span class="line-price">${esc(ShopConfig.formatPrice(p.price))}</span>
         <button type="button" class="line-x" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ICONS.close}</button>
       </li>`).join("");
@@ -512,6 +526,7 @@ const ShopRender = (function () {
         <div class="pd-info">
           <h2 id="sheet-title" tabindex="-1">${esc(p.name)}</h2>
           <p class="pd-price">${esc(ShopConfig.formatPrice(p.price))}</p>
+          ${p.code ? `<p class="pd-code">Code <strong>${esc(p.code)}</strong> <span>Your message to the seller uses this code.</span></p>` : ""}
           ${rows ? `<dl class="specs">${rows}</dl>` : ""}
           ${p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
           ${addButton(shop, p, "big-add")}
@@ -578,6 +593,7 @@ const ShopRender = (function () {
     ].filter(Boolean).join("");
     return `<footer class="shop-foot">
       <div class="foot-sign"><p class="foot-name">${esc(nameOf(shop))}</p>
+        ${(shop.city || "").trim() ? `<p class="foot-city">${ICONS.pin}${esc(shop.city.trim())}</p>` : ""}
         ${links ? `<p class="foot-links">${links}</p>` : ""}</div>
       <div class="foot-end"><button type="button" class="foot-top" data-jump="top">Back to top ↑</button>
         <span class="foot-made">Made with Shop Builder</span></div>

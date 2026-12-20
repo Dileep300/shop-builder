@@ -107,6 +107,10 @@ function productRow(p, i) {
     info.className = "prod-info";
     const name = document.createElement("strong");
     name.textContent = p.name;
+    // The product's own code, the one buyers' WhatsApp orders use.
+    const code = document.createElement("span");
+    code.className = "prod-code";
+    code.textContent = p.code || "";
     const meta = document.createElement("span");
     meta.className = "prod-meta";
     const price = document.createElement("b");
@@ -115,7 +119,7 @@ function productRow(p, i) {
     chip.className = "chip " + (p.status === "sold" ? "sold" : "avail");
     chip.textContent = p.status === "sold" ? (p.extra ? "Sold out" : "Sold") : (p.extra ? "In stock" : "Available");
     meta.append(price, chip);
-    info.append(name, meta);
+    info.append(name, code, meta);
 
     const sold = document.createElement("button");
     sold.className = "btn ghost small";
@@ -223,7 +227,7 @@ function openProductEditor(index, opts) {
   draftIndex = index;
   draft = index >= 0
     ? JSON.parse(JSON.stringify(shop.products[index]))
-    : { id: newProductId(), name: opts.name || "", price: "", status: "available", photo: "", photos: [], details: "", fields: {}, extra: !!opts.extra };
+    : { id: newProductId(), code: ShopConfig.nextCode(shop), name: opts.name || "", price: "", status: "available", photo: "", photos: [], details: "", fields: {}, extra: !!opts.extra };
   const isExtra = !!draft.extra;
   // Older shops saved one "photo"; the editor always works with the "photos" list.
   if (!Array.isArray(draft.photos)) draft.photos = draft.photo ? [draft.photo] : [];
@@ -236,6 +240,9 @@ function openProductEditor(index, opts) {
   const anchor = isExtra ? $("extra-add") : $("product-add");
   if (anchor.nextElementSibling !== editorBox) anchor.after(editorBox);
   $("pe-name").value = draft.name;
+  if (!draft.code) draft.code = ShopConfig.nextCode(shop);
+  $("pe-code").value = draft.code;
+  $("pe-code").removeAttribute("aria-invalid");
   $("pe-price-label").textContent = "Price";
   document.querySelector(".money > span").textContent = ShopConfig.CURRENCY;
   $("pe-price").value = draft.price;
@@ -349,12 +356,31 @@ function updatePriceGuide() {
   $("pe-guide-use").disabled = suggested == null;
 }
 
+// Is the code typed in the editor usable? Returns "" if fine, or what is wrong.
+// Codes can never repeat: two products with the same code would make WhatsApp orders unclear.
+function checkEditorCode() {
+  const box = $("pe-code");
+  const typed = box.value.trim();
+  let problem = "";
+  if (!typed) problem = "Please give this product a code (or tap New code).";
+  else if (!ShopConfig.cleanCode(typed)) problem = "A code can only have letters, numbers and dashes, 2 to 12 long, like WAT-007.";
+  else {
+    const owner = ShopConfig.codeOwner(shop, ShopConfig.cleanCode(typed), draft && draft.id);
+    if (owner) problem = "The code " + ShopConfig.cleanCode(typed) + " is already used by \"" + owner.name + "\". Each product needs its own code.";
+  }
+  if (problem) box.setAttribute("aria-invalid", "true"); else box.removeAttribute("aria-invalid");
+  return problem;
+}
+
 function saveProductEditor() {
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
   const name = $("pe-name").value.trim();
   const price = parseFloat($("pe-price").value);
   if (!name) { showEditorError("Please enter a name."); return; }
   if (isNaN(price) || price < 0) { showEditorError("Please enter a price, like 25 or 24.99."); return; }
+  const codeProblem = checkEditorCode();
+  if (codeProblem) { showEditorError(codeProblem); $("pe-code").focus(); return; }
+  draft.code = ShopConfig.cleanCode($("pe-code").value);
 
   draft.name = name;
   draft.price = price;
@@ -378,6 +404,21 @@ function initProductUi() {
   $("pe-cancel").addEventListener("click", closeProductEditor);
   $("pe-close").addEventListener("click", closeProductEditor);
   $("pe-save").addEventListener("click", saveProductEditor);
+
+  // Product code: capitals as you type, a warning straight away if it is taken,
+  // and a button for the next free code.
+  $("pe-code").addEventListener("input", e => {
+    const box = e.target, at = box.selectionStart;
+    box.value = box.value.toUpperCase().replace(/\s/g, "-");
+    try { box.setSelectionRange(at, at); } catch (err) { /* some inputs do not allow it */ }
+    showEditorError(box.value.trim() ? checkEditorCode() : "");
+  });
+  $("pe-code-new").addEventListener("click", () => {
+    if (!draft) return;
+    $("pe-code").value = ShopConfig.nextCode(shop);
+    showEditorError(checkEditorCode());
+    $("pe-code").focus();
+  });
 
   $("pe-guide-use").addEventListener("click", () => {
     if (suggested == null) return;

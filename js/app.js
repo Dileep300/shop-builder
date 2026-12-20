@@ -69,6 +69,7 @@ function showBuilder() {
   $("start-over").hidden = !!shop.isDemo;
   $("leave-demo").hidden = !shop.isDemo;
   fillForm();
+  if (typeof ShopLife !== "undefined") ShopLife.replay();   // the banner's words rise in again
   drawPreview();
   // Play the shop's entrance once when the builder opens (not on every keystroke).
   $("shop-root").firstElementChild.classList.add("enter");
@@ -694,6 +695,8 @@ function setTab(preview) {
 ShopPlain.attach($("f-banner"));
 ShopPlain.attach($("f-about"));
 initProductUi();
+// City suggestions for the City box (the seller can also type any other city).
+ShopConfig.CITIES.forEach(c => $("city-list").appendChild(new Option(c)));
 initDesignUi();
 initBackupUi();
 ShopMessage.bindCopy($("shop-root"));
