@@ -27,6 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,300..700&family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/builder.css">
   <link rel="stylesheet" href="css/shop.css">
+  <link rel="stylesheet" href="css/edit-on-page.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -109,6 +110,11 @@
         <span class="eyebrow" id="b-eyebrow">Step 2</span>
         <h1>Make <em id="b-name">your shop</em> yours</h1>
         <p class="lede">Fill in the four main steps. Everything saves by itself, and the phone shows what buyers will see.</p>
+        <!-- Two ways to edit the same shop (edit-on-page.js). The choice is remembered in this browser. -->
+        <div class="mode-pick" role="group" aria-label="How do you want to edit?">
+          <button type="button" data-edit-mode="form" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/></svg>Form and preview</button>
+          <button type="button" data-edit-mode="page" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>Edit on the page</button>
+        </div>
       </div>
       <div class="b-progress" aria-labelledby="prog-title">
         <div class="prog-top">
@@ -534,6 +540,36 @@
           <p><span class="dot" aria-hidden="true"></span>Full-page preview: what buyers see on a big screen</p>
           <button type="button" class="btn small" id="full-exit">← Back to editor</button>
         </div>
+        <!-- "Edit on the page" bar (edit-on-page.js). Shown instead of the bar above while that way is on. -->
+        <div class="ep-bar" id="ep-bar" hidden>
+          <p class="ep-title"><span class="dot" aria-hidden="true"></span><span>Editing on the page</span> <span class="ep-status" id="ep-status" aria-hidden="true"></span></p>
+          <div class="ep-actions">
+            <div class="ep-device" role="group" aria-label="Page width">
+              <button type="button" data-ep-device="phone">Phone</button>
+              <button type="button" data-ep-device="laptop">Laptop</button>
+            </div>
+            <button type="button" class="ep-btn" id="ep-look-btn" aria-expanded="false" aria-controls="ep-look">Look</button>
+            <button type="button" class="ep-btn solid" id="ep-form">Form editor</button>
+          </div>
+        </div>
+        <div class="ep-hello" id="ep-hello" hidden>
+          <p><b>Tap any word with a dotted line to change it.</b> Your shop name, prices, product names, About and FAQ are all typed right here. Under each product you can add photos, mark it sold or delete it. <b>Look</b> has colours, fonts and your logo. Everything saves by itself.</p>
+          <button type="button" class="ep-btn" id="ep-hello-ok">Got it</button>
+        </div>
+        <p class="ep-say" id="ep-say" role="status" aria-live="polite" hidden></p>
+        <div class="ep-look" id="ep-look" role="dialog" aria-labelledby="ep-look-title" hidden>
+          <div class="ep-look-head">
+            <h2 id="ep-look-title" tabindex="-1">Look</h2>
+            <button type="button" class="icon-btn" id="ep-look-close" aria-label="Close Look">×</button>
+          </div>
+          <p class="ep-look-sub">Starter looks</p><div id="ep-slot-starter-looks"></div>
+          <p class="ep-look-sub">Colours</p><div id="ep-slot-theme-list"></div>
+          <p class="ep-look-sub">Logo</p><div id="ep-slot-logo-row"></div><div id="ep-slot-logo-error"></div>
+          <p class="ep-look-sub">Heading font</p><div id="ep-slot-head-font-list"></div>
+          <p class="ep-look-sub">Text font</p><div id="ep-slot-font-list"></div>
+          <p class="hint">Banner style, page sections, delivery lines and downloading your shop are in the <b>Form editor</b>.</p>
+        </div>
+        <input type="file" id="ep-photo" accept="image/*" multiple hidden>
         <div class="device-stage" id="device-stage">
           <div class="device" id="device">
             <div class="phone" id="phone"><div id="shop-root"></div></div>
@@ -586,6 +622,7 @@
   <script src="js/demo-more.js"></script>
   <script src="js/demo-extras.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/edit-on-page.js"></script>
   <script src="js/step-saves.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/stats.js"></script>

@@ -17,8 +17,11 @@ function setPath(obj, path, value) {
 
 // ---- drawing and saving ----
 function drawPreview() {
-  $("shop-root").innerHTML = ShopRender.renderShop(shop);
+  // "Edit on the page" (edit-on-page.js) draws the same shop with its texts ready to type in.
+  const editing = typeof ShopEditPage !== "undefined" && ShopEditPage.isOn();
+  $("shop-root").innerHTML = ShopRender.renderShop(shop, { edit: editing });
   ShopBuyer.afterDraw($("shop-root"), shop);   // keep the buyer's search and filters
+  if (editing) ShopEditPage.afterDraw($("shop-root"));
 }
 
 function saveNow() {
@@ -53,6 +56,7 @@ function changed() {
 // ---- screens ----
 function showChooser() {
   if (shop && ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
+  if (typeof ShopEditPage !== "undefined") ShopEditPage.leave(false);   // edit-on-page.js
   $("chooser").hidden = false;
   $("builder").hidden = true;
   $("start-over").hidden = true;
@@ -75,6 +79,7 @@ function showBuilder() {
   $("shop-root").firstElementChild.classList.add("enter");
   if (typeof resetSaveBars === "function") { resetSaveBars(); refreshStepSaves(); }   // step-saves.js
   window.scrollTo(0, 0);
+  if (typeof ShopEditPage !== "undefined") ShopEditPage.restore();   // the way this seller last edited
 }
 
 function fillForm() {
@@ -746,7 +751,7 @@ function setFullPage(on) {
 $("full-open").addEventListener("click", () => setFullPage(true));
 $("full-exit").addEventListener("click", () => setFullPage(false));
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && document.body.classList.contains("full-shop") && !ShopBuyer.isOpen()) setFullPage(false);
+  if (e.key === "Escape" && document.body.classList.contains("full-shop") && !document.body.classList.contains("edit-page") && !ShopBuyer.isOpen()) setFullPage(false);
 });
 
 // "See products" and "Message seller" in the shop banner scroll to that section.
