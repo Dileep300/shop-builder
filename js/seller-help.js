@@ -1,6 +1,7 @@
 // seller-help.js
 // Help for first-time sellers (LATER.md item 14) and the delivery/payment lines (item 17):
-//  - a small "Tip" button next to fields that confuse people (country code, photos, prices);
+//  - a small "i" button next to fields that confuse people (country code, photos, prices),
+//    which opens the help in a pop-up;
 //  - live checks under WhatsApp and Instagram, with a link to test them;
 //  - idea chips for the optional Delivery, Payment and Returns lines;
 //  - "Ready to share?": a checklist above Download my shop.
@@ -32,7 +33,51 @@ function labelFor(id) {
   return document.querySelector('label[for="' + id + '"]') || $(id);
 }
 
-// Wrap the label in a row with a "Tip" button, and put the tip box right under it.
+// One shared pop-up for every field. A native <dialog> opened with showModal()
+// dims the page behind it, keeps keyboard focus inside, and closes with Esc.
+let infoDialog = null;
+let infoOpener = null;
+
+function getInfoDialog() {
+  if (infoDialog) return infoDialog;
+  const d = document.createElement("dialog");
+  d.className = "info-pop";
+  d.setAttribute("aria-labelledby", "info-pop-title");
+  d.innerHTML =
+    '<div class="info-pop-head"><h3 id="info-pop-title"></h3>' +
+    '<button type="button" class="info-pop-close" aria-label="Close"><span aria-hidden="true">\u00d7</span></button></div>' +
+    '<div class="info-pop-body" id="info-pop-body"></div>';
+  d.querySelector(".info-pop-close").addEventListener("click", () => d.close());
+  // A tap on the dimmed area outside the card closes it too.
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  d.addEventListener("close", () => {
+    document.documentElement.classList.remove("info-pop-open");
+    if (infoOpener && document.contains(infoOpener)) infoOpener.focus();
+    infoOpener = null;
+  });
+  document.body.appendChild(d);
+  infoDialog = d;
+  return d;
+}
+
+function openInfo(btn, title, html) {
+  const d = getInfoDialog();
+  d.querySelector("#info-pop-title").textContent = title;
+  d.querySelector("#info-pop-body").innerHTML = html;
+  infoOpener = btn;
+  document.documentElement.classList.add("info-pop-open");
+  if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+  d.querySelector(".info-pop-close").focus();
+}
+
+// The label's own words, without live parts such as the photo count.
+function labelText(label) {
+  const copy = label.cloneNode(true);
+  copy.querySelectorAll(".count").forEach(el => el.remove());
+  return copy.textContent.replace(/\s+/g, " ").trim();
+}
+
+// Put a small "i" button right after the label. Tapping it opens the pop-up.
 function addTip(id, html) {
   const label = labelFor(id);
   if (!label || label.closest(".label-row")) return;
@@ -41,26 +86,15 @@ function addTip(id, html) {
   label.parentNode.insertBefore(row, label);
   row.appendChild(label);
 
-  const box = document.createElement("div");
-  box.className = "tip-box";
-  box.id = "tip-" + id;
-  box.hidden = true;
-  box.innerHTML = html;
-
+  const title = labelText(label);
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "tip-btn";
-  btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-controls", box.id);
-  btn.setAttribute("aria-label", "Tip: " + label.textContent.replace(/\s+/g, " ").trim());
-  btn.innerHTML = '<span aria-hidden="true">?</span>Tip';
-  btn.addEventListener("click", () => {
-    const open = box.hidden;
-    box.hidden = !open;
-    btn.setAttribute("aria-expanded", String(open));
-  });
+  btn.className = "info-btn";
+  btn.setAttribute("aria-haspopup", "dialog");
+  btn.setAttribute("aria-label", "More about " + title);
+  btn.innerHTML = '<span aria-hidden="true">i</span>';
+  btn.addEventListener("click", () => openInfo(btn, title, html));
   row.appendChild(btn);
-  row.after(box);
 }
 
 Object.keys(SELLER_TIPS).forEach(id => addTip(id, SELLER_TIPS[id]));
