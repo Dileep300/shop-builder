@@ -1,0 +1,98 @@
+/* edit-on-page.css: styles for "Edit on the page" (js/edit-on-page.js).
+   Kept in its own file so the builder styles stay as they were. */
+/* ==== Edit on the page (edit-on-page.js, M37) ====
+   A second way to edit: the whole shop fills the screen and the seller types on it.
+   It reuses the "Open full page" layout (body.full-shop) and adds its own bar. */
+.mode-pick { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-top: 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); }
+.mode-pick button { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .45rem .95rem; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: .85rem; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s; }
+.mode-pick button:hover { color: var(--ink); }
+.mode-pick button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.mode-pick svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.ep-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; height: 52px; box-sizing: border-box; padding: 0 .6rem 0 1rem;
+  background: #1b1b1b; color: #fff; font-size: .82rem; }
+.ep-title { margin: 0; min-width: 0; display: flex; align-items: center; gap: .5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ep-title .dot { width: 7px; height: 7px; border-radius: 50%; background: #2da44e; flex: 0 0 auto; }
+.ep-status { color: rgba(255,255,255,.62); font-weight: 400; }
+.ep-actions { display: flex; align-items: center; gap: .4rem; flex: 0 0 auto; }
+.ep-btn { min-height: 36px; padding: .35rem .85rem; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: transparent; color: #fff;
+  font-size: .8rem; font-weight: 600; cursor: pointer; }
+.ep-btn:hover { border-color: #fff; }
+.ep-btn.solid { background: #fff; border-color: #fff; color: #1b1b1b; }
+.ep-btn[aria-expanded="true"] { background: rgba(255,255,255,.16); }
+.ep-device { display: flex; padding: 2px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; }
+.ep-device button { min-height: 32px; padding: .25rem .75rem; border: 0; border-radius: 999px; background: transparent; color: rgba(255,255,255,.75); font-size: .78rem; font-weight: 600; cursor: pointer; }
+body:not(.device-laptop) .ep-device [data-ep-device="phone"], body.device-laptop .ep-device [data-ep-device="laptop"] { background: #fff; color: #1b1b1b; }
+body.edit-page .preview-wrap { background: var(--page); }
+/* Phone width: the shop sits in a phone-wide column in the middle of the screen. */
+body.edit-page:not(.device-laptop) .phone { max-width: 430px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.edit-page .phone { scroll-behavior: auto; }
+
+.ep-hello { position: fixed; top: 62px; left: 50%; z-index: 300; transform: translateX(-50%); width: min(560px, calc(100% - 1.5rem)); box-sizing: border-box;
+  display: flex; align-items: flex-start; gap: .9rem; padding: .9rem 1rem; border-radius: 14px; background: #fff; color: var(--ink);
+  box-shadow: 0 18px 40px rgba(0,0,0,.18), 0 0 0 1px var(--line); font-size: .86rem; line-height: 1.45; }
+.ep-hello p { margin: 0; }
+.ep-hello .ep-btn { flex: 0 0 auto; background: var(--ink); border-color: var(--ink); }
+.ep-say { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 320; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+  margin: 0; padding: .6rem 1rem; border-radius: 12px; background: #1b1b1b; color: #fff; font-size: .84rem; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
+.ep-look { position: fixed; top: 52px; right: 0; bottom: 0; z-index: 310; width: min(400px, 100%); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  padding: 1rem 1.1rem 2rem; background: var(--surface); color: var(--ink); box-shadow: -18px 0 40px rgba(0,0,0,.14); }
+.ep-look-head { display: flex; align-items: center; justify-content: space-between; }
+.ep-look-head h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+.ep-look-head h2:focus { outline: none; }
+.ep-look-sub { margin: 1.1rem 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ep-look .themes, .ep-look .fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ep-look .hint { margin-top: 1.2rem; }
+
+/* The page itself while editing: dotted lines show what can be typed in. */
+#shop-root .is-editing [data-edit] { outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); outline-offset: 3px; border-radius: 3px; cursor: text; min-width: 1.5ch; }
+#shop-root .is-editing [data-edit]:hover { outline-color: currentColor; }
+#shop-root .is-editing [data-edit]:focus { outline: 2px solid currentColor; outline-offset: 3px; background: color-mix(in srgb, currentColor 7%, transparent); }
+#shop-root .is-editing [data-edit].ed-empty::before { content: attr(data-ph); opacity: .55; font-style: italic; pointer-events: none; }
+#shop-root .is-editing [data-edit][data-multi] { white-space: pre-wrap; }
+#shop-root .is-editing .announce [data-edit] { display: inline-block; }
+#shop-root .is-editing .hero-text, #shop-root .is-editing .pd-notes { min-height: 1.2em; }
+
+#shop-root .ed-tools { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .55rem; }
+#shop-root .ed-tool { min-height: 32px; padding: .3rem .6rem; border: 1px dashed color-mix(in srgb, var(--text) 45%, transparent); border-radius: 999px; background: transparent;
+  color: var(--text); font: 600 .72rem/1.2 inherit; font-family: inherit; cursor: pointer; }
+#shop-root .ed-tool:hover { border-style: solid; }
+#shop-root .ed-del { color: #b42318; border-color: rgba(180,35,24,.5); }
+#shop-root .ed-del.armed { background: #b42318; border-style: solid; border-color: #b42318; color: #fff; }
+#shop-root .ed-add-card { order: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 180px; padding: 1rem;
+  border: 2px dashed color-mix(in srgb, var(--text) 35%, transparent); border-radius: 14px; background: transparent; color: var(--text); font: 600 .9rem/1.3 inherit; font-family: inherit; cursor: pointer; }
+#shop-root .ed-add-card > span { font-size: 1.8rem; line-height: 1; }
+#shop-root .ed-add-card:hover { border-color: var(--text); }
+#shop-root .ed-add-card.small { flex-direction: row; min-height: 0; width: 100%; margin-top: .8rem; padding: .75rem 1rem; }
+#shop-root .ed-add-card.small > span { font-size: 1.2rem; }
+#shop-root .ed-add-x { list-style: none; display: flex; align-items: center; min-width: 12rem; }
+#shop-root .ed-add-x .ed-add-card.small { margin: 0; height: 100%; }
+#shop-root .ed-xcard { flex-wrap: wrap; }
+#shop-root .ed-xcard .ed-tools { flex-basis: 100%; }
+
+#shop-root .ed-photos { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 0; padding: 0; }
+#shop-root .ed-photos li { position: relative; width: 76px; height: 76px; }
+#shop-root .ed-photos img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+#shop-root .ed-shot, #shop-root .ed-cover { position: absolute; left: 4px; bottom: 4px; padding: .1rem .4rem; white-space: nowrap; border: 0; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font: 600 .6rem/1.5 inherit; font-family: inherit; cursor: pointer; }
+#shop-root .ed-cover { background: rgba(255,255,255,.9); color: #1b1b1b; cursor: default; }
+#shop-root .ed-shot.ed-x { left: auto; right: 4px; top: 4px; bottom: auto; width: 24px; height: 24px; padding: 0; font-size: .9rem; line-height: 24px; }
+#shop-root .ed-add-shot { width: 100%; height: 100%; border: 2px dashed color-mix(in srgb, var(--text) 35%, transparent); border-radius: 10px; background: transparent; color: var(--text); font: 600 .78rem/1.2 inherit; font-family: inherit; cursor: pointer; }
+
+#shop-root .ed-faq { padding: .8rem 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+#shop-root .ed-q { margin: 0 0 .4rem; font-weight: 700; }
+#shop-root .ed-a { margin: 0 0 .55rem; opacity: .85; }
+#shop-root .ed-contact { display: grid; gap: .45rem; margin: .4rem 0 1rem; padding: .8rem 1rem; border: 1px dashed color-mix(in srgb, var(--text) 35%, transparent); border-radius: 12px; text-align: left; }
+#shop-root .ed-contact p { margin: 0; }
+#shop-root .ed-k { display: inline-block; min-width: 6rem; font-weight: 700; }
+#shop-root .ed-pre { opacity: .6; }
+#shop-root .ed-warn { color: #b42318; font-size: .8rem; }
+#shop-root .ed-select { max-width: 100%; padding: .2rem .4rem; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+
+@media (max-width: 700px) {
+  .ep-device, .ep-status { display: none; }
+  .ep-bar { padding-left: .8rem; }
+  .ep-look { width: 100%; }
+}
+#shop-root .ed-contact [data-edit] { margin-left: 4px; }

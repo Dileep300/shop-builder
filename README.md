@@ -33,7 +33,7 @@ beauty, handmade, home bakes or others), customizes it, and gets a shop page. Bu
 ## What it does
 
 1. Pick a product type: watches, clothing, shoes, tattoos, jewelry, beauty, handmade, home bakes or **others**. Each type asks for different product details and has its own demo shop. **Others** is for anything not in the list: the seller says what they sell and names up to 3 details of their own (for example Scent, Size, Burn time).
-2. Customize the shop: name, city, logo, colors, font, banner text, about text, FAQ and contact details.
+2. Customize the shop: name, city, logo, colors, font, banner text, about text, FAQ and contact details. Two ways to edit, same shop: **Form and preview** (form on the left, live preview on the right) or **Edit on the page** (tap the words on the shop itself and type).
 3. Turn page sections on or off and move them up or down with buttons.
 4. Add, edit and delete products, each with up to 5 photos (buyers swipe through them on the card), name, price, a unique product code, details and Available/Sold.
 5. Choose the layout: banner style, what the floating top bar shows, an announcement line, logo placement, product layout, and a ⋯ corner menu for About, FAQ and How to buy.
@@ -121,6 +121,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/shop-life.js`: movement and small extras on the buyer's page (reveals, progress line, fly to cart, Pick one for me, photo zoom). Also copied into the downloaded shop. Skipped under reduced motion.
 - `js/motion.js`: the start screen's movement. Runs only if the device does not ask for reduced motion.
 - `js/app.js`: connects the form, preview and saving.
+- `js/edit-on-page.js` and `css/edit-on-page.css`: the Edit on the page way of editing. `render.js` marks every editable text with `data-edit` (only when asked with `renderShop(shop, { edit: true })`, never for buyers or the downloaded shop); this file makes those texts typeable and saves them into the same shop data as the form.
 - `js/seller-help.js`: the Tip buttons, the WhatsApp/Instagram checks, the idea chips for Delivery, Payment and Returns, and the Ready to share? checklist.
 - `js/download.js`: Download my shop. Builds the zip in the browser with [JSZip](https://stuk.github.io/jszip/) (free, MIT licence, `js/vendor/`). `js/online-ui.js`: the Put your shop online part of the editor. `js/shop-page.js`: starts the downloaded shop (not used by the editor).
 - `js/order-taps.js`: optional. Sends one small row (action, product code, app, random cart number) to the seller's own Google Form when a buyer taps WhatsApp or Instagram on the downloaded shop. No buyer details. Not used by the editor's preview.
@@ -194,6 +195,7 @@ See [SECURITY.md](SECURITY.md) for what protects buyers, sellers and the site, a
 - M35: A demo video is easier to follow when it tells one story (one seller, one product, one order) than when it lists every feature. Real recordings show that the product works; zooming in on the part that changes keeps small UI text readable, and typing can be sped up without losing what happened.
 - M36: "No server" did not mean "no data": a Google Form is a free, append-only table that anyone can write to and only the seller can read, which is exactly what click counting needs. Deciding what NOT to collect came first (no buyer details at all), and the pre-filled link trick (the seller types the column names as answers) let the app find the form's hidden field ids without asking the seller to read page source.
 - M37: Most first-time seller mistakes are small and predictable (a phone number without its country code, a product left at $0, a photo missing), so the best help sits right next to the field and checks the actual data, instead of a long guide. Optional fields must disappear completely when empty, or the shop looks unfinished.
+- M38: Some sellers think in forms, others want to point at the thing they want to change. Drawing the same page with "editable" marks, instead of building a second editor, kept one source of truth: both ways read and write the same shop data, and the buyer's page code stays the same.
 - M12: A long form feels lighter when it shows progress and the next step, and when each type starts with a good-looking default instead of a blank one. Words should follow the shop type ("Add a design" for tattoos, "Add a watch" for watches), which the config already knows, so no new if-statements were needed.
 
 ## Message button links (checked in the official docs)

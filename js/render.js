@@ -108,6 +108,31 @@ const ShopRender = (function () {
       <span class="dots" aria-hidden="true">${dots}</span>`;
   }
 
+  // ---- editing on the page (edit-on-page.js) ----
+  // When the seller picks "Edit on the page", the page is drawn with E = true: each text
+  // the seller can change carries data-edit="its place in the shop data", and empty ones
+  // show a faded example. Pages for buyers (and downloaded shops) are drawn with E = false.
+  let E = false;
+  function ed(path, label, ph, max, extra) {
+    if (!E) return "";
+    return ` data-edit="${esc(path)}" data-label="${esc(label)}" data-ph="${esc(ph || "")}" data-max="${max}"${extra ? " " + extra : ""}`;
+  }
+  function anA(word) { return (/^[aeiou]/i.test(word) ? "an " : "a ") + word; }
+
+  // Small edit buttons under a product while editing on the page.
+  function cardTools(shop, p) {
+    if (!E) return "";
+    const sold = p.status === "sold";
+    const words = p.extra ? ["in stock", "sold out"] : ["available", "sold"];
+    const id = esc(p.id);
+    return `<div class="ed-tools" role="group" aria-label="Change ${esc(p.name)}">
+      <button type="button" class="ed-tool" data-ed-act="photos" data-pid="${id}">Photos</button>
+      <button type="button" class="ed-tool" data-ed-act="status" data-pid="${id}">Mark ${sold ? words[0] : words[1]}</button>
+      ${p.extra ? "" : `<button type="button" class="ed-tool" data-view="${id}">More details</button>`}
+      <button type="button" class="ed-tool ed-del" data-ed-act="delete" data-pid="${id}">Delete</button>
+    </div>`;
+  }
+
   function nameOf(shop) { return ShopConfig.displayName(shop); }
   function typeOf(shop) { return ShopConfig.PRODUCT_TYPES[shop.type]; }
   function page(shop) { return ShopConfig.pageFor(shop); }
@@ -120,11 +145,12 @@ const ShopRender = (function () {
   // Only sections that are turned on (Page sections) and ticked for the menu.
   function menuIds(shop) {
     const d = design(shop);
-    if (d.menu === "off") return [];
+    if (E || d.menu === "off") return [];   // while editing on the page, everything shows on the page
     return shop.sections.filter(s => s.enabled && d.menuItems[s.id] && hasContent(shop, s.id)).map(s => s.id);
   }
   // About and FAQ stay hidden from buyers until the seller has written them.
   function hasContent(shop, id) {
+    if (E && (id === "about" || id === "faq")) return true;   // shown empty, ready to write
     if (id === "about") return !!shop.aboutText.trim();
     if (id === "faq") return ShopConfig.answeredFaq(shop).length > 0;
     return true;
@@ -190,6 +216,7 @@ const ShopRender = (function () {
   // announcement that either stays on screen with the bar or scrolls away.
   function announce(shop) {
     const text = design(shop).announce.trim();
+    if (E) return `<p class="announce"><span${ed("design.announce", "Announcement line", "Tap to add a short announcement (optional)", 80)}>${esc(design(shop).announce)}</span></p>`;
     return text ? `<p class="announce">${esc(text)}</p>` : "";
   }
 
@@ -247,7 +274,9 @@ const ShopRender = (function () {
     const words = esc(nameOf(shop)).split(" ").map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ");
     // The seller's city, with a pin, right under the shop name.
     const city = (shop.city || "").trim();
-    const where = city ? `<p class="hero-city">${ICONS.pin}<span><span class="sr-only">Based in </span>${esc(city)}</span></p>` : "";
+    const where = E
+      ? `<p class="hero-city">${ICONS.pin}<span${ed("city", "City", "Add your city (optional)", ShopConfig.CITY_MAX)}>${esc(city)}</span></p>`
+      : city ? `<p class="hero-city">${ICONS.pin}<span><span class="sr-only">Based in </span>${esc(city)}</span></p>` : "";
     // Photo banner: the seller's banner photo, or else their first product photo.
     let bg = "";
     if (design(shop).banner === "photo") {
@@ -259,10 +288,11 @@ const ShopRender = (function () {
       <div class="hero-copy">
         ${logo}
         <p class="kicker">${esc(pg.eyebrow || typeOf(shop).label)}</p>
-        <h1>${words}</h1>
+        ${E ? `<h1${ed("name", "Shop name", "Your shop name", 40)}>${esc(shop.name)}</h1>` : `<h1>${words}</h1>`}
         ${where}
         ${ornament}
-        ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
+        ${E ? `<p class="hero-text"${ed("bannerText", "Banner text", "For example: " + (typeOf(shop).defaultBanner || "One short line about your shop"), 80)}>${esc(shop.bannerText)}</p>`
+          : shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
         ${infoBadges(shop, "hero")}
         ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
       </div>
@@ -309,6 +339,7 @@ const ShopRender = (function () {
     const meta = metaLine(shop, p);
     const ff = page(shop).filterField;
     const search = [p.name, p.code, p.details].concat(Object.values(p.fields || {})).join(" ").toLowerCase();
+    const at = shop.products.indexOf(p);   // place in shop.products, for editing on the page
     const num = look === "studio" ? `<em class="num-tag">No. ${String(i + 1).padStart(2, "0")}</em>` : "";
     return `<article class="card ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}" data-index="${i}" data-price="${Number(p.price) || 0}"
         data-group="${esc(ff && p.fields ? p.fields[ff] || "" : "")}" data-search="${esc(search)}" data-sold="${sold}">
@@ -319,11 +350,13 @@ const ShopRender = (function () {
         <button type="button" class="heart ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}" aria-label="Save ${esc(p.name)}">${ICONS.heartLiquid}</button>
       </div>
       <div class="card-body">
-        <h3><button type="button" class="name-btn" data-view="${esc(p.id)}">${esc(p.name)}</button></h3>
+        <h3>${E ? `<span class="name-btn"${ed("products." + at + ".name", "Name", "Name", 60)}>${esc(p.name)}</span>`
+          : `<button type="button" class="name-btn" data-view="${esc(p.id)}">${esc(p.name)}</button>`}</h3>
         ${p.code ? `<p class="pcode"><span class="sr-only">Code </span>${esc(p.code)}</p>` : ""}
         ${meta ? `<p class="meta">${esc(meta)}</p>` : ""}
-        <p class="price">${esc(ShopConfig.formatPrice(p.price))}</p>
+        <p class="price"${ed("products." + at + ".price", "Price", "0", 12, 'data-kind="price"')}>${esc(ShopConfig.formatPrice(p.price))}</p>
         ${addButton(shop, p, "add")}
+        ${cardTools(shop, p)}
       </div>
     </article>`;
   }
@@ -357,6 +390,17 @@ const ShopRender = (function () {
   function extraCard(shop, p) {
     const sold = p.status === "sold";
     const pic = p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="x-none" aria-hidden="true">+</span>`;
+    if (E) {
+      const at = shop.products.indexOf(p);
+      return `<li class="xcard ed-xcard ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}">
+        <span class="x-photo">${pic}</span>
+        <div class="x-body">
+          <span class="name-btn x-name"${ed("products." + at + ".name", "Name", "Name", 60)}>${esc(p.name)}</span>
+          <span class="x-price"${ed("products." + at + ".price", "Price", "0", 12, 'data-kind="price"')}>${esc(ShopConfig.formatPrice(p.price))}</span>
+        </div>
+        ${cardTools(shop, p)}
+      </li>`;
+    }
     return `<li class="xcard ${sold ? "is-sold" : ""}" data-id="${esc(p.id)}">
       <button type="button" class="x-photo" data-view="${esc(p.id)}" tabindex="-1" aria-hidden="true">${pic}</button>
       <div class="x-body">
@@ -370,12 +414,13 @@ const ShopRender = (function () {
   // The row of extra items under the products. Sold-out extras go last.
   function extrasRow(shop) {
     const list = ShopConfig.extraItems(shop);
-    if (!list.length) return "";
+    if (!list.length && !E) return "";
     const ex = ShopConfig.extrasFor(shop.type);
+    const addX = E ? `<li class="ed-add-x"><button type="button" class="ed-add-card small" data-ed-act="add-extra"><span aria-hidden="true">+</span> Add an extra item</button></li>` : "";
     const sorted = list.filter(p => p.status !== "sold").concat(list.filter(p => p.status === "sold"));
     return `<div class="shop-extras" aria-labelledby="extras-title">
       <div class="ex-head"><p class="kicker">${esc(ex.kicker)}</p><h3 id="extras-title">${esc(ex.heading)}</h3></div>
-      <ul class="ex-row">${sorted.map(p => extraCard(shop, p)).join("")}</ul>
+      <ul class="ex-row">${sorted.map(p => extraCard(shop, p)).join("")}${addX}</ul>
     </div>`;
   }
 
@@ -403,8 +448,9 @@ const ShopRender = (function () {
     const n = items.length;
     const pg = page(shop);
     const extras = extrasRow(shop);
-    const list = n
-      ? `<div class="grid">${items.map((p, i) => productCard(shop, p, i)).join("")}</div>
+    const addCard = E ? `<button type="button" class="ed-add-card" data-ed-act="add"><span aria-hidden="true">+</span> Add ${esc(anA(typeOf(shop).itemName || "product"))}</button>` : "";
+    const list = n || E
+      ? `<div class="grid">${items.map((p, i) => productCard(shop, p, i)).join("")}${addCard}</div>
          <div class="no-match" hidden><p>Nothing matches. Try another word or filter.</p><button type="button" class="link-btn" data-reset>Show everything</button></div>`
       : extras ? "" : `<p class="s-empty">No ${esc(itemWord(shop, 2))} yet. Check back soon.</p>`;
     return `<section class="sec products" data-section="products">
@@ -422,10 +468,21 @@ const ShopRender = (function () {
     if (!hasContent(shop, "about")) return "";
     const logo = shop.logo ? `<img class="about-logo" src="${esc(shop.logo)}" alt="">` : "";
     return `<section class="sec about" data-section="about"><div class="about-card">${logo}
-      <div><p class="kicker">${esc(page(shop).about || "About")}</p><h2>About ${esc(nameOf(shop))}</h2><p class="about-text">${esc(shop.aboutText)}</p></div></div></section>`;
+      <div><p class="kicker">${esc(page(shop).about || "About")}</p><h2>About ${esc(nameOf(shop))}</h2><p class="about-text"${ed("aboutText", "About you", typeOf(shop).aboutHint || "Who you are and what you sell.", 600, "data-multi")}>${esc(shop.aboutText)}</p></div></div></section>`;
   }
 
   function faq(shop) {
+    if (E) {
+      // Every question, answered or not, as plain boxes (a <details> would open and close on every tap).
+      const rows = shop.faq.map((f, i) => `<div class="ed-faq">
+        <p class="ed-q"${ed("faq." + i + ".q", "Question " + (i + 1), "Write a question", 120)}>${esc(f.q)}</p>
+        <p class="ed-a"${ed("faq." + i + ".a", "Answer " + (i + 1), "Write the answer. Buyers only see questions that have one.", 400, "data-multi")}>${esc(f.a)}</p>
+        <button type="button" class="ed-tool ed-del" data-ed-act="faq-del" data-i="${i}">Delete question</button>
+      </div>`).join("");
+      const more = shop.faq.length < ShopConfig.MAX_FAQ
+        ? `<button type="button" class="ed-add-card small" data-ed-act="faq-add"><span aria-hidden="true">+</span> Add a question</button>` : "";
+      return `<section class="sec faq" data-section="faq"><p class="kicker">Good to know</p><h2>Questions</h2><div class="faq-list ed-faq-list">${rows}</div>${more}</section>`;
+    }
     if (!hasContent(shop, "faq")) return "";
     const body = ShopConfig.answeredFaq(shop).map(f =>
       `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
@@ -468,13 +525,26 @@ const ShopRender = (function () {
     </ol>`;
   }
 
+  // While editing on the page: the WhatsApp number and Instagram name, typed right in the Contact card.
+  function contactEdit(shop) {
+    if (!E) return "";
+    const wa = shop.contact.whatsapp.trim(), ig = shop.contact.instagram.trim();
+    const waBad = wa && !ShopMessage.cleanWhatsapp(wa), igBad = ig && !ShopMessage.cleanInstagram(ig);
+    return `<div class="ed-contact">
+      <p><span class="ed-k">WhatsApp</span> <span class="ed-pre">+</span><span${ed("contact.whatsapp", "WhatsApp number with country code", "15551234567", 20, 'inputmode="tel"')}>${esc(shop.contact.whatsapp)}</span></p>
+      ${waBad ? `<p class="ed-warn">That does not look like a full phone number with country code.</p>` : ""}
+      <p><span class="ed-k">Instagram</span> <span class="ed-pre">@</span><span${ed("contact.instagram", "Instagram username", "myshop", 60, 'autocapitalize="none"')}>${esc(shop.contact.instagram)}</span></p>
+      ${igBad ? `<p class="ed-warn">That does not look like an Instagram username.</p>` : ""}
+    </div>`;
+  }
+
   function contact(shop) {
     const buttons = messageButtons(shop, null);
     const body = buttons
       ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
          ${shop.products.length ? howToBuy(shop) : ""}${infoBadges(shop, "contact")}<div class="contact-btns">${buttons}</div>`
       : "<p class='s-empty'>No contact details yet.</p>";
-    return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(nameOf(shop))}</h2>${body}</div></section>`;
+    return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(nameOf(shop))}</h2>${contactEdit(shop)}${body}</div></section>`;
   }
 
   // ---------- cart bar, cart panel and product pop-up ----------
@@ -532,6 +602,17 @@ const ShopRender = (function () {
       <div class="sheet-body">${body}</div></div>`;
   }
 
+  // While editing on the page: every photo with buttons to make it the cover or remove it.
+  function photoTools(p) {
+    const photos = photosOf(p), id = esc(p.id);
+    const shots = photos.map((src, i) => `<li><img src="${esc(src)}" alt="Photo ${i + 1}">
+      ${i ? `<button type="button" class="ed-shot" data-ed-act="cover" data-pid="${id}" data-i="${i}" aria-label="Make photo ${i + 1} the cover">Make cover</button>` : `<span class="ed-cover">Cover</span>`}
+      <button type="button" class="ed-shot ed-x" data-ed-act="photo-del" data-pid="${id}" data-i="${i}" aria-label="Remove photo ${i + 1}">×</button></li>`).join("");
+    const add = photos.length < ShopConfig.MAX_PHOTOS
+      ? `<li><button type="button" class="ed-add-shot" data-ed-act="photos" data-pid="${id}"><span aria-hidden="true">+</span> Add</button></li>` : "";
+    return `<ul class="ed-photos" aria-label="Photos">${shots}${add}</ul>`;
+  }
+
   // Small photos under the big one in the pop-up: tap one to jump to it.
   function thumbs(p) {
     const photos = photosOf(p);
@@ -544,8 +625,17 @@ const ShopRender = (function () {
     const w = cartWords(shop);
     const sold = p.status === "sold";
     const saved = ShopBuyer.isSaved(p.id);
-    const rows = ShopConfig.fieldsFor(shop).map(f => {
+    const at = shop.products.indexOf(p);
+    const rows = (p.extra && E ? [] : ShopConfig.fieldsFor(shop)).map(f => {
       const v = p.fields && p.fields[f.key];
+      if (E) {
+        const path = "products." + at + ".fields." + f.key;
+        if (f.input === "select") {
+          return `<div><dt>${esc(f.label)}</dt><dd><select class="ed-select" data-ed-select="${esc(path)}" aria-label="${esc(f.label)}">
+            <option value="">Choose...</option>${f.options.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></dd></div>`;
+        }
+        return `<div><dt>${esc(f.label)}</dt><dd${ed(path, f.label, "Add", 60, f.input === "number" ? 'inputmode="decimal"' : "")}>${esc(v || "")}</dd></div>`;
+      }
       return v ? `<div><dt>${esc(f.label)}</dt><dd>${esc(v)}</dd></div>` : "";
     }).join("");
     const ask = sold ? "" : messageButtons(shop, p);
@@ -555,14 +645,15 @@ const ShopRender = (function () {
       <div class="sheet-body pd">
         <div class="pd-media">
           <div class="pd-photo">${photosOf(p).length ? slides(photosOf(p), p.id, p.name, {}) : "<span>No photo</span>"}</div>
-          ${thumbs(p)}
+          ${E ? photoTools(p) : thumbs(p)}
         </div>
         <div class="pd-info">
-          <h2 id="sheet-title" tabindex="-1">${esc(p.name)}</h2>
-          <p class="pd-price">${esc(ShopConfig.formatPrice(p.price))}</p>
+          <h2 id="sheet-title" tabindex="-1">${E ? `<span${ed("products." + at + ".name", "Name", "Name", 60)}>${esc(p.name)}</span>` : esc(p.name)}</h2>
+          <p class="pd-price"${ed("products." + at + ".price", "Price", "0", 12, 'data-kind="price"')}>${esc(ShopConfig.formatPrice(p.price))}</p>
           ${p.code ? `<p class="pd-code">Code <strong>${esc(p.code)}</strong> <span>Your message to the seller uses this code.</span></p>` : ""}
           ${rows ? `<dl class="specs">${rows}</dl>` : ""}
-          ${p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
+          ${E ? `<p class="pd-notes"${ed("products." + at + ".details", p.extra ? "Short note" : (typeOf(shop).detailsLabel || "Details"), "Tap to add details buyers should know", 500, "data-multi")}>${esc(p.details || "")}</p>${cardTools(shop, p)}`
+            : p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
           ${addButton(shop, p, "big-add")}
           ${goesWith(shop, p)}
           <div class="pd-row">
@@ -638,7 +729,9 @@ const ShopRender = (function () {
   const SECTION_RENDERERS = { banner, products, about, faq, contact };
 
   // Build the whole page, in the order the seller chose, skipping sections turned off.
-  function renderShop(shop) {
+  // opts.edit: draw the page for editing on the page (edit-on-page.js), never for buyers.
+  function renderShop(shop, opts) {
+    E = !!(opts && opts.edit);
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
     const head = ShopConfig.FONTS.find(f => f.name === shop.headFont) || font;
     const c = shop.colors;
@@ -657,7 +750,7 @@ const ShopRender = (function () {
     // Bottom corners: a round ⋯ button that floats above the page (and above the cart bar).
     const fab = menuIds(shop).length && d.menu.startsWith("bottom")
       ? `<div class="fab-wrap fab-${d.menu}">${menuButton("fab")}</div>` : "";
-    return `<div class="shop ${classes}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${fab}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
+    return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${fab}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
   return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };
