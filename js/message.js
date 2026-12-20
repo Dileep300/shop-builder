@@ -8,9 +8,7 @@
 //    https://faq.whatsapp.com/5913398998672934
 //  - Instagram: https://ig.me/m/<username> opens a chat with that account. The docs
 //    describe no way to pre-fill text, and say ig.me links are not supported on
-//    Instagram Web. So we also offer a Copy message button, plus a plain
-//    https://www.instagram.com/<username>/ profile link as a fallback (it opens
-//    everywhere; the buyer taps Message there).
+//    Instagram Web. So we also offer a Copy message button.
 //    https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links
 
 const ShopMessage = (function () {
@@ -61,7 +59,7 @@ const ShopMessage = (function () {
   // Text for the Share button. There is no public shop link yet (see LATER.md),
   // so we share the item and the seller's WhatsApp or Instagram link instead.
   function shareText(shop, product) {
-    const where = whatsappUrl(shop, text(shop, product)) || instagramProfileUrl(shop);
+    const where = whatsappUrl(shop, text(shop, product)) || instagramUrl(shop);
     return product.name + (product.code ? " [" + product.code + "]" : "") + " (" + ShopConfig.formatPrice(product.price) + ")" + ((shop.name || "").trim() ? " from " + shop.name.trim() : "") +
       (where ? ". Message the seller: " + where : "");
   }
@@ -74,12 +72,6 @@ const ShopMessage = (function () {
   function instagramUrl(shop) {
     const u = cleanInstagram(shop.contact.instagram);
     return u ? "https://ig.me/m/" + encodeURIComponent(u) : "";
-  }
-
-  // The seller's public profile page. Not a chat, but it opens on every device.
-  function instagramProfileUrl(shop) {
-    const u = cleanInstagram(shop.contact.instagram);
-    return u ? "https://www.instagram.com/" + encodeURIComponent(u) + "/" : "";
   }
 
   async function copyText(value) {
@@ -115,5 +107,5 @@ const ShopMessage = (function () {
     });
   }
 
-  return { cleanWhatsapp, cleanInstagram, ref, text, orderText, shareText, whatsappUrl, instagramUrl, instagramProfileUrl, copyText, bindCopy };
+  return { cleanWhatsapp, cleanInstagram, ref, text, orderText, shareText, whatsappUrl, instagramUrl, copyText, bindCopy };
 })();

@@ -321,20 +321,7 @@
           <label for="f-wa">WhatsApp number</label>
           <div class="prefixed"><span aria-hidden="true">+</span><input type="tel" id="f-wa" data-path="contact.whatsapp" placeholder="15551234567" maxlength="20"></div>
           <p class="error" id="wa-error" hidden>That does not look like a full phone number with country code.</p>
-          <p class="hint">Include the country code, for example 1 for the US or 91 for India.</p>
-          <!-- Filled by seller-help.js: a "Test my link" check, or a warning when the country code looks missing -->
-          <p class="hint contact-check" id="wa-check" aria-live="polite" hidden></p>
-
-          <fieldset class="info-box">
-            <legend>Delivery and payment <span class="opt-word">(optional)</span></legend>
-            <p class="hint top">Buyers often ask these before they message. Each line you fill in shows as a small badge at the top of your shop and in the cart. Leave a line empty to hide it. Buyers still pay you after you chat, not on the page.</p>
-            <label for="f-info-ships">Delivery</label>
-            <input type="text" id="f-info-ships" data-path="info.ships" maxlength="60" data-info="ships">
-            <label for="f-info-pay">Payment</label>
-            <input type="text" id="f-info-pay" data-path="info.pay" maxlength="60" data-info="pay">
-            <label for="f-info-returns">Returns</label>
-            <input type="text" id="f-info-returns" data-path="info.returns" maxlength="60" data-info="returns">
-          </fieldset>
+          <p class="hint">Include the country code, for example 1 for the US.</p>
         </section>
 
         <div class="extras-divider"><span>Extras</span></div>
@@ -477,23 +464,6 @@
             <p class="hint"><b>Buyer privacy:</b> only the product code, the app and a random cart number are sent. Never a buyer's name, phone number, message or location. Your shop shows a short note about this at the bottom, and buyers whose browser asks sites not to track them are not counted. Taps in this editor's preview never count.</p>
             <p class="hint">Want charts? A free Looker Studio dashboard and ready SQL are in <a href="https://github.com/Dileep300/shop-builder/tree/main/analysis/order-taps" target="_blank" rel="noopener noreferrer">analysis/order-taps</a>.</p>
           </details>
-          <!-- Ready to share? Built by seller-help.js. Green ticks are checked for the seller;
-               the last three are things only they can check, so they tick them. -->
-          <div class="share-check" id="share-check" aria-labelledby="h-share-check">
-            <div class="share-check-head">
-              <h3 id="h-share-check">Ready to share?</h3>
-              <span class="share-check-count" id="share-check-count"></span>
-            </div>
-            <p class="hint top">A quick check before you download your shop and put the link in your bio. It never stops you downloading.</p>
-            <ul class="checklist share-list" id="share-list"></ul>
-            <p class="label-like" id="share-self-label">Check these yourself</p>
-            <div class="share-self" role="group" aria-labelledby="share-self-label">
-              <label class="check toggle"><input type="checkbox" data-share-check="tested"> I tested my Message link and it opened a chat with me</label>
-              <p class="hint share-test" id="share-test-row" hidden>Test it now: <a href="#" id="share-test" target="_blank" rel="noopener noreferrer"></a></p>
-              <label class="check toggle"><input type="checkbox" data-share-check="phone"> I looked at the whole shop in the Phone preview</label>
-              <label class="check toggle"><input type="checkbox" data-share-check="prices"> Every price and Sold label is right</label>
-            </div>
-          </div>
 
           <div class="editor-actions dl-actions">
             <button type="button" class="btn big dl-btn" id="dl-btn"><span aria-hidden="true">↓</span> Download my shop</button>
@@ -593,6 +563,5 @@
   <script src="js/dashboard.js"></script>
   <script src="js/download.js"></script>
   <script src="js/online-ui.js"></script>
-  <script src="js/seller-help.js"></script>
 </body>
 </html>

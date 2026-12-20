@@ -69,12 +69,6 @@ const ShopStore = (function () {
 
     const ct = raw.contact || {};
     shop.contact = { instagram: str(ct.instagram, 60), whatsapp: str(ct.whatsapp, 20) };
-    // Optional delivery, payment and returns lines, shown as small badges to buyers.
-    const inf = raw.info && typeof raw.info === "object" ? raw.info : {};
-    ShopConfig.INFO_FIELDS.forEach(f => { shop.info[f.key] = str(inf[f.key], ShopConfig.INFO_MAX); });
-    // The seller's own ticks in "Ready to share?" (things only they can check).
-    const sc = raw.shareChecks && typeof raw.shareChecks === "object" ? raw.shareChecks : {};
-    Object.keys(shop.shareChecks).forEach(k => { shop.shareChecks[k] = sc[k] === true; });
 
     // Sections: keep the saved order and on/off, ignore unknown ones, add any missing.
     const known = ShopConfig.SECTIONS.map(s => s.id);

@@ -22,7 +22,6 @@ function updateOnline(done) {
   if (document.activeElement !== taps) taps.value = shop.tapsForm || "";
   $("taps-remove").hidden = !shop.tapsForm;
   if (shop.tapsForm) $("taps-box").open = true;
-  if (typeof updateSellerHelp === "function") updateSellerHelp();   // seller-help.js: tips and Ready to share?
 }
 
 function sizeText(bytes) {

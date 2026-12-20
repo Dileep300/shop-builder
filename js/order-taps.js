@@ -109,8 +109,6 @@ const ShopTaps = (function () {
     const href = el.getAttribute("href") || "";
     if (/^https:\/\/wa\.me\//i.test(href)) return "whatsapp";
     if (/^https:\/\/ig\.me\//i.test(href)) return "instagram";
-    // The profile link (footer, and "Chat not opening?" under Instagram buttons) counts as Instagram too.
-    if (/^https:\/\/(www\.)?instagram\.com\//i.test(href)) return "instagram";
     return "";
   }
 
@@ -141,7 +139,7 @@ const ShopTaps = (function () {
     root.addEventListener("click", e => {
       const shop = getShop();
       if (!shop || !shop.tapsForm) return;
-      const el = e.target.closest("a.mbtn, button.mbtn[data-copy], .foot-links a, .ig-fallback a");
+      const el = e.target.closest("a.mbtn, button.mbtn[data-copy], .foot-links a");
       if (!el) return;
       const rows = rowsForTap(shop, el);
       if (rows.length) send(shop.tapsForm, rows, false);
