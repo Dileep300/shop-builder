@@ -597,6 +597,7 @@ const ShopRender = (function () {
         ${links ? `<p class="foot-links">${links}</p>` : ""}</div>
       <div class="foot-end"><button type="button" class="foot-top" data-jump="top">Back to top ↑</button>
         <span class="foot-made">Made with Shop Builder</span></div>
+      ${shop.tapsForm ? `<p class="foot-privacy">This shop counts which products get ordered or asked about: only the product code and the app used (WhatsApp or Instagram). Never your name, number or messages.</p>` : ""}
     </footer>`;
   }
 

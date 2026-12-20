@@ -18,6 +18,8 @@
     ShopBuyer.afterDraw(root, shop);
   }
 
+  // Order taps first: it must see the cart before buyer.js handles the click.
+  if (typeof ShopTaps !== "undefined") ShopTaps.bind(root, () => shop);
   ShopBuyer.bind(root, () => shop);   // cart, saved items, search, pop-ups
 
   // "See products", "Message seller" and the shop name scroll to that part of the page.

@@ -724,6 +724,8 @@
 .foot-end { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
 .foot-top { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 600; }
 .foot-made { opacity: .75; font-size: .72rem; }
+/* Shown only when the seller counts order taps (order-taps.js): what is and is not collected. */
+.foot-privacy { flex: 1 1 100%; margin: 0; font-size: .72rem; line-height: 1.45; max-width: 46rem; }
 /* Footer lines up with the page content on wide screens, and keeps clear of a ⋯ button in a bottom corner. */
 @container (min-width: 640px) {
   .shop-foot { padding-left: max(2rem, calc((100% - 1120px) / 2 + 2rem)); padding-right: max(2rem, calc((100% - 1120px) / 2 + 2rem)); }
