@@ -18,10 +18,6 @@ function updateOnline(done) {
   if (document.activeElement !== input) input.value = shop.sheetUrl || "";
   $("sheet-remove").hidden = !shop.sheetUrl;
   if (shop.sheetUrl) $("sheet-box").open = true;
-  const taps = $("f-taps");
-  if (document.activeElement !== taps) taps.value = shop.tapsForm || "";
-  $("taps-remove").hidden = !shop.tapsForm;
-  if (shop.tapsForm) $("taps-box").open = true;
 }
 
 function sizeText(bytes) {
@@ -81,40 +77,6 @@ $("sheet-csv").addEventListener("click", () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   sheetMessage("Downloaded " + a.download + ". Next, import it into a new Google Sheet.", false);
-});
-
-// ---- Order taps: the seller's Google Form (order-taps.js) ----
-function tapsMessage(text, isError) {
-  const el = $("taps-msg");
-  el.textContent = text;
-  el.className = isError ? "error" : "hint";
-}
-
-$("f-taps").addEventListener("input", () => {
-  const v = $("f-taps").value.trim();
-  if (!v) { shop.tapsForm = ""; tapsMessage("", false); changed(); return; }
-  const r = ShopTaps.parse(v);
-  if (!r.ok) { tapsMessage(r.error, true); return; }
-  shop.tapsForm = v;
-  tapsMessage("Link saved" + (r.fields.channel ? "" : " (no channel answer, so the app will not be recorded)") +
-    ". Press Send a test row to check it.", false);
-  changed();
-});
-
-$("taps-remove").addEventListener("click", () => {
-  shop.tapsForm = "";
-  $("f-taps").value = "";
-  tapsMessage("Link removed. Your download will not count order taps.", false);
-  changed();
-  $("f-taps").focus();
-});
-
-$("taps-test").addEventListener("click", () => {
-  const r = ShopTaps.parse($("f-taps").value);
-  if (!r.ok) { tapsMessage(r.error, true); return; }
-  const n = ShopTaps.send($("f-taps").value, [{ action: "test", code: "TEST-001", channel: "editor", cart: "test" }], true);
-  tapsMessage(n ? "Sent. Open your form's Responses tab: a row with action \"test\" should show within a minute. Delete it from the sheet afterwards. No row? Check steps 1 and 2."
-    : "Your browser could not send it. Check your internet connection and try again.", !n);
 });
 
 // ---- Download my shop ----

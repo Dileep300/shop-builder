@@ -33,9 +33,3 @@ These are findings from **made-up data**. They show the method, not facts about 
 On the dashboard, **Download your data** saves two CSV files for the seller's own shop: one row per product
 (price, status, photos, details, the type's own fields and clicks) and one row per day of activity.
 They open in Excel or Google Sheets, or load into SQL or Python the same way as the files here.
-
-## Real order taps (M36)
-
-[order-taps/](order-taps/) works on the data a real online shop can collect for free: each order or "ask" tap goes into the
-seller's own Google Form and Sheet (no buyer details). It has SQL that cleans the raw sheet and answers 8 questions,
-sample results, and a free Data Studio (Looker Studio) dashboard guide.

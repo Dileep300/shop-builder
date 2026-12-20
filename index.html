@@ -444,27 +444,6 @@
             <p class="hint">In the sheet: keep the <b>id</b> column as it is (it matches each row to its photos). Delete a row to remove a product. A new row with an empty id is a new product; paste a photo link (https://…) in <b>photo link</b> if it has one. Write <b>sold</b> in <b>status</b> when something sells. Write <b>yes</b> in <b>extra item</b> for extras like straps or care kits, so they show in their own row. Each product's <b>code</b> must be different; a repeated or empty code gets the next free one.</p>
           </details>
 
-          <details class="sheet-box" id="taps-box">
-            <summary>See which products buyers order <span class="opt-word">(optional, free, set up before you download)</span></summary>
-            <p class="hint top">Each time a buyer taps a WhatsApp or Instagram button on your online shop, one row goes into your own Google Form: the product code (like WAT-003), whether they asked or ordered, and the app. Your form's Google Sheet then shows your most wanted products.</p>
-            <ol class="sheet-steps">
-              <li>On a computer, open <a href="https://forms.new" target="_blank" rel="noopener noreferrer">forms.new</a>. Add four <b>Short answer</b> questions named exactly <b>action</b>, <b>code</b>, <b>channel</b> and <b>cart</b>. Leave them <b>not required</b>.</li>
-              <li>In the form's <b>Settings → Responses</b>, keep <b>Collect email addresses</b> off and <b>Limit to 1 response</b> off. Otherwise rows cannot arrive.</li>
-              <li>In the <b>Responses</b> tab, press <b>Link to Sheets</b> to get a sheet with every row.</li>
-              <li>In the <b>⋮</b> menu, choose <b>Get pre-filled link</b>. As the answers, type the words themselves: <b>action</b>, <b>code</b>, <b>channel</b>, <b>cart</b>. Press <b>Get link</b>, then <b>Copy link</b>.</li>
-              <li>Paste it here and press <b>Send a test row</b>.</li>
-            </ol>
-            <label for="f-taps">Google Form pre-filled link</label>
-            <input type="url" id="f-taps" maxlength="1500" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…" autocomplete="off">
-            <div class="editor-actions">
-              <button type="button" class="btn outline small" id="taps-test">Send a test row</button>
-              <button type="button" class="btn ghost small" id="taps-remove" hidden>Remove link</button>
-            </div>
-            <p class="hint" id="taps-msg" role="status" aria-live="polite"></p>
-            <p class="hint"><b>Buyer privacy:</b> only the product code, the app and a random cart number are sent. Never a buyer's name, phone number, message or location. Your shop shows a short note about this at the bottom, and buyers whose browser asks sites not to track them are not counted. Taps in this editor's preview never count.</p>
-            <p class="hint">Want charts? A free Looker Studio dashboard and ready SQL are in <a href="https://github.com/Dileep300/shop-builder/tree/main/analysis/order-taps" target="_blank" rel="noopener noreferrer">analysis/order-taps</a>.</p>
-          </details>
-
           <div class="editor-actions dl-actions">
             <button type="button" class="btn big dl-btn" id="dl-btn"><span aria-hidden="true">↓</span> Download my shop</button>
           </div>
@@ -541,7 +520,6 @@
   <!-- Order matters: later files use the ones above them. -->
   <script src="js/config.js"></script>
   <script src="js/sheet.js"></script>
-  <script src="js/order-taps.js"></script>
   <script src="js/store.js"></script>
   <script src="js/images.js"></script>
   <script src="js/message.js"></script>

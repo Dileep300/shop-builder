@@ -49,10 +49,8 @@ Each item: why, what must change, how hard.
 
 ## 10. Message tracking
 - **Why:** Sellers cannot see which products buyers ask about; the buttons just open WhatsApp or Instagram.
-- **Update (M36):** Done for free, without a server. A seller can link their own Google Form; the downloaded shop sends one row per tap (action, product code, app, random cart number, no buyer details) and the form's Google Sheet feeds SQL and a free Data Studio dashboard ([analysis/order-taps](analysis/order-taps/)).
-- **Limits left:** Posting to a Google Form's `formResponse` address is widely used but not an official Google API, so Google could change or block it. Ad blockers may stop some rows, and a tap is interest, not a sale (the buyer may not press Send). Anyone who finds the form could add fake rows, so the numbers are a guide, not accounting.
-- **Must change (later):** With a real server (items 1 to 3), count taps there, link them to real orders (item 16), and drop the form.
-- **Difficulty:** Done (form); medium (server).
+- **Must change:** Needs a server to count clicks per product.
+- **Difficulty:** Medium.
 
 ## 11. Stronger security headers
 - **Why:** GitHub Pages cannot set custom HTTP headers. The demo uses a content rule in the page itself, which cannot stop other sites embedding the page (clickjacking).

@@ -57,9 +57,6 @@ const ShopStore = (function () {
     shop.customFields = ShopConfig.CUSTOM_KEYS.map((k, i) => str(cf[i], 24));
     // Google Sheet with products and prices for the downloaded shop (only real Sheets links).
     shop.sheetUrl = typeof ShopSheet !== "undefined" && ShopSheet.isSheetLink(raw.sheetUrl) ? str(raw.sheetUrl, 300).trim() : "";
-    // Google Form that counts order taps (order-taps.js); only a valid pre-filled link is kept.
-    shop.tapsForm = typeof ShopTaps !== "undefined" && typeof raw.tapsForm === "string" && raw.tapsForm.length <= 1500 &&
-      ShopTaps.isFormLink(raw.tapsForm) ? raw.tapsForm.trim() : "";
 
     if (Array.isArray(raw.faq)) {
       shop.faq = raw.faq.slice(0, MAX_FAQ)

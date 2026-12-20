@@ -867,7 +867,6 @@ body.full-shop .phone { max-width: none; height: calc(100vh - 52px); height: cal
 .sheet-box summary { cursor: pointer; font-weight: 600; font-size: .95rem; }
 .sheet-box summary .opt-word { font-weight: 400; color: var(--muted); font-size: .85rem; }
 .sheet-steps li:first-child .btn { vertical-align: top; }
-.sheet-box .hint a { color: var(--green); font-weight: 600; }
 .sheet-steps, .go-steps { margin: .6rem 0 1rem; padding-left: 1.3rem; display: grid; gap: .45rem; font-size: .92rem; }
 .sheet-steps a, .go-steps a, .go-online a { color: var(--green); font-weight: 600; }
 .dl-actions { margin-top: .2rem; }
