@@ -195,6 +195,7 @@ const ShopDemo = (function () {
     const shop = ShopConfig.createDefaultShop("watches");
     shop.name = "Lantern Hour Vintage";
     shop.city = "New York";
+    shop.info = { ships: "Tracked shipping across the US", pay: "Zelle or PayPal", returns: "Within 7 days if not as described" };
     shop.logo = drawLogo();
     shop.colors = { primary: "#1f3a34", background: "#faf7f2", text: "#232323" };
     shop.font = "Playfair Display";
@@ -415,6 +416,8 @@ const ShopDemo = (function () {
     const shop = ShopConfig.createDefaultShop("tattoos");
     shop.name = "Night Moth Tattoo";
     shop.city = "Queens";
+    // No delivery line: a tattoo is done in the studio, so that badge stays hidden.
+    shop.info = { ships: "", pay: "Deposit by Zelle, the rest in cash", returns: "Deposits hold your date" };
     shop.logo = drawTattooLogo();
     shop.colors = { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" };
     shop.font = "Space Mono";

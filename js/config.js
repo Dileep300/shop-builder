@@ -530,6 +530,8 @@ const ShopConfig = {
       sheetUrl: "",                   // optional Google Sheet with products and prices (sheet.js)
       tapsForm: "",                   // optional Google Form that counts order taps (order-taps.js)
       city: "",                       // shown under the shop name in the banner
+      info: { ships: "", pay: "", returns: "" },   // optional delivery, payment and returns badges
+      shareChecks: { tested: false, phone: false, prices: false },   // "Ready to share?" ticks
       products: []
     };
   },
@@ -614,6 +616,28 @@ const ShopConfig = {
     "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur",
     "Kochi", "Tirupati", "Visakhapatnam", "Vijayawada", "Coimbatore", "Lucknow", "Chandigarh", "Goa"
   ],
+
+  // ---------- delivery, payment and returns (all optional) ----------
+  // Buyers ask "do you ship to me?" and "how do I pay?" before they message. Each line
+  // the seller fills in shows as a small badge on the shop and in the cart; empty ones
+  // are hidden. There is no online payment: buyers still pay after the chat.
+  INFO_MAX: 60,
+  INFO_FIELDS: [
+    { key: "ships", label: "Delivery", badge: "Delivery", icon: "truck",
+      placeholder: "For example: Ships across the US, or Pickup in Jersey City",
+      ideas: ["Ships nationwide", "Local pickup", "Local delivery", "Ships worldwide"] },
+    { key: "pay", label: "Payment", badge: "Pay by", icon: "wallet",
+      placeholder: "For example: Zelle, Venmo or cash on pickup",
+      ideas: ["Zelle", "Venmo", "Cash App", "PayPal", "UPI", "Cash on delivery", "Bank transfer"] },
+    { key: "returns", label: "Returns", badge: "Returns", icon: "back",
+      placeholder: "For example: Exchange within 7 days, or All sales final",
+      ideas: ["Exchange within 7 days", "Returns within 14 days", "All sales final", "Custom orders are final"] }
+  ],
+  // The filled-in lines, in order: [{ key, badge, icon, value }].
+  infoLines(shop) {
+    const info = shop.info || {};
+    return ShopConfig.INFO_FIELDS.map(f => Object.assign({ value: String(info[f.key] || "").trim() }, f)).filter(f => f.value);
+  },
 
   mainItems(shop) { return shop.products.filter(p => !p.extra); },
   extraItems(shop) { return shop.products.filter(p => p.extra); },

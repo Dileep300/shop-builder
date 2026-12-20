@@ -55,8 +55,30 @@ const ShopRender = (function () {
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
     dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg>',
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
-    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    // Delivery, payment and returns badges
+    truck: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-3"/></svg>'
   };
+
+  // A relative photo path ("photos/banner.jpg" in a downloaded shop) used inside a CSS
+  // variable is read against css/shop.css, where the variable is used, so the browser
+  // would ask for css/photos/banner.jpg. Turn it into a full address first.
+  // data: and https: photos are already full addresses.
+  function fullUrl(src) {
+    if (/^(data|https?|blob):/i.test(src)) return src;
+    try { return new URL(src, document.baseURI).href; } catch (e) { return src; }
+  }
+
+  // The seller's delivery, payment and returns lines as small badges. Empty lines are
+  // left out, and nothing at all is drawn when the seller filled in none of them.
+  function infoBadges(shop, where) {
+    const lines = ShopConfig.infoLines(shop);
+    if (!lines.length) return "";
+    return `<ul class="info-badges ib-${where}" aria-label="Delivery and payment">${lines.map(l =>
+      `<li>${ICONS[l.icon] || ""}<span><b>${esc(l.badge)}:</b> ${esc(l.value)}</span></li>`).join("")}</ul>`;
+  }
 
   // Every photo of a product, cover first. Older shops only have "photo".
   function photosOf(p) {
@@ -231,7 +253,7 @@ const ShopRender = (function () {
     if (design(shop).banner === "photo") {
       const first = mains(shop).find(p => p.photo);
       const src = design(shop).bannerPhoto || (first && first.photo);
-      if (src) bg = ` style="--hero-img:url('${esc(src)}')"`;
+      if (src) bg = ` style="--hero-img:url('${esc(fullUrl(src))}')"`;
     }
     return `<section class="sec banner ${bg ? "has-photo" : ""}" data-section="top"${bg}>
       <div class="hero-copy">
@@ -241,6 +263,7 @@ const ShopRender = (function () {
         ${where}
         ${ornament}
         ${shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
+        ${infoBadges(shop, "hero")}
         ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
       </div>
       ${heroArt(shop, look)}
@@ -420,9 +443,19 @@ const ShopRender = (function () {
     if (ig) {
       html += `<a class="mbtn" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Message on Instagram</a>`;
       html += `<button type="button" class="mbtn alt" data-copy="${esc(msg)}">Copy message</button>`;
-      html += `<p class="mnote">Instagram cannot pre-fill text. Copy the message, then paste it in the chat. On a computer, open Instagram on your phone.</p>`;
+      html += `<p class="mnote">Instagram cannot pre-fill text. Copy the message, then paste it in the chat.</p>`;
+      html += profileLink(shop);
     }
     return html;
+  }
+
+  // Fallback when the ig.me chat link does not open (Instagram on a computer, or some
+  // personal accounts): a plain link to the seller's profile, which works everywhere.
+  function profileLink(shop) {
+    const url = ShopMessage.instagramProfileUrl(shop);
+    if (!url) return "";
+    const user = ShopMessage.cleanInstagram(shop.contact.instagram);
+    return `<p class="mnote ig-fallback">Chat not opening? <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open @${esc(user)} on Instagram</a> and tap Message.</p>`;
   }
 
   // Three short steps so buyers know there is no online payment: they message the seller.
@@ -439,7 +472,7 @@ const ShopRender = (function () {
     const buttons = messageButtons(shop, null);
     const body = buttons
       ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
-         ${shop.products.length ? howToBuy(shop) : ""}<div class="contact-btns">${buttons}</div>`
+         ${shop.products.length ? howToBuy(shop) : ""}${infoBadges(shop, "contact")}<div class="contact-btns">${buttons}</div>`
       : "<p class='s-empty'>No contact details yet.</p>";
     return `<section class="sec contact" data-section="contact"><div class="contact-card"><p class="kicker">Get in touch</p><h2>Talk to ${esc(nameOf(shop))}</h2>${body}</div></section>`;
   }
@@ -467,7 +500,7 @@ const ShopRender = (function () {
     if (wa) html += `<a class="mbtn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${esc(w.send)} on WhatsApp</a>`;
     if (ig) html += `<button type="button" class="mbtn ${wa ? "alt" : ""}" data-copy="${esc(msg)}">Copy ${w.verb === "book" ? "request" : "order"} for Instagram</button>
       <a class="mbtn alt" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Open Instagram chat</a>
-      <p class="mnote">Instagram cannot pre-fill text: copy first, then paste it in the chat.</p>`;
+      <p class="mnote">Instagram cannot pre-fill text: copy first, then paste it in the chat.</p>${profileLink(shop)}`;
     if (!html) html = `<p class="mnote">The seller has not added WhatsApp or Instagram yet, so this cannot be sent.</p>`;
     return html;
   }
@@ -487,6 +520,7 @@ const ShopRender = (function () {
       </li>`).join("");
       body = `<ul class="lines">${rows}</ul>
         <div class="total"><span>Total</span><strong>${esc(ShopConfig.formatPrice(total(items)))}</strong></div>
+        ${infoBadges(shop, "cart")}
         <p class="pay-note">No payment here. Your ${w.verb === "book" ? "request" : "order"} goes to the seller as a message, and you agree on payment and delivery in the chat.</p>
         <label class="note"><span>Add a note (optional)</span>
           <textarea data-note rows="2" maxlength="300" placeholder="${w.verb === "book" ? "Placement, size, days that suit you" : "Questions, delivery area, anything else"}">${esc(ShopBuyer.ui.note)}</textarea></label>
@@ -555,7 +589,7 @@ const ShopRender = (function () {
         const buttons = messageButtons(shop, null);
         return buttons
           ? `<p class="contact-lead">Questions, custom requests or ready to buy? Send a message and the seller replies in the chat.</p>
-             ${shop.products.length ? howToBuy(shop) : ""}<div class="contact-btns">${buttons}</div>`
+             ${shop.products.length ? howToBuy(shop) : ""}${infoBadges(shop, "contact")}<div class="contact-btns">${buttons}</div>`
           : "<p class='s-empty'>No contact details yet.</p>";
       }
     };
@@ -586,7 +620,7 @@ const ShopRender = (function () {
   // The footer reads like the seller signed it: their name, how to reach them, back to top.
   function footer(shop) {
     const wa = ShopMessage.whatsappUrl(shop, ShopMessage.text(shop, null));
-    const ig = ShopMessage.instagramUrl(shop);
+    const ig = ShopMessage.instagramProfileUrl(shop);   // a profile link opens on phones and computers
     const links = [
       wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : "",
       ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>` : ""
