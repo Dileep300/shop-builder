@@ -844,3 +844,112 @@
    and the last row has no extra line on top of the outer border. */
 .specs div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
 .specs div:last-child, .specs div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+
+/* =====================================================================
+   M34: product codes, the seller's city, and a livelier page.
+   Movement only runs when shop-life.js adds .life (never under reduced motion).
+   ===================================================================== */
+
+/* ---- Product code: small, steady letters under the name ---- */
+.pcode { margin: .15rem 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .68rem;
+  letter-spacing: .08em; opacity: .62; }
+.shop.cards-open .pcode { grid-column: 1 / -1; }
+.pd-code { margin: -.5rem 0 1rem; font-size: .8rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; }
+.pd-code strong { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; padding: .1rem .45rem;
+  border: 1px dashed var(--line-strong); border-radius: 6px; }
+.pd-code span { opacity: .65; font-size: .74rem; }
+
+/* ---- City under the shop name ---- */
+.hero-city { display: inline-flex; align-items: center; gap: .35rem; margin: -.1rem 0 .8rem; font-size: .9rem; font-weight: 500;
+  padding: .25rem .75rem .25rem .55rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+  border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: rgba(255,255,255,.08); }
+.hero-city svg { width: 16px; height: 16px; }
+.banner.has-photo .hero-city { background: rgba(0,0,0,.25); border-color: rgba(255,255,255,.45); }
+.look-boutique .hero-city { border-radius: 0; border-width: 0 0 1px; background: none; padding: 0 .1rem .15rem; letter-spacing: .08em; font-size: .82rem; }
+.look-studio .hero-city { border-radius: 0; border: 1.5px solid currentColor; background: none; text-transform: uppercase; letter-spacing: .1em; font-size: .74rem; font-weight: 700; }
+.foot-city { display: flex; align-items: center; gap: .3rem; margin: .3rem 0 0; font-size: .85rem; opacity: .75; }
+.foot-city svg { width: 15px; height: 15px; }
+
+/* ---- Pick one for me ---- */
+.pick-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .85rem; border-radius: var(--btn-radius);
+  border: 1px dashed var(--line-strong); background: transparent; cursor: pointer; font-size: .85rem; font-weight: 600;
+  transition: background .15s, border-color .15s, transform .12s var(--ease-out); }
+.pick-btn:hover { background: var(--soft); border-color: var(--accent); }
+.pick-btn:active { transform: scale(.97); }
+.pick-btn:disabled { opacity: .6; cursor: progress; }
+.pick-btn svg { width: 18px; height: 18px; }
+.shop.life .pick-btn:hover svg { animation: life-spin .6s var(--ease-out); }
+.look-boutique .pick-btn { border-radius: 0; text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; }
+.look-studio .pick-btn { border: 1.5px solid var(--text); border-radius: 0; }
+.sec-side { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+/* The light that hops over the cards, and the card it lands on */
+.card.pick-hi { outline: 3px solid var(--accent); outline-offset: 3px; }
+.card.pick-win { outline: 3px solid var(--accent); outline-offset: 3px; animation: life-win .6s var(--ease-out); }
+
+/* ---- Top bar: progress line and a shadow once you scroll ---- */
+.sbar::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent);
+  transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); pointer-events: none; }
+.shop:not(.life) .sbar::after { display: none; }
+.shop.life .sbar { transition: box-shadow .25s; }
+.shop.life.scrolled .sbar { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+
+/* ---- Banner entrance: words rise one by one, then the rest ---- */
+.shop.life.intro .banner h1 > span { display: inline-block; animation: life-word .8s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.shop.life.intro .hero-copy > :not(h1) { animation: life-up .7s var(--ease-out) both; animation-delay: .45s; }
+.shop.life.intro .hero-copy > .logo, .shop.life.intro .hero-copy > .kicker { animation-delay: 0s; }
+.shop.life.intro .hero-copy > .hero-city { animation-delay: .35s; }
+.shop.life.intro .hero-copy > .hero-actions { animation-delay: .6s; }
+.shop.life.intro .hero-art { animation: life-art 1s var(--ease-out) .2s both; }
+
+/* Hero art leans toward the mouse; the photo inside the arch moves the other way, like a window */
+.shop.life .hero-art { translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 10px); transition: translate .5s var(--ease-out); }
+.shop.life .hero-art.arch img { scale: 1.1; translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -12px); transition: translate .5s var(--ease-out); }
+.shop.life .hero-art .flash { translate: calc(var(--px, 0) * 8px) calc(var(--py, 0) * 8px); transition: translate .5s var(--ease-out); }
+.shop.life .hero-art .flash:nth-child(2) { translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 14px); }
+@media (hover: hover) {
+  .shop.life .hero-art .flash { transition: translate .5s var(--ease-out), transform .35s var(--ease-out); }
+  .shop.life .hero-art .flash:hover { transform: rotate(0deg) scale(1.06); z-index: 2; }
+}
+/* Photo banner: the photo drifts slowly, and moves a little slower than the page */
+.shop.life.banner-photo .banner.has-photo { isolation: isolate; }
+.shop.life.banner-photo .banner.has-photo::before { content: ""; position: absolute; inset: -8% 0; z-index: -1;
+  background-image: linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,.66)), var(--hero-img); background-size: cover; background-position: center;
+  animation: life-drift 22s ease-in-out infinite alternate; translate: 0 calc(var(--hy, 0) * .25px); }
+
+/* ---- Slide in as you scroll ---- */
+.shop.life .rv { opacity: 0; transform: translateY(18px); }
+.shop.life .rv.in { opacity: 1; transform: none; transition: opacity .6s var(--ease-out) var(--rv-delay, 0ms), transform .6s var(--ease-out) var(--rv-delay, 0ms); }
+.shop.life .card.rv { transform: translateY(22px) scale(.97); }
+.shop.life .card.rv.in { transform: none; transition: opacity .6s var(--ease-out) var(--rv-delay, 0ms), transform .6s var(--ease-out) var(--rv-delay, 0ms), box-shadow .25s, border-color .25s; }
+@media (hover: hover) { .shop.life .card.rv.in:not(.is-sold):hover { transform: translateY(-3px); transition-delay: 0ms; } }
+.shop.life.look-modern .card.rv.in:not(.is-sold):hover, .shop.life.cards-open .card.rv.in:not(.is-sold):hover { transform: none; }
+
+/* ---- Card photos: a "Quick look" label rises on hover (mouse only) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .shop.life .card:not(.is-sold) .photo::after { content: "Quick look"; position: absolute; left: 50%; bottom: .9rem; z-index: 2;
+    translate: -50% 8px; opacity: 0; pointer-events: none; padding: .35rem .8rem; border-radius: 999px; font-size: .74rem; font-weight: 600;
+    background: var(--bg); color: var(--text); box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: opacity .2s, translate .3s var(--ease-out); }
+  .shop.life .card:not(.is-sold):hover .photo::after { opacity: 1; translate: -50% 0; }
+  .shop.life .card:has(.dots) .photo::after { bottom: 1.8rem; }
+  .look-boutique.life .card .photo::after, .look-studio.life .card .photo::after { border-radius: 0; text-transform: uppercase; letter-spacing: .12em; font-size: .62rem; }
+}
+
+/* ---- Cart count bumps when something lands in it ---- */
+.dock-count.bump { animation: bump .45s var(--ease-out); }
+
+/* ---- Product pop-up: tap the photo to zoom in where you tapped ---- */
+.pd-photo .slide { overflow: hidden; }
+.pd-photo .slide img { cursor: zoom-in; transform-origin: var(--zx, 50%) var(--zy, 50%); transition: transform .35s var(--ease-out); }
+.pd-photo .slide.zoomed img { transform: scale(2.2); cursor: zoom-out; }
+
+@keyframes life-word { from { opacity: 0; transform: translateY(.45em) rotate(2deg); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes life-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes life-art { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+@keyframes life-drift { from { transform: scale(1.02); } to { transform: scale(1.12); } }
+@keyframes life-spin { from { transform: rotate(0); } to { transform: rotate(180deg); } }
+@keyframes life-win { 40% { transform: scale(1.04); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shop .rv { opacity: 1 !important; transform: none !important; }
+  .pd-photo .slide img { transition: none; }
+}

@@ -189,6 +189,7 @@ const ShopDemoExtras = (function () {
       const photo = picture(kind, art);
       shop.products.push({
         id: shop.type.slice(0, 3) + "extra" + (i + 1),
+        code: ShopConfig.nextCode(shop),
         name, price, status: soldOut ? "sold" : "available",
         photos: [photo], photo, details: note, fields: {}, extra: true
       });

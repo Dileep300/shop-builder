@@ -194,6 +194,7 @@ const ShopDemo = (function () {
   function create() {
     const shop = ShopConfig.createDefaultShop("watches");
     shop.name = "Lantern Hour Vintage";
+    shop.city = "New York";
     shop.logo = drawLogo();
     shop.colors = { primary: "#1f3a34", background: "#faf7f2", text: "#232323" };
     shop.font = "Playfair Display";
@@ -413,6 +414,7 @@ const ShopDemo = (function () {
   function createTattoo() {
     const shop = ShopConfig.createDefaultShop("tattoos");
     shop.name = "Night Moth Tattoo";
+    shop.city = "Queens";
     shop.logo = drawTattooLogo();
     shop.colors = { primary: "#151313", background: "#f6f1e7", text: "#1d1a17" };
     shop.font = "Space Mono";

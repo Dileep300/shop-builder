@@ -7,7 +7,7 @@
 //                         page code, so products can change without touching the page)
 //   photos/               every photo as a real image file, shrunk on the way out
 //   css/shop.css          the shop page styles (same file the live preview uses)
-//   js/...                config, message, buyer, render, sheet and shop-page scripts
+//   js/...                config, message, buyer, shop-life, render, sheet and shop-page scripts
 //   HOW-TO-PUT-ONLINE.txt the same steps the editor shows after the download
 //
 // The zip is made in the browser with JSZip (free, MIT licence, js/vendor/). It is
@@ -15,7 +15,7 @@
 
 const ShopDownload = (function () {
   // Files copied from this site into the zip, as they are.
-  const PAGE_FILES = ["css/shop.css", "js/config.js", "js/message.js", "js/buyer.js",
+  const PAGE_FILES = ["css/shop.css", "js/config.js", "js/message.js", "js/buyer.js", "js/shop-life.js",
     "js/render.js", "js/sheet.js", "js/shop-page.js"];
 
   // Photo sizes in the download (longest side in pixels). A phone screen is about
@@ -179,6 +179,7 @@ const ShopDownload = (function () {
   <script src="js/config.js"></script>
   <script src="js/message.js"></script>
   <script src="js/buyer.js"></script>
+  <script src="js/shop-life.js"></script>
   <script src="js/render.js"></script>
   <script src="js/sheet.js"></script>
   <script src="shop-data.js"></script>

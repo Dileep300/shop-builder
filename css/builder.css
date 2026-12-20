@@ -300,6 +300,13 @@ input[type=checkbox] { accent-color: var(--green); width: 1.1rem; height: 1.1rem
 .prefixed, .money { position: relative; }
 .prefixed > span, .money > span { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-weight: 500; }
 .prefixed input, .money input { padding-left: 1.85rem; }
+/* Product code: a box and a "New code" button side by side (M34) */
+.code-row { margin-top: .9rem; }
+.code-box { display: flex; gap: .5rem; align-items: stretch; }
+.code-box input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.code-box .btn { flex: 0 0 auto; white-space: nowrap; }
+.code-row input[aria-invalid="true"] { border-color: #b42318; box-shadow: 0 0 0 3px rgba(180, 35, 24, .12); }
+.prod-code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .74rem; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
 
 /* Photo and logo pickers: a tappable tile instead of the browser's file button */
 .drop { position: relative; display: flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; overflow: hidden;
