@@ -1048,21 +1048,33 @@ input[type=search]:focus { outline: none; border-color: var(--focus); box-shadow
   .dash-tabs [role=tab] { padding: .45rem .3rem; font-size: .84rem; }
 }
 
-/* ---- Seller help (M35): tips next to fields, contact checks, Ready to share? ---- */
-.label-row { display: flex; align-items: flex-end; justify-content: space-between; gap: .6rem; }
-.label-row > label, .label-row > .label-like { flex: 1; min-width: 0; }
-.tip-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .3rem; margin: 0 0 .3rem; min-height: 28px; padding: .1rem .6rem .1rem .25rem;
-  border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; color: var(--ink); font-size: .76rem; font-weight: 500; cursor: pointer; }
-.tip-btn span { width: 1.2rem; height: 1.2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--mint); color: var(--green); font-size: .72rem; font-weight: 700; }
-.tip-btn:hover { border-color: var(--green); }
-.tip-btn[aria-expanded="true"] { background: var(--green); border-color: var(--green); color: #fff; }
-.tip-btn[aria-expanded="true"] span { background: #fff; }
-.tip-box { margin: 0 0 .5rem; padding: .65rem .8rem; border-radius: 10px; background: #f1f6f1; border-left: 3px solid var(--sage);
-  font-size: .82rem; color: #2e3a33; line-height: 1.5; animation: tip-in .2s var(--ease-out); }
+/* ---- Seller help (M37): info pop-ups next to fields, contact checks, Ready to share? ---- */
+.label-row { display: flex; align-items: center; justify-content: flex-start; gap: .3rem; margin: 1rem 0 .35rem; }
+.label-row > label, .label-row > .label-like { flex: 0 1 auto; min-width: 0; margin: 0; }
+/* Small "i" next to a label. The button is 28px so it is easy to tap; the circle inside is smaller. */
+.info-btn { flex: 0 0 auto; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: none;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--green); }
+.info-btn span { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-flex; align-items: center; justify-content: center;
+  font: italic 700 .7rem/1 Georgia, "Times New Roman", serif; transition: background .15s, color .15s; }
+.info-btn:hover span, .info-btn:focus-visible span { background: var(--green); color: #fff; }
+.info-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+/* The pop-up: a small card over a dimmed, slightly see-through page. */
+.info-pop { width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); overflow: auto; padding: 0; border: 0; border-radius: 16px;
+  background: #fff; color: #2e3a33; box-shadow: 0 18px 50px rgba(20, 30, 25, .25); animation: info-in .2s var(--ease-out); }
+.info-pop::backdrop { background: rgba(20, 28, 24, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.info-pop-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .85rem .6rem .2rem 1.1rem; }
+.info-pop-head h3 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.info-pop-close { flex: 0 0 auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--ink);
+  font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.info-pop-close:hover { background: #f1f6f1; }
+.info-pop-close:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.info-pop-body { padding: .2rem 1.1rem 1.1rem; font-size: .9rem; line-height: 1.55; }
+html.info-pop-open { overflow: hidden; }
+@keyframes info-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .info-pop { animation: none; } }
 .tip-codes { margin: .45rem 0 0; padding: 0; list-style: none; display: grid; gap: .2rem; font-family: var(--mono); font-size: .76rem; }
 .tip-codes b { font-family: var(--sans); }
-@keyframes tip-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 .contact-check { padding: .45rem .7rem; border-radius: 8px; background: #f1f6f1; color: #2e3a33; }
 .contact-check a { color: var(--green); font-weight: 600; }
@@ -1086,4 +1098,3 @@ input[type=search]:focus { outline: none; border-color: var(--focus); box-shadow
 .share-self label.check.toggle input { margin-top: .1rem; }
 .share-test { margin: .3rem 0 0 1.65rem; }
 .share-test a { color: var(--green); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .tip-box { animation: none; } }
