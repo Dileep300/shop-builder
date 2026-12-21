@@ -521,6 +521,7 @@ const ShopDashboard = (function () {
     const target = what === "contact" ? { box: "g-contact", focus: "f-wa" } : { box: "logo-label", focus: "f-logo" };
     toEditor();
     const box = $(target.box);
+    if (box && typeof ShopFold !== "undefined") ShopFold.show(box);
     if (box) box.scrollIntoView({ block: "start" });
     const f = $(target.focus);
     if (f) f.focus({ preventScroll: true });

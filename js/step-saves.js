@@ -135,7 +135,6 @@ function buildSaveBars() {
     const link = el("a", "step-save-next");
     link.href = "#g-" + next.key;
     link.dataset.next = next.key;
-    link.hidden = true;
     bar.append(btn, msg, link);
     group.appendChild(bar);
     btn.addEventListener("click", () => saveStep(step.key, bar));
@@ -146,7 +145,6 @@ async function saveStep(key, bar) {
   if (!shop) return;
   const btn = bar.querySelector(".step-save-btn");
   const msg = bar.querySelector(".step-save-msg");
-  const link = bar.querySelector(".step-save-next");
   clearTimeout(saveTimer);
   saveNow();                                    // the shop itself is saved too
   btn.disabled = true;
@@ -157,8 +155,6 @@ async function saveStep(key, bar) {
     msg.className = "step-save-msg";
     msg.textContent = "Saved " + saveTime(rec.savedAt) + ". Kept for " + ShopSaves.KEEP_DAYS +
       " days. Keep changing things; you can go back to this save under Saved steps.";
-    link.textContent = "Next: " + stepLabel(link.dataset.next) + " →";
-    link.hidden = false;
     setTimeout(() => {
       btn.classList.remove("saved");
       btn.querySelector(".step-save-text").textContent = "Save again";
@@ -178,7 +174,9 @@ function resetSaveBars() {
     bar.querySelector(".step-save-text").textContent = "Save this step";
     bar.querySelector(".step-save-btn").classList.remove("saved");
     bar.querySelector(".step-save-msg").textContent = "";
-    bar.querySelector(".step-save-next").hidden = true;
+    // The way on to the next step is always there.
+    const link = bar.querySelector(".step-save-next");
+    link.textContent = "Next: " + stepLabel(link.dataset.next) + " →";
   });
 }
 
@@ -224,6 +222,7 @@ async function openSave(id) {
   showBuilder();
   updateMeter();
   const group = $("g-" + rec.step);
+  if (group && typeof ShopFold !== "undefined") ShopFold.show(group);
   if (group && group.scrollIntoView) group.scrollIntoView();
   savesMessage(saved.ok
     ? "Back to your " + rec.label + " save from " + saveTime(rec.savedAt) + ". Make your changes. What you had a moment ago is saved as \u201cBefore going back\u201d."

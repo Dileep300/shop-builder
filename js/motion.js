@@ -52,7 +52,7 @@
 
   // ---- sections slide in when they scroll into view ----
   if ("IntersectionObserver" in window) {
-    const targets = document.querySelectorAll(".chooser .marquee, .chooser .tiles, .chooser .how, .chooser .choose, .type-card, .chooser .alt-card");
+    const targets = document.querySelectorAll(".chooser .marquee, .chooser .showcase, .chooser .how, .chooser .choose, .type-card, .chooser .alt-card");
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (!en.isIntersecting) return;
