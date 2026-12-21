@@ -55,6 +55,7 @@ function changed() {
 
 // ---- screens ----
 function showChooser() {
+  closeProductEditor();
   if (shop && ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
   if (typeof ShopEditPage !== "undefined") ShopEditPage.leave(false);   // edit-on-page.js
   $("chooser").hidden = false;
@@ -96,7 +97,7 @@ function fillForm() {
   renderFaqList();
   fillDesignForm();
   ["f-banner", "f-about"].forEach(id => ShopPlain.refresh($(id)));
-  closeProductEditor();
+  refreshProductEditor();       // an open, unsaved product stays open
   renderProductList();
   const hasLogo = !!shop.logo;
   $("logo-thumb").hidden = !hasLogo;
@@ -803,4 +804,4 @@ $("shop-root").addEventListener("click", e => {
 })();
 
 // ---- go ----
-if (shop) showBuilder(); else showChooser();
+if (shop) { showBuilder(); restoreDraft(); } else showChooser();
