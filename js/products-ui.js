@@ -6,6 +6,8 @@
 
 let draft = null;        // the product being edited (a copy, so Cancel changes nothing)
 let draftIndex = -1;     // position in shop.products, or -1 for a new product
+let draftStart = "";     // how the form looked when it opened, to tell if anything was typed
+let draftType = "";      // the shop type the form was opened for
 
 function newProductId() {
   return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -154,12 +156,128 @@ function productRow(p, i) {
     return row;
 }
 
+// ---- the unfinished product ----
+// What the seller has typed is kept in this browser as they go, so a refresh, a closed
+// tab or a tap on × never loses it. It becomes a real product only when they press Save.
+const DRAFT_KEY = "shopbuilder.draft.v1";
+let draftTimer = 0;
+
+// Everything in the form right now, as one plain object.
+function readDraft() {
+  const d = Object.assign({}, draft, {
+    name: $("pe-name").value, price: $("pe-price").value, code: $("pe-code").value,
+    details: $("pe-details").value, status: editorStatus(), photos: draft.photos.slice()
+  });
+  d.fields = Object.assign({}, draft.fields, draft.extra ? {} : editorFieldValues());
+  d.photo = d.photos[0] || "";
+  return d;
+}
+function draftDirty() { return !!draft && JSON.stringify(readDraft()) !== draftStart; }
+
+function keepDraft() {
+  clearTimeout(draftTimer);
+  if (!draft) return;
+  if (!draftDirty()) { forgetDraft(); return; }
+  const d = readDraft();
+  const record = { type: draftType, isDemo: !!shop.isDemo, item: d };
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(record)); }
+  catch (err) {
+    // No room for the photos: keep at least the words.
+    record.item = Object.assign({}, d, { photos: [], photo: "" });
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(record)); } catch (e) { /* storage is full: Save will say so */ }
+  }
+}
+function keepDraftSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(keepDraft, 250); }
+function forgetDraft() {
+  clearTimeout(draftTimer);
+  try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* nothing to remove */ }
+  $("draft-note").hidden = true;
+}
+
+// When the page opens again: bring back the product the seller had not saved yet.
+function restoreDraft() {
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (err) { r = null; }
+  if (!r || !r.item || typeof r.item !== "object" || !shop || r.type !== shop.type || !!r.isDemo !== !!shop.isDemo) return;
+  const item = cleanDraft(r.item);
+  const words = item.extra ? "extra item" : (ShopConfig.PRODUCT_TYPES[shop.type].itemName || "product");
+  openProductEditor(shop.products.findIndex(p => p.id === item.id), { draft: item, quiet: true });
+  $("draft-note-text").textContent = item.name.trim()
+    ? "\u201c" + item.name.trim() + "\u201d is not saved yet. We kept what you typed."
+    : "You have an unfinished " + words + ". We kept what you typed.";
+  $("draft-note").hidden = false;
+}
+// Stored data is never trusted: only known parts, of the right kind and length.
+function cleanDraft(d) {
+  const text = (v, max) => typeof v === "string" ? v.slice(0, max) : typeof v === "number" ? String(v) : "";
+  const isPhoto = v => typeof v === "string" && v.length <= 600000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+  const fields = {};
+  ShopConfig.fieldsFor(shop).forEach(f => { fields[f.key] = text(d.fields && d.fields[f.key], 60); });
+  const photos = (Array.isArray(d.photos) ? d.photos : []).filter(isPhoto).slice(0, ShopConfig.MAX_PHOTOS);
+  return { id: text(d.id, 40) || newProductId(), code: text(d.code, 12), name: text(d.name, 60), price: text(d.price, 14),
+    status: d.status === "sold" ? "sold" : "available", photos, photo: photos[0] || "", details: text(d.details, 500), fields, extra: d.extra === true };
+}
+
+// Before unsaved typing is thrown away, ask. "then" runs only if the seller says so.
+let draftDialog = null, draftThen = null;
+function askThenDiscard(then) {
+  if (!draftDirty()) { then(); return; }
+  if (!draftDialog) {
+    const d = document.createElement("dialog");
+    d.className = "info-pop draft-pop";
+    d.setAttribute("aria-labelledby", "draft-pop-title");
+    d.innerHTML = '<div class="info-pop-head"><h3 id="draft-pop-title"></h3></div>' +
+      '<div class="info-pop-body"><p id="draft-pop-text"></p><div class="editor-actions">' +
+      '<button type="button" class="btn" data-keep>Keep editing</button>' +
+      '<button type="button" class="btn ghost danger" data-drop>Discard changes</button></div></div>';
+    d.querySelector("[data-keep]").addEventListener("click", () => d.close());
+    d.querySelector("[data-drop]").addEventListener("click", () => { const go = draftThen; d.close(); if (go) go(); });
+    d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    d.addEventListener("close", () => { draftThen = null; });
+    document.body.appendChild(d);
+    draftDialog = d;
+  }
+  const name = $("pe-name").value.trim();
+  $("draft-pop-title").textContent = "Discard your changes?";
+  $("draft-pop-text").textContent = (name ? "\u201c" + name + "\u201d has" : "This form has") + " changes you have not saved. Discarding cannot be undone.";
+  draftThen = then;
+  draftDialog.showModal();
+}
+
 // ---- the editor ----
+// General problems (a full browser, a bad photo) show above the Save button.
 function showEditorError(message) {
   const err = $("pe-error");
   err.textContent = message || "";
   err.hidden = !message;
 }
+// A problem with one box shows right under that box, which turns red.
+function fieldError(id, message) {
+  const box = $(id), errId = id + "-error";
+  let err = $(errId);
+  if (!message) {
+    box.removeAttribute("aria-invalid");
+    if (err) err.remove();
+    setDescribed(box, errId, false);
+    return;
+  }
+  if (!err) {
+    err = document.createElement("p");
+    err.className = "error";
+    err.id = errId;
+    (box.closest(".money, .code-box") || box).after(err);
+  }
+  err.textContent = message;
+  box.setAttribute("aria-invalid", "true");
+  setDescribed(box, errId, true);
+}
+// Screen readers read the message together with the box (keeping any hint it already had).
+function setDescribed(box, id, on) {
+  const ids = (box.getAttribute("aria-describedby") || "").split(/\s+/).filter(x => x && x !== id);
+  if (on) ids.unshift(id);
+  if (ids.length) box.setAttribute("aria-describedby", ids.join(" ")); else box.removeAttribute("aria-describedby");
+}
+function clearFieldErrors() { ["pe-name", "pe-price", "pe-code"].forEach(id => fieldError(id, "")); }
 
 // Photos of the product being edited: the big tile shows the cover (first photo),
 // the row below shows every photo with buttons to move it forward or remove it.
@@ -190,7 +308,7 @@ function refreshEditorPhoto() {
       left.className = "shot-btn move";
       left.textContent = "←";
       left.setAttribute("aria-label", i === 1 ? "Make photo 2 the cover" : "Move photo " + (i + 1) + " forward");
-      left.onclick = () => { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; refreshEditorPhoto(); };
+      left.onclick = () => { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; refreshEditorPhoto(); keepDraftSoon(); };
       li.appendChild(left);
     }
     const del = document.createElement("button");
@@ -198,7 +316,7 @@ function refreshEditorPhoto() {
     del.className = "shot-btn del";
     del.textContent = "×";
     del.setAttribute("aria-label", "Remove photo " + (i + 1));
-    del.onclick = () => { photos.splice(i, 1); refreshEditorPhoto(); };
+    del.onclick = () => { photos.splice(i, 1); refreshEditorPhoto(); keepDraftSoon(); };
     li.appendChild(del);
     list.appendChild(li);
   });
@@ -213,8 +331,21 @@ function refreshEditorPhoto() {
   }
 }
 
+// The whole form is being redrawn (a new look, another shop type, a saved step). If a
+// product is open, it stays open with everything typed in it.
+function refreshProductEditor() {
+  if (!draft) return;
+  const kept = readDraft();
+  const start = draftStart;
+  openProductEditor(shop.products.findIndex(p => p.id === kept.id), { draft: kept, quiet: true });
+  draftStart = start;
+}
+
 function closeProductEditor() {
   draft = null;
+  draftStart = "";
+  forgetDraft();
+  clearFieldErrors();
   $("product-editor").hidden = true;
   $("product-add").hidden = false;
   $("extra-add").hidden = false;
@@ -222,10 +353,20 @@ function closeProductEditor() {
 }
 
 // opts (new items only): { extra: true } for an extra item, { name } to start with a name.
+// opts.draft: carry on with these typed values. opts.quiet: do not scroll or move the cursor.
 function openProductEditor(index, opts) {
   opts = opts || {};
+  // Another product is open with unsaved changes: ask before replacing it.
+  if (!opts.draft && draftDirty()) {
+    const id = index >= 0 && shop.products[index] ? shop.products[index].id : null;
+    if (id && id === draft.id) { $("product-editor").scrollIntoView({ block: "start" }); $("pe-name").focus(); return; }
+    askThenDiscard(() => { closeProductEditor(); openProductEditor(index, opts); });
+    return;
+  }
+  clearFieldErrors();
   draftIndex = index;
-  draft = index >= 0
+  draftType = shop.type;
+  draft = opts.draft ? JSON.parse(JSON.stringify(opts.draft)) : index >= 0
     ? JSON.parse(JSON.stringify(shop.products[index]))
     : { id: newProductId(), code: ShopConfig.nextCode(shop), name: opts.name || "", price: "", status: "available", photo: "", photos: [], details: "", fields: {}, extra: !!opts.extra };
   const isExtra = !!draft.extra;
@@ -242,7 +383,6 @@ function openProductEditor(index, opts) {
   $("pe-name").value = draft.name;
   if (!draft.code) draft.code = ShopConfig.nextCode(shop);
   $("pe-code").value = draft.code;
-  $("pe-code").removeAttribute("aria-invalid");
   $("pe-price-label").textContent = "Price";
   document.querySelector(".money > span").textContent = ShopConfig.CURRENCY;
   $("pe-price").value = draft.price;
@@ -297,6 +437,8 @@ function openProductEditor(index, opts) {
   $("extra-add").hidden = true;
   // While the editor is open, the idea chips wait (they would start another new item).
   $("extra-ideas").querySelectorAll("button").forEach(b => { b.disabled = true; });
+  draftStart = opts.draft ? "" : JSON.stringify(readDraft());
+  if (opts.quiet) return;
   $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
   // A name picked from the ideas is already filled in: start at the price.
   $(index < 0 && opts.name ? "pe-price" : "pe-name").focus();
@@ -368,7 +510,7 @@ function checkEditorCode() {
     const owner = ShopConfig.codeOwner(shop, ShopConfig.cleanCode(typed), draft && draft.id);
     if (owner) problem = "The code " + ShopConfig.cleanCode(typed) + " is already used by \"" + owner.name + "\". Each product needs its own code.";
   }
-  if (problem) box.setAttribute("aria-invalid", "true"); else box.removeAttribute("aria-invalid");
+  fieldError("pe-code", problem);
   return problem;
 }
 
@@ -376,10 +518,17 @@ function saveProductEditor() {
   const cfg = ShopConfig.PRODUCT_TYPES[shop.type];
   const name = $("pe-name").value.trim();
   const price = parseFloat($("pe-price").value);
-  if (!name) { showEditorError("Please enter a name."); return; }
-  if (isNaN(price) || price < 0) { showEditorError("Please enter a price, like 25 or 24.99."); return; }
-  const codeProblem = checkEditorCode();
-  if (codeProblem) { showEditorError(codeProblem); $("pe-code").focus(); return; }
+  // Check every box, then take the seller to the first one that needs fixing.
+  showEditorError("");
+  fieldError("pe-name", name ? "" : "Please enter a name.");
+  fieldError("pe-price", isNaN(price) || price < 0 ? "Please enter a price, like 25 or 24.99." : "");
+  checkEditorCode();
+  const wrong = ["pe-name", "pe-price", "pe-code"].map($).find(box => box.getAttribute("aria-invalid") === "true");
+  if (wrong) {
+    wrong.focus({ preventScroll: true });
+    wrong.scrollIntoView({ block: "center", behavior: "auto" });
+    return;
+  }
   draft.code = ShopConfig.cleanCode($("pe-code").value);
 
   draft.name = name;
@@ -391,6 +540,8 @@ function saveProductEditor() {
   if (!draft.extra) ShopConfig.fieldsFor(shop).forEach(f => { draft.fields[f.key] = $("pe-f-" + f.key).value.trim(); });
 
   const result = commitProducts(() => {
+    // Look it up again: the list may have changed while the form was open.
+    draftIndex = shop.products.findIndex(p => p.id === draft.id);
     if (draftIndex >= 0) shop.products[draftIndex] = draft;
     else shop.products.push(draft);
   });
@@ -401,8 +552,18 @@ function saveProductEditor() {
 function initProductUi() {
   $("product-add").addEventListener("click", () => openProductEditor(-1));
   $("extra-add").addEventListener("click", () => openProductEditor(-1, { extra: true }));
-  $("pe-cancel").addEventListener("click", closeProductEditor);
-  $("pe-close").addEventListener("click", closeProductEditor);
+  $("pe-cancel").addEventListener("click", () => askThenDiscard(closeProductEditor));
+  $("pe-close").addEventListener("click", () => askThenDiscard(closeProductEditor));
+  // Keep what is typed as the seller goes, and once more when the page is left.
+  ["input", "change"].forEach(ev => $("product-editor").addEventListener(ev, keepDraftSoon));
+  window.addEventListener("pagehide", () => { if (draft) keepDraft(); });
+  $("pe-name").addEventListener("input", () => fieldError("pe-name", ""));
+  $("pe-price").addEventListener("input", () => fieldError("pe-price", ""));
+  $("draft-note-go").addEventListener("click", () => {
+    $("draft-note").hidden = true;
+    $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
+    $("pe-name").focus({ preventScroll: true });
+  });
   $("pe-save").addEventListener("click", saveProductEditor);
 
   // Product code: capitals as you type, a warning straight away if it is taken,
@@ -411,18 +572,21 @@ function initProductUi() {
     const box = e.target, at = box.selectionStart;
     box.value = box.value.toUpperCase().replace(/\s/g, "-");
     try { box.setSelectionRange(at, at); } catch (err) { /* some inputs do not allow it */ }
-    showEditorError(box.value.trim() ? checkEditorCode() : "");
+    if (box.value.trim()) checkEditorCode(); else fieldError("pe-code", "");
   });
   $("pe-code-new").addEventListener("click", () => {
     if (!draft) return;
     $("pe-code").value = ShopConfig.nextCode(shop);
-    showEditorError(checkEditorCode());
+    checkEditorCode();
+    keepDraftSoon();
     $("pe-code").focus();
   });
 
   $("pe-guide-use").addEventListener("click", () => {
     if (suggested == null) return;
     $("pe-price").value = suggested;
+    fieldError("pe-price", "");
+    keepDraftSoon();
     $("pe-price").focus();
   });
 
@@ -441,6 +605,7 @@ function initProductUi() {
         showEditorError(ex.message);
       }
     }
+    keepDraftSoon();
     if (files.length > room) showEditorError("Only " + ShopConfig.MAX_PHOTOS + " photos per product, so " + (files.length - room) + " were left out.");
     refreshEditorPhoto();
   });

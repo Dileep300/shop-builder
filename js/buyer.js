@@ -9,6 +9,42 @@
 //
 // render.js reads the state below to draw the page; bind() listens for clicks.
 
+// ---------- the phone's Back button ----------
+// Opening a pop-up adds one step to the browser history, so Back closes the pop-up
+// instead of leaving the shop. Closing it any other way takes that step out again.
+const ShopBack = (function () {
+  const stack = [];        // what Back should close, the newest last
+  let spare = 0;           // steps still in the history whose pop-up is already closed
+  let ignore = 0;          // Back moves we made ourselves
+  let timer = 0;
+
+  function opened(closeFn) {
+    if (stack.includes(closeFn)) return;
+    if (spare) { spare--; stack.push(closeFn); return; }     // reuse the step that was about to go
+    try { history.pushState({ shopBack: true }, ""); stack.push(closeFn); } catch (e) { /* not allowed here: Back works as before */ }
+  }
+  function closed(closeFn) {
+    const i = stack.indexOf(closeFn);
+    if (i < 0) return;       // closed by Back itself: the step is already gone
+    spare += stack.length - i;
+    stack.length = i;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!spare) return;
+      const n = spare;
+      spare = 0;
+      ignore++;
+      history.go(-n);
+    }, 0);
+  }
+  window.addEventListener("popstate", () => {
+    if (ignore) { ignore--; return; }
+    const closeFn = stack.pop();
+    if (closeFn) closeFn();
+  });
+  return { opened, closed };
+})();
+
 const ShopBuyer = (function () {
   const KEY = "shopbuilder.buyer.v1";
 
@@ -162,6 +198,9 @@ const ShopBuyer = (function () {
       from && from.dataset.view ? '[data-id="' + CSS.escape(from.dataset.view) + '"] .name-btn' : null;
     ui.overlay = overlay;
     redrawLayer(root, shop);
+    if (!onBack) onBack = () => { if (backShop) closeNow(root, backShop()); };
+    backShop = () => shop;
+    ShopBack.opened(onBack);
     if (overlay.kind === "menu") growFrom(root, from);
     const title = root.querySelector(".layer #sheet-title");
     if (title) title.focus({ preventScroll: true });
@@ -184,7 +223,10 @@ const ShopBuyer = (function () {
     closeNow(root, shop);
   }
 
+  let onBack = null, backShop = null;    // what the phone's Back button does while a panel is open
+
   function closeNow(root, shop) {
+    if (onBack) ShopBack.closed(onBack);
     if (!ui.overlay) return;
     ui.overlay = null;
     redrawLayer(root, shop);
@@ -411,7 +453,7 @@ const ShopBuyer = (function () {
   // After the whole shop is redrawn (the seller typed something), put filters back.
   function afterDraw(root, shop) {
     // The seller deleted the product that is open in the pop-up: close it.
-    if (ui.overlay && ui.overlay.kind === "product" && !shop.products.some(p => p.id === ui.overlay.id)) ui.overlay = null;
+    if (ui.overlay && ui.overlay.kind === "product" && !shop.products.some(p => p.id === ui.overlay.id)) { ui.overlay = null; if (onBack) ShopBack.closed(onBack); }
     applyFilters(root, shop);
     if (typeof ShopLife !== "undefined") ShopLife.after(root, shop);
     if (!ui.overlay) document.querySelectorAll(".shop-locked").forEach(el => el.classList.remove("shop-locked"));

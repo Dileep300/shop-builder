@@ -105,6 +105,11 @@
        (ephraimduncan, blocks.so): a progress bar plus numbered steps that tick off.
        Rebuilt in plain HTML/CSS/JS with our own colours and fonts. -->
   <div id="builder" class="builder" hidden>
+    <!-- Shown when the page is opened again with a product that was typed but not saved -->
+    <div class="draft-note" id="draft-note" role="status" hidden>
+      <p id="draft-note-text"></p>
+      <button type="button" class="btn small" id="draft-note-go">Continue</button>
+    </div>
     <header class="b-head">
       <div class="b-intro">
         <span class="eyebrow" id="b-eyebrow">Step 2</span>
@@ -248,6 +253,7 @@
               </div>
             </fieldset>
             <p class="error" id="pe-error" hidden></p>
+            <p class="hint">We keep what you type here, but buyers see it only after you press Save.</p>
             <div class="editor-actions">
               <button class="btn" id="pe-save">Save</button>
               <button class="btn ghost" id="pe-cancel">Cancel</button>

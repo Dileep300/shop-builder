@@ -158,8 +158,14 @@ const ShopRender = (function () {
   function inMenu(shop, id) { return menuIds(shop).includes(id); }
   // "Message seller" buttons scroll to Contact, or open the menu at Contact if it lives there.
   function toContact(shop) { return inMenu(shop, "contact") ? 'data-open-menu="contact"' : 'data-jump="contact"'; }
-  function menuButton(cls) {
-    return `<button type="button" class="${cls}" data-open-menu aria-label="More: about, help and contact">${ICONS.dots}</button>`;
+  function menuButton(cls, words) {
+    return `<button type="button" class="${cls}" data-open-menu aria-label="${esc(words || "More: about, help and contact")}">${ICONS.dots}${words ? `<span class="fab-text" aria-hidden="true">${esc(words)}</span>` : ""}</button>`;
+  }
+  // What the ⋯ button in the bottom bar says, from what is really inside it.
+  function menuWords(shop) {
+    const ids = menuIds(shop);
+    if (ids.length === 1) return { about: "About us", faq: "Questions", contact: "How to buy" }[ids[0]] || "More";
+    return ids.includes("contact") ? "Help and contact" : "About and help";
   }
   function logoIn(shop, where) { const l = design(shop).logo; return !!shop.logo && (l === "both" || l === where); }
 
@@ -747,10 +753,12 @@ const ShopRender = (function () {
       .map(s => SECTION_RENDERERS[s.id](shop))
       .join("");
     const foot = footer(shop);
-    // Bottom corners: a round ⋯ button that floats above the page (and above the cart bar).
-    const fab = menuIds(shop).length && d.menu.startsWith("bottom")
-      ? `<div class="fab-wrap fab-${d.menu}">${menuButton("fab")}</div>` : "";
-    return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}${fab}${dock(shop)}<p class="sr-only" aria-live="polite" data-announce></p></div>`;
+    // Bottom corners: the ⋯ button shares one bar with the cart. On phones and tablets the
+    // bar is solid, so the button never sits on top of a product; on wide screens it is a
+    // round button in the empty margin.
+    const hasFab = menuIds(shop).length > 0 && d.menu.startsWith("bottom");
+    const fab = hasFab ? menuButton("fab", menuWords(shop)) : "";
+    return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}<div class="shop-bar ${hasFab ? "has-menu menu-" + d.menu : ""}">${dock(shop)}${fab}</div><p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
   return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };
