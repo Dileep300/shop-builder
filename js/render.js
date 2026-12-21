@@ -53,6 +53,7 @@ const ShopRender = (function () {
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
     dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>',
     dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg>',
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
     next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
@@ -201,7 +202,19 @@ const ShopRender = (function () {
   function mains(shop) { return ShopConfig.mainItems(shop); }
   function available(shop) { return mains(shop).filter(p => p.status !== "sold"); }
 
-  function total(items) { return items.reduce((s, p) => s + Number(p.price || 0), 0); }
+  // The price of everything in the list, counting how many of each the buyer wants.
+  function total(shop, items) { return items.reduce((s, p) => s + Number(p.price || 0) * ShopBuyer.qtyOf(shop, p.id), 0); }
+
+  // "- 2 +" for shops that make more than one of a thing (config "qty": bakes, beauty,
+  // handmade, Others). Watches or tattoos are one of a kind, so they have none.
+  function stepper(shop, p) {
+    if (!ShopBuyer.hasQty(shop) || p.status === "sold") return "";
+    const n = ShopBuyer.qtyOf(shop, p.id), id = esc(p.id), name = esc(p.name);
+    return `<span class="qty" role="group" aria-label="How many: ${name}">
+      <button type="button" data-qty="-1" data-pid="${id}" aria-label="One less" ${n <= 1 ? "disabled" : ""}>−</button>
+      <b data-qty-n="${id}">${n}</b>
+      <button type="button" data-qty="1" data-pid="${id}" aria-label="One more" ${n >= ShopBuyer.MAX_QTY ? "disabled" : ""}>+</button></span>`;
+  }
 
   // Buttons that scroll to another section. They are buttons, not links,
   // so the page address never changes (app.js handles the click).
@@ -231,7 +244,7 @@ const ShopRender = (function () {
     const logo = show.logo && logoIn(shop, "bar") ? `<img class="mini-logo" src="${esc(shop.logo)}" alt="">` : "";
     const name = show.name ? `<span>${esc(nameOf(shop))}</span>` : `<span class="sr-only">${esc(nameOf(shop))}</span>`;
     const saved = ShopBuyer.wishCount(shop);
-    const n = ShopBuyer.cartItems(shop).length;
+    const n = ShopBuyer.cartCount(shop);
     const w = cartWords(shop);
     let actions = "";
     if (show.search && productsOn(shop) && mains(shop).length >= 3) {
@@ -319,8 +332,8 @@ const ShopRender = (function () {
     if (!productsOn(shop) || !mains(shop).length) return "";
     const n = available(shop).length;
     const chips = [`<li><strong>${n}</strong> ${esc(itemWord(shop, n))} available</li>`];
-    if (ShopMessage.whatsappUrl(shop, "")) chips.push("<li>Replies on WhatsApp</li>");
-    if (ShopMessage.instagramUrl(shop)) chips.push("<li>DMs open on Instagram</li>");
+    if (ShopMessage.whatsappUrl(shop, "")) chips.push("<li class=\"t-more\">Replies on WhatsApp</li>");
+    if (ShopMessage.instagramUrl(shop)) chips.push("<li class=\"t-more\">DMs open on Instagram</li>");
     chips.push("<li>Order by message, no sign-up</li>");
     return `<ul class="trust" aria-label="About this shop">${chips.join("")}</ul>`;
   }
@@ -382,8 +395,9 @@ const ShopRender = (function () {
     return `<div class="tools">
       <label class="search">${ICONS.search}<span class="sr-only">Search</span>
         <input type="search" data-q value="${esc(ui.q)}" placeholder="Search ${esc(itemWord(shop, 2))}" autocomplete="off"></label>
+      <button type="button" class="tools-btn" data-tools aria-expanded="${ui.tools}" aria-label="Sort and filter">${ICONS.sliders}<i class="${ui.avail || ui.sort !== "featured" ? "on" : ""}" aria-hidden="true"></i></button>
       ${chips}
-      <div class="tools-row">
+      <div class="tools-row ${ui.tools ? "open" : ""}">
         <label class="switch"><input type="checkbox" data-avail ${ui.avail ? "checked" : ""}><span class="track" aria-hidden="true"></span>Available only</label>
         <label class="sort"><span class="sr-only">Sort by</span><select data-sort>${sorts.map(([v, t]) =>
           `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -560,8 +574,8 @@ const ShopRender = (function () {
     if (!items.length) return `<div class="dock" hidden></div>`;
     const w = cartWords(shop);
     return `<div class="dock"><button type="button" class="dock-btn" data-open-cart>
-      <span class="dock-count">${items.length}</span>
-      <span class="dock-text">${esc(w.title)} · <strong>${esc(ShopConfig.formatPrice(total(items)))}</strong></span>
+      <span class="dock-count">${ShopBuyer.cartCount(shop)}</span>
+      <span class="dock-text">${esc(w.title)} · <strong>${esc(ShopConfig.formatPrice(total(shop, items)))}</strong></span>
       <span class="dock-go">View <span aria-hidden="true">→</span></span></button></div>`;
   }
 
@@ -569,7 +583,7 @@ const ShopRender = (function () {
   function sendButtons(shop) {
     const w = cartWords(shop);
     const items = ShopBuyer.cartItems(shop);
-    const msg = ShopMessage.orderText(shop, items, ShopBuyer.ui.note, w.verb);
+    const msg = ShopMessage.orderText(shop, items, ShopBuyer.ui.note, w.verb, p => ShopBuyer.qtyOf(shop, p.id));
     const wa = ShopMessage.whatsappUrl(shop, msg);
     const ig = ShopMessage.instagramUrl(shop);
     let html = "";
@@ -590,12 +604,12 @@ const ShopRender = (function () {
     } else {
       const rows = items.map(p => `<li class="cline">
         <span class="line-pic">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ""}</span>
-        <span class="line-name"><strong>${esc(p.name)}</strong>${p.code || metaLine(shop, p) ? `<small>${esc([p.code, metaLine(shop, p)].filter(Boolean).join(" · "))}</small>` : ""}</span>
-        <span class="line-price">${esc(ShopConfig.formatPrice(p.price))}</span>
+        <span class="line-name"><strong>${esc(p.name)}</strong>${p.code || metaLine(shop, p) ? `<small>${esc([p.code, metaLine(shop, p)].filter(Boolean).join(" · "))}</small>` : ""}${stepper(shop, p)}</span>
+        <span class="line-price" data-line="${esc(p.id)}">${esc(ShopConfig.formatPrice(p.price * ShopBuyer.qtyOf(shop, p.id)))}</span>
         <button type="button" class="line-x" data-remove="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ICONS.close}</button>
       </li>`).join("");
       body = `<ul class="lines">${rows}</ul>
-        <div class="total"><span>Total</span><strong>${esc(ShopConfig.formatPrice(total(items)))}</strong></div>
+        <div class="total"><span>Total</span><strong data-cart-total>${esc(ShopConfig.formatPrice(total(shop, items)))}</strong></div>
         ${infoBadges(shop, "cart")}
         <p class="pay-note">No payment here. Your ${w.verb === "book" ? "request" : "order"} goes to the seller as a message, and you agree on payment and delivery in the chat.</p>
         <label class="note"><span>Add a note (optional)</span>
@@ -661,6 +675,7 @@ const ShopRender = (function () {
           ${E ? `<p class="pd-notes"${ed("products." + at + ".details", p.extra ? "Short note" : (typeOf(shop).detailsLabel || "Details"), "Tap to add details buyers should know", 500, "data-multi")}>${esc(p.details || "")}</p>${cardTools(shop, p)}`
             : p.details ? `<p class="pd-notes">${esc(p.details)}</p>` : ""}
           ${addButton(shop, p, "big-add")}
+          ${ShopBuyer.hasQty(shop) && !sold && !E ? `<p class="pd-qty" data-pd-qty="${esc(p.id)}" ${ShopBuyer.inCart(p.id) ? "" : "hidden"}><span>How many?</span>${stepper(shop, p)}</p>` : ""}
           ${goesWith(shop, p)}
           <div class="pd-row">
             <button type="button" class="pill ${saved ? "on" : ""}" data-wish="${esc(p.id)}" aria-pressed="${saved}">${ICONS.heartLiquid}<span>${saved ? "Saved" : "Save"}</span></button>
@@ -761,5 +776,5 @@ const ShopRender = (function () {
     return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}<div class="shop-bar ${hasFab ? "has-menu menu-" + d.menu : ""}">${dock(shop)}${fab}</div><p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
-  return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf };
+  return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf, total };
 })();

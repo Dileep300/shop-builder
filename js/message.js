@@ -48,9 +48,15 @@ const ShopMessage = (function () {
 
   // The message for a whole cart: one line per item (by code), the total, and the buyer's note.
   // verb is "order" for most shops and "book" for tattoos (from config page.cart).
-  function orderText(shop, items, note, verb) {
-    const lines = items.map((p, i) => (i + 1) + ". " + ref(p) + " (" + ShopConfig.formatPrice(p.price) + ")");
-    const total = items.reduce((sum, p) => sum + Number(p.price || 0), 0);
+  // howMany(p): how many of that item (1 when left out). More than one reads
+  // "BAK-002 x 3 ($45, $15 each)".
+  function orderText(shop, items, note, verb, howMany) {
+    const count = p => (howMany ? howMany(p) : 1);
+    const lines = items.map((p, i) => {
+      const n = count(p), price = ShopConfig.formatPrice(p.price);
+      return (i + 1) + ". " + ref(p) + (n > 1 ? " x " + n + " (" + ShopConfig.formatPrice(p.price * n) + ", " + price + " each)" : " (" + price + ")");
+    });
+    const total = items.reduce((sum, p) => sum + Number(p.price || 0) * count(p), 0);
     const name = (shop.name || "").trim();
     let msg = "Hi" + (name ? " " + name : "") + "! I'd like to " + (verb || "order") + ":\n" + lines.join("\n") +
       "\nTotal: " + ShopConfig.formatPrice(total);

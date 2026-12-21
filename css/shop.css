@@ -95,6 +95,8 @@
   font-size: .76rem; border-bottom: 1px solid var(--line); background: var(--tint); }
 .trust li { display: inline-flex; align-items: center; gap: .35rem; }
 .trust li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+/* The sort and filter row is always open on wide screens; the button is for phones. */
+.tools-btn { display: none; }
 .trust li:first-child::before { background: #2da44e; box-shadow: 0 0 0 3px rgba(45,164,78,.2); }
 
 /* ---- Search, filter and sort ---- */
@@ -320,7 +322,7 @@
 .line-pic { width: 54px; height: 54px; border-radius: calc(var(--radius) / 2); overflow: hidden; background: var(--soft); }
 .line-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .line-name { min-width: 0; font-size: .9rem; overflow-wrap: anywhere; }
-.line-name small { display: block; opacity: .6; font-size: .75rem; }
+.line-name small { display: block; opacity: .75; font-size: .75rem; }
 .line-price { font-weight: 700; font-size: .92rem; }
 .line-x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .line-x svg { width: 16px; height: 16px; }
@@ -992,3 +994,44 @@
 
 /* Instagram fallback: a plain link to the seller's profile under the chat buttons */
 .ig-fallback a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---- Phones: get to the products sooner (M40) ----
+   A shorter banner, one line of facts, and search with the sort and filter row folded
+   behind a button. Wide screens are unchanged. */
+@container (max-width: 639px) {
+  .shop .banner { padding-top: 1.5rem; padding-bottom: 1.4rem; gap: 1.1rem; }
+  .shop.height-tall .banner { padding-top: 2.2rem; padding-bottom: 2rem; min-height: 0; }
+  .shop .logo { width: 56px; height: 56px; margin-bottom: .7rem; }
+  .shop .banner h1 { margin-bottom: .4rem; }
+  .shop .banner .ornament { margin: .7rem auto; }
+  .shop .hero-actions { margin-top: 1rem; }
+  .shop .ib-hero { margin-top: .5rem; }
+  .shop .ib-hero li { margin: .15rem; padding-top: .2rem; padding-bottom: .2rem; }
+  .hero-art.arch { width: 96px; }
+  .hero-art.fan { height: 108px; margin-bottom: -.4rem; }
+  .hero-art .flash { width: 88px; padding: 4px; top: 6px; }
+  .hero-art .flash:nth-child(1) { left: calc(50% - 116px); }
+  .hero-art .flash:nth-child(2) { left: calc(50% - 44px); }
+  .hero-art .flash:nth-child(3) { left: calc(50% + 28px); }
+  .trust { padding: .5rem .8rem; }
+  .trust .t-more { display: none; }
+  .sec.products { padding-top: 1.2rem; }
+  .products .sec-head { margin-bottom: .7rem; }
+  .tools { grid-template-columns: 1fr auto; gap: .5rem; margin-bottom: .9rem; align-items: center; }
+  .search input { display: block; }
+  .tools > .chips, .tools > .tools-row { grid-column: 1 / -1; min-width: 0; }
+  .tools-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; width: 46px; height: 46px; padding: 0; cursor: pointer;
+    border: 1px solid var(--line-strong); border-radius: var(--btn-radius); background: transparent; color: var(--text); }
+  .tools-btn[aria-expanded="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tools-btn i.on { position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+  .tools-row:not(.open) { display: none; }
+}
+
+/* ---- How many (shops that sell more than one of the same thing) ---- */
+.qty { display: inline-flex; align-items: center; gap: .1rem; border: 1px solid var(--line-strong); border-radius: var(--btn-radius); }
+.qty button { width: 38px; height: 38px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.qty button:disabled { opacity: .3; cursor: default; }
+.qty b { min-width: 1.5rem; text-align: center; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.line-name .qty { margin-top: .4rem; }
+.pd-qty { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: .7rem 0 0; font-weight: 600; }
+.pd-qty[hidden] { display: none; }

@@ -48,8 +48,9 @@ const ShopBack = (function () {
 const ShopBuyer = (function () {
   const KEY = "shopbuilder.buyer.v1";
 
-  // What the buyer has picked. Each item is one-of-a-kind, so the cart is a list of
-  // product ids with no quantities.
+  // What the buyer has picked: a list of product ids, and how many of each (qty) for
+  // shops that sell more than one of the same thing. No number means one.
+  const MAX_QTY = 99;
   const saved = load();
 
   // What the buyer is looking at right now (not saved).
@@ -60,6 +61,7 @@ const ShopBuyer = (function () {
     savedOnly: false,   // heart in the top bar: show saved items only
     sort: "featured",
     note: "",           // note added in the cart
+    tools: false,       // phones: the sort and filter row is open
     overlay: null       // null, { kind: "cart" }, { kind: "product", id } or { kind: "menu", open }
   };
 
@@ -67,9 +69,11 @@ const ShopBuyer = (function () {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || "{}");
       const ids = v => Array.isArray(v) ? v.filter(x => typeof x === "string").slice(0, 200) : [];
-      return { cart: ids(d.cart), wish: ids(d.wish) };
+      const qty = {};
+      if (d.qty && typeof d.qty === "object") ids(d.cart).forEach(id => { const n = d.qty[id]; if (Number.isInteger(n) && n > 1 && n <= MAX_QTY) qty[id] = n; });
+      return { cart: ids(d.cart), wish: ids(d.wish), qty };
     } catch (e) {
-      return { cart: [], wish: [] };
+      return { cart: [], wish: [], qty: {} };
     }
   }
   function persist() {
@@ -79,6 +83,7 @@ const ShopBuyer = (function () {
   function toggle(list, id) {
     const i = list.indexOf(id);
     if (i >= 0) list.splice(i, 1); else list.push(id);
+    if (list === saved.cart) delete saved.qty[id];      // back to one next time
     persist();
     return i < 0;   // true = added
   }
@@ -86,6 +91,38 @@ const ShopBuyer = (function () {
   // Only products that still exist and are not sold count (the seller may have changed them).
   function cartItems(shop) {
     return saved.cart.map(id => shop.products.find(p => p.id === id)).filter(p => p && p.status !== "sold");
+  }
+  function hasQty(shop) { return !!ShopConfig.PRODUCT_TYPES[shop.type].qty; }
+  function qtyOf(shop, id) { return hasQty(shop) ? saved.qty[id] || 1 : 1; }
+  function cartCount(shop) { return cartItems(shop).reduce((n, p) => n + qtyOf(shop, p.id), 0); }
+  // One more or one less. The numbers change in place, so quick taps stay smooth.
+  function changeQty(root, shop, id, step) {
+    const n = Math.max(1, Math.min(MAX_QTY, qtyOf(shop, id) + step));
+    if (n > 1) saved.qty[id] = n; else delete saved.qty[id];
+    persist();
+    showQty(root, shop, id);
+    const items = cartItems(shop), p = items.find(x => x.id === id);
+    const line = root.querySelector('[data-line="' + CSS.escape(id) + '"]');
+    if (line && p) line.textContent = ShopConfig.formatPrice(p.price * n);
+    const sum = root.querySelector("[data-cart-total]");
+    if (sum) sum.textContent = ShopConfig.formatPrice(ShopRender.total(shop, items));
+    const send = root.querySelector("[data-send]");
+    if (send) send.innerHTML = ShopRender.sendButtons(shop);
+    showCount(root, shop);
+    announce(root, n + (p ? " " + p.name : ""));
+  }
+  function showQty(root, shop, id) {
+    const n = qtyOf(shop, id), key = CSS.escape(id);
+    root.querySelectorAll('[data-qty-n="' + key + '"]').forEach(el => { el.textContent = n; });
+    root.querySelectorAll('[data-qty][data-pid="' + key + '"]').forEach(b => {
+      b.disabled = b.dataset.qty === "-1" ? n <= 1 : n >= MAX_QTY;
+    });
+  }
+  function showCount(root, shop) {
+    const cc = root.querySelector("[data-cart-count]");
+    if (cc) cc.textContent = cartCount(shop) || "";
+    const dock = root.querySelector(".dock");
+    if (dock) dock.outerHTML = ShopRender.dock(shop);
   }
   function inCart(id) { return saved.cart.includes(id); }
   function isSaved(id) { return saved.wish.includes(id); }
@@ -120,6 +157,9 @@ const ShopBuyer = (function () {
     const word = ShopRender.itemWord(shop, total);
     const count = root.querySelector("[data-results]");
     if (count) count.textContent = shown === total ? total + " " + word : shown + " of " + total + " " + word;
+    // A dot on the sort and filter button while something in it is switched on.
+    const dot = root.querySelector("[data-tools] i");
+    if (dot) dot.classList.toggle("on", ui.avail || ui.sort !== "featured");
     const none = root.querySelector(".no-match");
     if (none) none.hidden = shown > 0;
     const savedBtn = root.querySelector("[data-saved-only]");
@@ -149,14 +189,17 @@ const ShopBuyer = (function () {
       const label = b.querySelector(":scope > span:not(.lh)");   // the "Save" word on the pill (not the heart)
       if (label) label.textContent = on ? "Saved" : "Save";
     });
-    const n = cartItems(shop).length;
-    const cc = root.querySelector("[data-cart-count]");
-    if (cc) cc.textContent = n || "";
+    // "How many?" in the pop-up shows once the item is in the cart.
+    root.querySelectorAll("[data-pd-qty]").forEach(el => { el.hidden = !inCart(el.dataset.pdQty); showQty(root, shop, el.dataset.pdQty); });
+    showCount(root, shop);
     const wc = root.querySelector("[data-wish-count]");
     if (wc) wc.textContent = wishCount(shop) || "";
-    const dock = root.querySelector(".dock");
-    if (dock) dock.outerHTML = ShopRender.dock(shop);
-    if (ui.overlay && ui.overlay.kind === "cart") redrawLayer(root, shop);
+    if (ui.overlay && ui.overlay.kind === "cart") {
+      redrawLayer(root, shop);
+      // The button just pressed is gone: keep the keyboard (and Esc) inside the cart.
+      const title = root.querySelector(".layer #sheet-title");
+      if (title) title.focus({ preventScroll: true });
+    }
     if (ui.savedOnly) applyFilters(root, shop);
   }
 
@@ -349,6 +392,15 @@ const ShopBuyer = (function () {
         announce(root, (p ? p.name : "Item") + (added ? " added to " : " removed from ") + w.title.toLowerCase());
         return;
       }
+      const qty = t.closest("[data-qty]");
+      if (qty) { changeQty(root, shop, qty.dataset.pid, Number(qty.dataset.qty)); return; }
+      const tools = t.closest("[data-tools]");
+      if (tools) {
+        ui.tools = !ui.tools;
+        tools.setAttribute("aria-expanded", String(ui.tools));
+        root.querySelector(".tools-row").classList.toggle("open", ui.tools);
+        return;
+      }
       const rm = t.closest("[data-remove]");
       if (rm) { toggle(saved.cart, rm.dataset.remove); refresh(root, shop); announce(root, "Removed"); return; }
       const wish = t.closest("[data-wish]");
@@ -461,5 +513,5 @@ const ShopBuyer = (function () {
 
   function isOpen() { return !!ui.overlay; }
 
-  return { ui, cartItems, inCart, isSaved, wishCount, bind, afterDraw, isOpen, close };
+  return { ui, cartItems, inCart, isSaved, wishCount, hasQty, qtyOf, cartCount, MAX_QTY, bind, afterDraw, isOpen, close };
 })();

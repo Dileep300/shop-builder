@@ -103,3 +103,8 @@ Each item: why, what must change, how hard.
 - **Why:** The pages load fonts from Google Fonts, so Google sees each visitor's IP address. Some buyers (and EU privacy rules) prefer no third-party requests.
 - **Must change:** Download only the fonts in use (as `.woff2`, all are open licence), put them in `fonts/`, and point the CSS and the Content Security Policy at `'self'`. Also lets the downloaded shop work fully offline.
 - **Difficulty:** Easy to medium (many font choices).
+
+## 20. Quantity in the order counts and in stock
+- **Why:** Since M40, buyers can order more than one of an item in bakes, beauty, handmade and Others shops. The WhatsApp message has the number, but the Google Form rows (item 10) still count each item once, and sellers cannot say how many they have left.
+- **Must change:** Add an optional "quantity" question to the form and to the SQL in `analysis/order-taps`; add an optional stock number per product.
+- **Difficulty:** Easy to medium.

@@ -437,6 +437,7 @@ function openProductEditor(index, opts) {
   $("extra-add").hidden = true;
   // While the editor is open, the idea chips wait (they would start another new item).
   $("extra-ideas").querySelectorAll("button").forEach(b => { b.disabled = true; });
+  if (typeof ShopFold !== "undefined" && !opts.quiet) ShopFold.show("g-products");
   draftStart = opts.draft ? "" : JSON.stringify(readDraft());
   if (opts.quiet) return;
   $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
@@ -561,6 +562,7 @@ function initProductUi() {
   $("pe-price").addEventListener("input", () => fieldError("pe-price", ""));
   $("draft-note-go").addEventListener("click", () => {
     $("draft-note").hidden = true;
+    ShopFold.show("g-products");
     $("product-editor").scrollIntoView({ block: "start", behavior: "auto" });
     $("pe-name").focus({ preventScroll: true });
   });

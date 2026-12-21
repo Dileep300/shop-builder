@@ -80,6 +80,7 @@ function showBuilder() {
   $("shop-root").firstElementChild.classList.add("enter");
   if (typeof resetSaveBars === "function") { resetSaveBars(); refreshStepSaves(); }   // step-saves.js
   window.scrollTo(0, 0);
+  if (typeof ShopFold !== "undefined") ShopFold.start();   // open the first unfinished step (fold.js)
   if (typeof ShopEditPage !== "undefined") ShopEditPage.restore();   // the way this seller last edited
 }
 
@@ -406,6 +407,21 @@ function demoFor(type) {
   return ShopDemoExtras.add(shop);     // every demo also shows a few extra items
 }
 
+// A demo opens as the finished shop, the way a buyer sees it. "Edit this shop" in the
+// bar on top goes to the editor.
+function openDemo(type) {
+  const made = demoFor(type);
+  if (!made) return;
+  made.isDemo = true;
+  shop = made;
+  demoTouched = false;
+  saveNow();
+  showBuilder();
+  if (typeof ShopEditPage !== "undefined") ShopEditPage.leave(false);
+  setFullPage(true, "demo");
+}
+document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", () => openDemo(b.dataset.demo)));
+
 Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   const cfg = ShopConfig.PRODUCT_TYPES[type];
   const tile = document.createElement("div");
@@ -441,15 +457,7 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
   demo.append(words, arrow);
-  demo.onclick = () => {
-    const made = demoFor(type);
-    if (!made) return;
-    made.isDemo = true;
-    shop = made;
-    demoTouched = false;
-    saveNow();
-    showBuilder();
-  };
+  demo.onclick = () => openDemo(type);
 
   tile.append(b, demo);
   $("type-grid").appendChild(tile);
@@ -672,7 +680,8 @@ $("faq-add").addEventListener("click", () => {
 
 // Leave a demo: back to the type tiles to start a shop or see another demo.
 // Demos are made-up, so this asks only if the visitor changed something.
-$("leave-demo").addEventListener("click", () => {
+$("leave-demo").addEventListener("click", leaveDemo);
+function leaveDemo() {
   if (demoTouched && !confirm("Leave this demo? Your changes to it won't be kept.")) return;
   ShopStore.clearShop();
   shop = null;
@@ -682,7 +691,7 @@ $("leave-demo").addEventListener("click", () => {
   showChooser();
   const types = $("choose-title");
   if (types) types.scrollIntoView();
-});
+}
 
 // Phone screens: switch between Edit and Preview.
 $("tab-edit").onclick = () => setTab(false);
@@ -742,17 +751,38 @@ setDevice((function () { try { return localStorage.getItem(DEVICE_KEY); } catch 
 
 // Full-page view: the shop fills the whole screen, like the real website buyers
 // would see on a computer. The phone frame becomes the full screen.
-function setFullPage(on) {
+// mode "demo": a visitor looking at a finished demo shop. The bar then offers
+// "All types" and "Edit this shop", and Back returns to the types.
+let fullMode = "";
+function backFromFull() {
+  if (fullMode === "demo") { setFullPage(false); leaveDemo(); } else setFullPage(false);
+}
+function setFullPage(on, mode) {
   if (ShopBuyer.isOpen()) ShopBuyer.close($("shop-root"), shop);
+  fullMode = on ? mode || "page" : "";
+  const demo = fullMode === "demo";
+  document.body.classList.toggle("demo-view", demo);
+  $("full-types").hidden = !demo;
+  $("full-title").textContent = demo ? "Demo shop" : "What buyers see";
+  $("full-more").hidden = !demo;
+  $("full-exit").textContent = demo ? "Edit this shop" : "← Editor";
+  if (on) ShopBack.opened(backFromFull); else ShopBack.closed(backFromFull);
   document.body.classList.toggle("full-shop", on);
   $("full-head").hidden = !on;
   $("phone").scrollTop = 0;
-  if (on) $("full-exit").focus(); else $("full-open").focus();
+  if (on) $("full-exit").focus({ preventScroll: true }); else if ($("full-open").offsetParent) $("full-open").focus({ preventScroll: true });
 }
 $("full-open").addEventListener("click", () => setFullPage(true));
-$("full-exit").addEventListener("click", () => setFullPage(false));
+$("full-exit").addEventListener("click", () => {
+  const demo = fullMode === "demo";
+  setFullPage(false);
+  if (!demo) return;
+  setTab(false);                 // phones: the Edit side
+  if (typeof ShopEditPage !== "undefined") ShopEditPage.restore();
+});
+$("full-types").addEventListener("click", backFromFull);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && document.body.classList.contains("full-shop") && !document.body.classList.contains("edit-page") && !ShopBuyer.isOpen()) setFullPage(false);
+  if (e.key === "Escape" && document.body.classList.contains("full-shop") && !document.body.classList.contains("edit-page") && !ShopBuyer.isOpen()) backFromFull();
 });
 
 // "See products" and "Message seller" in the shop banner scroll to that section.
@@ -787,9 +817,10 @@ $("shop-root").addEventListener("click", e => {
   if (!("IntersectionObserver" in window)) return;
   const links = Array.from(document.querySelectorAll(".rail a"));
   const seen = new Map();
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => seen.set(en.target.id, en.isIntersecting));
-    const current = links.find(a => seen.get(a.getAttribute("href").slice(1)));
+  const mark = () => {
+    // With one step open at a time, that step is the current one (fold.js).
+    const open = typeof ShopFold !== "undefined" ? ShopFold.current() : "";
+    const current = open ? links.find(a => a.getAttribute("href") === "#" + open) : links.find(a => seen.get(a.getAttribute("href").slice(1)));
     links.forEach(a => {
       a.classList.toggle("on", a === current);
       if (a === current) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
@@ -799,7 +830,12 @@ $("shop-root").addEventListener("click", e => {
     if (current && strip.scrollWidth > strip.clientWidth + 1) {
       strip.scrollTo({ left: current.offsetLeft - 16, behavior: "auto" });
     }
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => seen.set(en.target.id, en.isIntersecting));
+    mark();
   }, { rootMargin: "-20% 0px -55% 0px" });
+  document.addEventListener("shop-fold", mark);
   links.forEach(a => { const g = document.querySelector(a.getAttribute("href")); if (g) io.observe(g); });
 })();
 

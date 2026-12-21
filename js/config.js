@@ -189,6 +189,7 @@ const ShopConfig = {
                 fields: { piece: "Earrings", material: "Gold plated", stone: "Freshwater pearl", fit: "3 cm drop" } }
     },
     beauty: {
+      qty: true,        // buyers can order more than one of the same thing
       page: { ornament: "drop", look: "modern", eyebrow: "Beauty and skincare", collection: "Shop the shelf", about: "About us",
               cardFields: ["category", "volume"], filterField: "category" },
       label: "Beauty",
@@ -222,6 +223,7 @@ const ShopConfig = {
                 fields: { category: "Skincare", skin: "Dry skin", volume: "30 ml", expiry: "12 months after opening" } }
     },
     handmade: {
+      qty: true,        // buyers can order more than one of the same thing
       page: { ornament: "stitch", look: "modern", eyebrow: "Handmade", collection: "From the workshop", about: "The maker",
               cardFields: ["material", "made"], filterField: "material" },
       label: "Handmade",
@@ -255,6 +257,7 @@ const ShopConfig = {
                 fields: { material: "Ceramic", made: "Ready to ship", dimensions: "18 cm tall", colour: "Oat" } }
     },
     bakes: {
+      qty: true,        // buyers can order more than one of the same thing
       page: { ornament: "wave", look: "modern", eyebrow: "Home bakery", collection: "This week's bakes", about: "The baker",
               cardFields: ["serves", "dietary"], filterField: "kind",
               cart: { title: "Your order", add: "Add to order", added: "Added", send: "Send order", verb: "order" } },
@@ -291,6 +294,7 @@ const ShopConfig = {
                 fields: { kind: "Cake", serves: "8 to 10", dietary: "Eggless", notice: "2 days" } }
     },
     general: {
+      qty: true,        // buyers can order more than one of the same thing
       page: { ornament: "rule", look: "modern", eyebrow: "Shop", collection: "Shop", about: "About us",
               cardFields: [], filterField: "" },
       // "Others": for anything not in the list above (candles, plants, phone cases...).
