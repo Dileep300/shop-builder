@@ -116,7 +116,7 @@ function typeWords() {
 }
 function fillTypeWords() {
   const w = typeWords();
-  $("b-eyebrow").textContent = "Step 2 · " + (w.cfg.custom ? "Your shop" : w.label + " shop");
+  $("b-eyebrow").textContent = w.cfg.custom ? "Your shop" : w.label + " shop";
   // "Others" shops say what they sell and name their own product details.
   $("others-box").hidden = !w.cfg.custom;
   $("product-add-text").textContent = "Add " + (/^[aeiou]/.test(w.item) ? "an " : "a ") + w.item;
@@ -434,11 +434,12 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   asks.textContent = cfg.tileText ? cfg.tileText : cfg.fields.length
     ? "Asks for " + cfg.fields.map(f => f.label.toLowerCase()).join(", ")
     : "Asks for a description";
-  const go = document.createElement("span");
-  go.className = "go";
-  go.setAttribute("aria-hidden", "true");
-  go.textContent = "→";
-  b.append(title, asks, go);
+  // A product from this type's demo shop, so the choice is a picture and not only a word.
+  const pic = document.createElement("img");
+  pic.src = "img/start/type-" + type + ".webp";
+  pic.width = pic.height = 360;
+  pic.alt = "";
+  b.append(pic, title, asks);
   b.onclick = () => {
     shop = ShopConfig.createDefaultShop(type);
     saveNow();
@@ -452,11 +453,7 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   const words = document.createElement("span");
   words.textContent = "See a demo shop";
   demo.setAttribute("aria-label", "See a demo shop: " + cfg.label.toLowerCase());
-  const arrow = document.createElement("span");
-  arrow.className = "demo-arrow";
-  arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "↗";
-  demo.append(words, arrow);
+  demo.append(words);
   demo.onclick = () => openDemo(type);
 
   tile.append(b, demo);
