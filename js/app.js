@@ -19,7 +19,7 @@ function setPath(obj, path, value) {
 function drawPreview() {
   // "Edit on the page" (edit-on-page.js) draws the same shop with its texts ready to type in.
   const editing = typeof ShopEditPage !== "undefined" && ShopEditPage.isOn();
-  $("shop-root").innerHTML = ShopRender.renderShop(shop, { edit: editing });
+  $("shop-root").innerHTML = ShopRender.renderShop(shop, { edit: editing, inPreview: true });
   ShopBuyer.afterDraw($("shop-root"), shop);   // keep the buyer's search and filters
   if (editing) ShopEditPage.afterDraw($("shop-root"));
 }
@@ -451,7 +451,7 @@ Object.keys(ShopConfig.PRODUCT_TYPES).forEach(type => {
   demo.className = "demo-link";
   const words = document.createElement("span");
   words.textContent = "See a demo shop";
-  demo.setAttribute("aria-label", "See a demo " + cfg.label.toLowerCase() + " shop");
+  demo.setAttribute("aria-label", "See a demo shop: " + cfg.label.toLowerCase());
   const arrow = document.createElement("span");
   arrow.className = "demo-arrow";
   arrow.setAttribute("aria-hidden", "true");

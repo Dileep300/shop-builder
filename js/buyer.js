@@ -120,7 +120,11 @@ const ShopBuyer = (function () {
   }
   function showCount(root, shop) {
     const cc = root.querySelector("[data-cart-count]");
-    if (cc) cc.textContent = cartCount(shop) || "";
+    if (cc) {
+      const n = cartCount(shop);
+      cc.textContent = n || "";
+      cc.closest("[data-open-cart]").setAttribute("aria-label", ShopRender.countLabel(ShopRender.cartWords(shop).title, n));
+    }
     const dock = root.querySelector(".dock");
     if (dock) dock.outerHTML = ShopRender.dock(shop);
   }
@@ -193,7 +197,11 @@ const ShopBuyer = (function () {
     root.querySelectorAll("[data-pd-qty]").forEach(el => { el.hidden = !inCart(el.dataset.pdQty); showQty(root, shop, el.dataset.pdQty); });
     showCount(root, shop);
     const wc = root.querySelector("[data-wish-count]");
-    if (wc) wc.textContent = wishCount(shop) || "";
+    if (wc) {
+      const n = wishCount(shop);
+      wc.textContent = n || "";
+      wc.closest("[data-saved-only]").setAttribute("aria-label", ShopRender.countLabel("Show saved " + ShopRender.itemWord(shop, 2), n));
+    }
     if (ui.overlay && ui.overlay.kind === "cart") {
       redrawLayer(root, shop);
       // The button just pressed is gone: keep the keyboard (and Esc) inside the cart.

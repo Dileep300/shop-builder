@@ -105,7 +105,7 @@
 .search svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); opacity: .55; width: 18px; height: 18px; }
 .search input { width: 100%; box-sizing: border-box; min-height: 46px; padding: .6rem .9rem .6rem 2.5rem; font: inherit; font-size: 16px;
   color: var(--text); background: var(--soft); border: 1px solid var(--line); border-radius: var(--btn-radius); }
-.search input::placeholder { color: inherit; opacity: .55; }
+.search input::placeholder, .note textarea::placeholder { color: inherit; opacity: .72; }
 .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--bg); }
 .chips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1.1rem; padding: .1rem 1.1rem; }
 .chips::-webkit-scrollbar { display: none; }
@@ -235,7 +235,7 @@
 .xm-pic { width: 44px; height: 44px; border-radius: calc(var(--radius) / 2.5); overflow: hidden; background: var(--bg); }
 .xm-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .xm-name { display: flex; flex-direction: column; font-size: .86rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.xm-name small { font-weight: 700; color: var(--accent); font-size: .8rem; }
+.xm-name small { font-weight: 700; color: color-mix(in srgb, var(--accent) 80%, var(--text)); font-size: .8rem; }
 .xm-add { margin: 0; white-space: nowrap; }
 
 /* ---- About ---- */
@@ -349,7 +349,7 @@
 .specs { margin: 0 0 1rem; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: calc(var(--radius) / 1.5); overflow: hidden; }
 .specs div { padding: .55rem .75rem; border-bottom: 1px solid var(--line); }
 .specs div:nth-child(odd) { border-right: 1px solid var(--line); }
-.specs dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
+.specs dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; opacity: .72; }
 .specs dd { margin: 0; font-size: .88rem; font-weight: 600; overflow-wrap: anywhere; }
 .pd-notes { margin: 0 0 1rem; font-size: .92rem; opacity: .85; overflow-wrap: anywhere; white-space: pre-line; }
 .big-add { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-height: 52px; border-radius: var(--btn-radius);
@@ -721,7 +721,7 @@
 .look-modern.orn-stitch .kicker::before { width: 24px; height: 0; background: none; border-top: 1.5px dashed currentColor; }
 .look-modern.orn-drop .kicker::before { width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
 .look-modern.orn-ring .kicker::before { width: 7px; height: 7px; border-radius: 50%; background: none; border: 1.5px solid currentColor; }
-.look-modern .banner .kicker { justify-content: inherit; }
+.look-modern .banner .kicker { justify-content: inherit; opacity: 1; }
 .look-modern.align-center .banner .kicker { justify-content: center; }
 .look-modern .banner h1 { letter-spacing: -.02em; }
 .look-modern .card { box-shadow: none; border: 1px solid var(--line); }
@@ -870,7 +870,7 @@
 
 /* ---- Product code: small, steady letters under the name ---- */
 .pcode { margin: .15rem 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .75rem;
-  letter-spacing: .08em; opacity: .62; }
+  letter-spacing: .08em; opacity: .72; }
 .shop.cards-open .pcode { grid-column: 1 / -1; }
 .pd-code { margin: -.5rem 0 1rem; font-size: .8rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; }
 .pd-code strong { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; padding: .1rem .45rem;
@@ -880,7 +880,7 @@
 /* ---- City under the shop name ---- */
 .hero-city { display: inline-flex; align-items: center; gap: .35rem; margin: -.1rem 0 .8rem; font-size: .9rem; font-weight: 500;
   padding: .25rem .75rem .25rem .55rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
-  border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: rgba(255,255,255,.08); }
+  border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: none; }
 .hero-city svg { width: 16px; height: 16px; }
 .banner.has-photo .hero-city { background: rgba(0,0,0,.25); border-color: rgba(255,255,255,.45); }
 .look-boutique .hero-city { border-radius: 0; border-width: 0 0 1px; background: none; padding: 0 .1rem .15rem; letter-spacing: .08em; font-size: .82rem; }
@@ -983,7 +983,7 @@
    alignment (centred on phones, left beside a photo on laptops, or the seller's choice). */
 .ib-hero { display: block; margin: .8rem -.2rem 0; }
 .ib-hero li { margin: .2rem; box-sizing: border-box; max-width: calc(100% - .4rem); vertical-align: top; }
-.ib-hero li { border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: rgba(255,255,255,.1); color: var(--on-primary); }
+.ib-hero li { border-color: color-mix(in srgb, var(--on-primary) 35%, transparent); background: none; color: var(--on-primary); }
 /* On a pale banner the text is dark, so the badges are too. */
 .shop.banner-light .ib-hero li { background: color-mix(in srgb, var(--bg) 70%, transparent); border-color: var(--line-strong); color: var(--text); }
 .banner.has-photo .ib-hero li { background: rgba(0,0,0,.3); border-color: rgba(255,255,255,.45); }

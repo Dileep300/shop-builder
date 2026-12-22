@@ -102,7 +102,7 @@ await stop('d5-device');
 
 // ---------- D6: dashboard (demo shop) ----------
 await p.evaluate(() => localStorage.clear()); await p.goto('http://localhost:8765/'); await W(1200);
-await p.locator('[aria-label="See a demo watches shop"]').click(); await W(1500);
+await p.locator('[aria-label="See a demo shop: watches"]').click(); await W(1500);
 await p.evaluate(() => scrollTo(0, 0)); await p.mouse.move(900, 300); await W(300);
 await start();
 await W(400);

@@ -176,6 +176,9 @@ const ShopRender = (function () {
       page(shop).cart);
   }
 
+  // Spoken name of a bar button with a count on it: "Your cart, 2".
+  function countLabel(words, n) { return n ? `${words}, ${n}` : words; }
+
   // "watch" -> "watches", "design" -> "designs"
   function plural(word, n) {
     if (n === 1) return word;
@@ -251,8 +254,8 @@ const ShopRender = (function () {
       actions += `<button type="button" class="ibtn" data-jump="products" data-focus-search aria-label="Search ${esc(itemWord(shop, 2))}">${ICONS.search}</button>`;
     }
     if (show.message && canMessage(shop)) actions += `<button type="button" class="bar-msg" ${toContact(shop)}>Message</button>`;
-    if (show.saved) actions += `<button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="Show saved ${esc(itemWord(shop, 2))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>`;
-    if (show.cart) actions += `<button type="button" class="ibtn" data-open-cart aria-label="${esc(w.title)}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>`;
+    if (show.saved) actions += `<button type="button" class="ibtn" data-saved-only aria-pressed="${ShopBuyer.ui.savedOnly}" aria-label="${esc(countLabel("Show saved " + itemWord(shop, 2), saved))}">${ICONS.heart}<span class="badge" data-wish-count>${saved || ""}</span></button>`;
+    if (show.cart) actions += `<button type="button" class="ibtn" data-open-cart aria-label="${esc(countLabel(w.title, n))}">${ICONS.bag}<span class="badge" data-cart-count>${n || ""}</span></button>`;
     // The ⋯ menu sits at either end of the bar when the seller picks a top corner.
     const hasMenu = menuIds(shop).length > 0;
     const menuLeft = hasMenu && d.menu === "top-left" ? menuButton("ibtn menu-btn") : "";
@@ -751,7 +754,9 @@ const ShopRender = (function () {
 
   // Build the whole page, in the order the seller chose, skipping sections turned off.
   // opts.edit: draw the page for editing on the page (edit-on-page.js), never for buyers.
+  // opts.inPreview: the shop is drawn inside the builder, which already has its own <main>.
   function renderShop(shop, opts) {
+    const mainTag = opts && opts.inPreview ? "div" : "main";
     E = !!(opts && opts.edit);
     const font = ShopConfig.FONTS.find(f => f.name === shop.font) || ShopConfig.FONTS[0];
     const head = ShopConfig.FONTS.find(f => f.name === shop.headFont) || font;
@@ -773,8 +778,8 @@ const ShopRender = (function () {
     // round button in the empty margin.
     const hasFab = menuIds(shop).length > 0 && d.menu.startsWith("bottom");
     const fab = hasFab ? menuButton("fab", menuWords(shop)) : "";
-    return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<main>${body}</main>${foot}<div class="shop-bar ${hasFab ? "has-menu menu-" + d.menu : ""}">${dock(shop)}${fab}</div><p class="sr-only" aria-live="polite" data-announce></p></div>`;
+    return `<div class="shop ${classes}${E ? " is-editing" : ""}" style="${style}">${layer(shop)}${topbar(shop)}<${mainTag}>${body}</${mainTag}>${foot}<div class="shop-bar ${hasFab ? "has-menu menu-" + d.menu : ""}">${dock(shop)}${fab}</div><p class="sr-only" aria-live="polite" data-announce></p></div>`;
   }
 
-  return { renderShop, layer, dock, sendButtons, cartWords, itemWord, photosOf, total };
+  return { renderShop, layer, dock, sendButtons, cartWords, countLabel, itemWord, photosOf, total };
 })();

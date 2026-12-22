@@ -109,7 +109,7 @@
   <!-- Step 2: customize. Layout idea from 21st.dev "Onboarding Workspace Setup"
        (ephraimduncan, blocks.so): a progress bar plus numbered steps that tick off.
        Rebuilt in plain HTML/CSS/JS with our own colours and fonts. -->
-  <div id="builder" class="builder" hidden>
+  <main id="builder" class="builder" hidden>
     <!-- Shown when the page is opened again with a product that was typed but not saved -->
     <div class="draft-note" id="draft-note" role="status" hidden>
       <p id="draft-note-text"></p>
@@ -541,7 +541,7 @@
         </section>
       </div>
 
-      <aside class="preview-wrap" aria-label="Live preview">
+      <section class="preview-wrap" aria-label="Live preview">
         <div class="preview-bar">
           <p class="preview-label"><span class="dot" aria-hidden="true"></span>Live preview</p>
           <span class="preview-note" id="preview-note">What buyers see on a phone</span>
@@ -595,7 +595,7 @@
           </div>
         </div>
         <p class="laptop-hint">Shrunk to fit. Use <strong>Open full page</strong> to see it at real size.</p>
-      </aside>
+      </section>
     </div>
 
     <!-- Phones: switch between the form and the preview -->
@@ -604,7 +604,7 @@
       <button id="tab-edit" class="active" aria-pressed="true">Edit</button>
       <button id="tab-preview" aria-pressed="false">Preview</button>
     </div>
-  </div>
+  </main>
   <!-- Seller dashboard (dashboard.js). Basic first version: real shop numbers,
        clicks counted in this browser, and clearly labelled sample charts. -->
   <main class="dash" id="dashboard" hidden aria-labelledby="dash-title">
