@@ -96,3 +96,25 @@ body.edit-page .phone { scroll-behavior: auto; }
   .ep-look { width: 100%; }
 }
 #shop-root .ed-contact [data-edit] { margin-left: 4px; }
+
+/* ---- Resizing banner parts (M43) ----
+   A frame around the picked part, a round handle on its corner to drag, and a small bar. */
+.ep-frame { position: fixed; z-index: 290; box-sizing: border-box; border: 2px solid var(--green); border-radius: 8px; pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+.ep-handle { position: fixed; z-index: 295; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; cursor: nwse-resize; touch-action: none;
+  background: radial-gradient(circle, var(--green) 0 8px, rgba(35,79,58,.18) 9px 14px, transparent 14px); }
+.ep-handle.dragging { background: radial-gradient(circle, var(--green) 0 10px, rgba(35,79,58,.28) 11px 14px, transparent 14px); }
+.ep-size { position: fixed; z-index: 305; display: flex; align-items: center; gap: .35rem; padding: .35rem .4rem .35rem .8rem; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: .85rem; box-shadow: 0 12px 30px rgba(0,0,0,.25); white-space: nowrap; }
+.ep-size-name { font-weight: 600; margin-right: .2rem; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+.ep-size-val { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.ep-size button { min-width: 36px; min-height: 36px; border: 0; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.ep-size .ep-size-btn { font-size: 1.15rem; line-height: 1; }
+.ep-size .ep-size-reset { padding: 0 .75rem; font-weight: 600; }
+.ep-size .ep-size-done { background: transparent; font-size: 1.15rem; }
+.ep-size button:hover:not(:disabled) { background: rgba(255,255,255,.26); }
+.ep-size button:disabled { opacity: .4; cursor: default; }
+.ep-size button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#shop-root .is-editing [data-resize="badges"], #shop-root .is-editing [data-resize="buttons"] { cursor: pointer; }
+@media (max-width: 420px) { .ep-size-name { max-width: 6.5rem; } }
+@media (max-width: 360px) { .ep-title > span:not(.dot) { display: none; } }

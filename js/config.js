@@ -534,6 +534,7 @@ const ShopConfig = {
       sheetUrl: "",                   // optional Google Sheet with products and prices (sheet.js)
       tapsForm: "",                   // optional Google Form that counts order taps (order-taps.js)
       city: "",                       // shown under the shop name in the banner
+      sizes: {},                      // banner parts made bigger or smaller on the page (RESIZE_PARTS)
       info: { ships: "", pay: "", returns: "" },   // optional delivery, payment and returns badges
       shareChecks: { tested: false, phone: false, prices: false },   // "Ready to share?" ticks
       products: []
@@ -605,6 +606,26 @@ const ShopConfig = {
     });
     missing.forEach(p => { p.code = ShopConfig.nextCode(shop); });
     return shop;
+  },
+
+  // ---------- sizes set on the page ----------
+  // Parts of the banner a seller can make bigger or smaller in "Edit on the page"
+  // (edit-on-page.js). Stored in shop.sizes as a factor: 1 is the size the look gives it.
+  RESIZE_PARTS: [
+    { key: "name", label: "Shop name" },
+    { key: "city", label: "City" },
+    { key: "tagline", label: "Banner line" },
+    { key: "badges", label: "Delivery and payment badges" },
+    { key: "buttons", label: "Buttons" }
+  ],
+  SIZE_MIN: 0.6,
+  SIZE_MAX: 1.8,
+  SIZE_STEP: 0.1,
+  // A size factor kept to 2 decimals and inside the limits, or null if it is not a number.
+  cleanSize(v) {
+    const n = Number(v);
+    if (!isFinite(n)) return null;
+    return Math.round(Math.min(ShopConfig.SIZE_MAX, Math.max(ShopConfig.SIZE_MIN, n)) * 100) / 100;
   },
 
   // ---------- city ----------

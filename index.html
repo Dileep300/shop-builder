@@ -624,10 +624,22 @@
           </div>
         </div>
         <div class="ep-hello" id="ep-hello" hidden>
-          <p><b>Tap any word with a dotted line to change it.</b> Your shop name, prices, product names, About and FAQ are all typed right here. Under each product you can add photos, mark it sold or delete it. <b>Look</b> has colours, fonts and your logo. Everything saves by itself.</p>
+          <p><b>Tap any word with a dotted line to change it.</b> Your shop name, prices, product names, About and FAQ are all typed right here. Under each product you can add photos, mark it sold or delete it. <b>Look</b> has colours, fonts and your logo. To make the shop name, city, banner line, badges or buttons bigger or smaller, tap them and use <b>−</b> and <b>+</b>, or drag the round handle in the corner. Everything saves by itself.</p>
           <button type="button" class="ep-btn" id="ep-hello-ok">Got it</button>
         </div>
         <p class="ep-say" id="ep-say" role="status" aria-live="polite" hidden></p>
+        <!-- Resizing a banner part (edit-on-page.js): a frame around it, a corner handle to drag,
+             and a small bar with smaller / bigger / reset. -->
+        <div class="ep-frame" id="ep-frame" aria-hidden="true" hidden></div>
+        <span class="ep-handle" id="ep-handle" aria-hidden="true" title="Drag to resize" hidden></span>
+        <div class="ep-size" id="ep-size" role="group" aria-labelledby="ep-size-name" hidden>
+          <span class="ep-size-name" id="ep-size-name"></span>
+          <button type="button" class="ep-size-btn" id="ep-size-down" aria-label="Smaller">−</button>
+          <output class="ep-size-val" id="ep-size-val" aria-live="polite"></output>
+          <button type="button" class="ep-size-btn" id="ep-size-up" aria-label="Bigger">+</button>
+          <button type="button" class="ep-size-reset" id="ep-size-reset">Reset</button>
+          <button type="button" class="ep-size-done" id="ep-size-done" aria-label="Close size controls">×</button>
+        </div>
         <div class="ep-look" id="ep-look" role="dialog" aria-labelledby="ep-look-title" hidden>
           <div class="ep-look-head">
             <h2 id="ep-look-title" tabindex="-1">Look</h2>
