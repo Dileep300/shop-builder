@@ -17,7 +17,7 @@
 .topbar:has(~ #main #dashboard:not([hidden])) .topbar-inner { max-width: 1140px; padding-inline: 1rem; }
 
 .chooser { max-width: 1440px; margin: 0 auto; padding: 0; }
-.chooser h2 { font-size: clamp(1.7rem, 3.1vw, 2.9rem); font-weight: 630; line-height: 1.1; margin: 0; text-wrap: balance; }
+.chooser h2 { font-size: clamp(1.7rem, 3.1vw, 2.9rem); font-weight: 630; line-height: 1.1; margin: 0; text-wrap: balance; scroll-margin-top: 4.5rem; }
 .chooser section p { font-size: 1.1rem; line-height: 1.5; }
 
 /* ---- 1. Opening: one seam runs from the headline down between form and shop ---- */

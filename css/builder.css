@@ -36,10 +36,8 @@ button { font: inherit; }
 .skip { position: absolute; left: -999px; top: .5rem; background: var(--ink); color: #fff; padding: .5rem .8rem; border-radius: 6px; z-index: 50; }
 .skip:focus { left: .5rem; }
 
-/* ---- Top bar: a floating rounded bar ---- */
-.topbar-inner { max-width: 1140px; margin: 0 auto; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
-  background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 999px; padding: .5rem .6rem .5rem 1.1rem;
-  box-shadow: 0 4px 18px rgba(18,38,29,.06); }
+/* ---- Top bar (its size and line are in start.css) ---- */
+.topbar-inner { margin: 0 auto; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 .brand { flex: 1; display: flex; align-items: center; gap: .55rem; font-weight: 700; letter-spacing: -.01em; }
 .brand-mark { width: 22px; height: 22px; border-radius: 6px; background:
   linear-gradient(135deg, var(--green) 0 50%, var(--sage) 50% 100%); }
