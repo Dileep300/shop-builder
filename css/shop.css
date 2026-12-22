@@ -1035,3 +1035,11 @@
 .line-name .qty { margin-top: .4rem; }
 .pd-qty { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: .7rem 0 0; font-weight: 600; }
 .pd-qty[hidden] { display: none; }
+
+/* ---- Sizes the seller set on the page (shop.sizes, "Edit on the page", M43) ----
+   Each part grows or shrinks as a whole (text, padding and icons together). 1 = as the look draws it. */
+.shop .banner h1 { zoom: var(--sz-name, 1); }
+.shop .banner .hero-city { zoom: var(--sz-city, 1); }
+.shop .banner .hero-text { zoom: var(--sz-tagline, 1); }
+.shop .banner .ib-hero { zoom: var(--sz-badges, 1); }
+.shop .banner .hero-actions { zoom: var(--sz-buttons, 1); }

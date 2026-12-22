@@ -4,6 +4,8 @@
 // the words on it to change them: shop name, banner line, city, prices, product names,
 // details, About, FAQ, WhatsApp and Instagram. Small buttons under each product add
 // photos, mark it sold or delete it. A "Look" panel holds colours, fonts and the logo.
+// The banner's parts (name, city, banner line, badges, buttons) can be made bigger or
+// smaller right there: tap one, then use - / + or drag the round corner handle (shop.sizes).
 //
 // Both ways change the same `shop` object (app.js) and save through ShopStore, so a
 // seller can switch back and forth at any time. The form editor is not changed.
@@ -69,6 +71,7 @@ const ShopEditPage = (function () {
     if (!on) return;
     if (document.activeElement && root().contains(document.activeElement)) document.activeElement.blur();
     closeLook();
+    unselect();
     if (ShopBuyer.isOpen()) ShopBuyer.close(root(), shop);
     on = false;
     body.classList.remove("full-shop", "edit-page");
@@ -112,6 +115,7 @@ const ShopEditPage = (function () {
   })();
 
   function afterDraw(r) {
+    afterDrawSize(r);
     r.querySelectorAll("[data-edit]:not([contenteditable])").forEach(el => {
       el.contentEditable = plainOnly ? "plaintext-only" : "true";
       el.spellcheck = true;
@@ -208,6 +212,7 @@ const ShopEditPage = (function () {
       placeCaret(el, max);
     }
     el.classList.toggle("ed-empty", !v.trim());
+    placeSize();
     if (el.dataset.kind === "price") {
       const n = parsePrice(v);
       if (n == null) return;       // not a number yet: kept when it becomes one, undone on leaving
@@ -327,6 +332,9 @@ const ShopEditPage = (function () {
 
   function onClick(e) {
     if (!on) return;
+    // While editing, the banner buttons are picked for resizing instead of scrolling the page.
+    const part = e.target.closest('[data-resize="buttons"], [data-resize="badges"]');
+    if (part) { e.preventDefault(); e.stopPropagation(); select(part.dataset.resize); return; }
     const btn = e.target.closest("[data-ed-act]");
     if (!btn) {
       // A tap on any other button on the page disarms a waiting Delete.
@@ -449,6 +457,7 @@ const ShopEditPage = (function () {
   const homes = new Map();
 
   function openLook() {
+    unselect();
     LOOK_PARTS.forEach(id => {
       const el = $(id);
       if (!el || homes.has(id)) return;
@@ -469,6 +478,126 @@ const ShopEditPage = (function () {
       $("ep-look-btn").setAttribute("aria-expanded", "false");
       if (on) $("ep-look-btn").focus();
     }
+  }
+
+  // ---------- resizing banner parts ----------
+  const sizeEls = () => ({ frame: $("ep-frame"), handle: $("ep-handle"), bar: $("ep-size") });
+  let sizeKey = null;      // the part being resized ("name", "city"...), or null
+  let drag = null;         // { start, x, y, w, h } while the corner handle is dragged
+
+  function partLabel(key) { const p = ShopConfig.RESIZE_PARTS.find(x => x.key === key); return p ? p.label : ""; }
+  function sizeOf(key) { const v = ShopConfig.cleanSize((shop.sizes || {})[key]); return v == null ? 1 : v; }
+  function partEl() { return sizeKey ? root().querySelector('[data-resize="' + sizeKey + '"]') : null; }
+
+  function select(key) {
+    if (!on || !ShopConfig.RESIZE_PARTS.some(p => p.key === key)) return;
+    sizeKey = key;
+    $("ep-size-name").textContent = partLabel(key);
+    showSize(sizeOf(key));
+    const s = sizeEls();
+    s.frame.hidden = s.handle.hidden = s.bar.hidden = false;
+    placeSize();
+  }
+  function unselect() {
+    sizeKey = null;
+    drag = null;
+    const s = sizeEls();
+    s.frame.hidden = s.handle.hidden = s.bar.hidden = true;
+  }
+  function showSize(v) {
+    $("ep-size-val").textContent = Math.round(v * 100) + "%";
+    $("ep-size-down").disabled = v <= ShopConfig.SIZE_MIN + 0.001;
+    $("ep-size-up").disabled = v >= ShopConfig.SIZE_MAX - 0.001;
+    $("ep-size-reset").disabled = v === 1;
+  }
+
+  // Put the frame on the part, the handle on its corner and the bar above (or below) it.
+  function placeSize() {
+    if (!sizeKey) return;
+    const el = partEl();
+    if (!el) { unselect(); return; }
+    const s = sizeEls();
+    const r = el.getBoundingClientRect();
+    const top = 52;                                  // under the "Editing on the page" bar
+    const pad = 6;
+    s.frame.style.left = (r.left - pad) + "px";
+    s.frame.style.top = (r.top - pad) + "px";
+    s.frame.style.width = (r.width + pad * 2) + "px";
+    s.frame.style.height = (r.height + pad * 2) + "px";
+    // The handle stays on screen even when the part reaches the edge (phones).
+    s.handle.style.left = Math.min(r.right + pad, window.innerWidth - 16) + "px";
+    s.handle.style.top = (r.bottom + pad) + "px";
+    const bw = s.bar.offsetWidth, bh = s.bar.offsetHeight;
+    let y = r.top - pad - bh - 8;
+    if (y < top + 6) y = r.bottom + pad + 22;        // no room above: under the part, clear of the handle
+    const x = Math.min(Math.max(8, r.left - pad), window.innerWidth - bw - 8);
+    s.bar.style.left = x + "px";
+    s.bar.style.top = Math.min(y, window.innerHeight - bh - 8) + "px";
+    // Hide the frame while the part is scrolled out of view.
+    const out = r.bottom < top || r.top > window.innerHeight;
+    s.frame.hidden = s.handle.hidden = out;
+  }
+
+  // Show a size straight away (no redraw), then save it when the seller lets go.
+  function previewSize(v) {
+    const page = root().querySelector(".shop");
+    if (page) page.style.setProperty("--sz-" + sizeKey, v);
+    showSize(v);
+    placeSize();
+  }
+  function commitSize(v) {
+    if (!sizeKey) return;
+    v = ShopConfig.cleanSize(v);
+    if (!shop.sizes || typeof shop.sizes !== "object") shop.sizes = {};
+    if (v === 1) delete shop.sizes[sizeKey]; else shop.sizes[sizeKey] = v;
+    showSize(v);
+    saveSoon();
+    dirty = true;
+    redraw();
+  }
+  function step(dir) {
+    const n = Math.round((sizeOf(sizeKey) + dir * ShopConfig.SIZE_STEP) * 100) / 100;
+    commitSize(n);
+  }
+
+  // After a redraw the part is a new element: keep the frame on it.
+  function afterDrawSize() { if (sizeKey) requestAnimationFrame(placeSize); }
+
+  function onHandleDown(e) {
+    const el = partEl();
+    if (!el) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    drag = { start: sizeOf(sizeKey), x: e.clientX, y: e.clientY, w: Math.max(40, r.width), h: Math.max(20, r.height), v: sizeOf(sizeKey) };
+    $("ep-handle").setPointerCapture(e.pointerId);
+    $("ep-handle").classList.add("dragging");
+  }
+  function onHandleMove(e) {
+    if (!drag) return;
+    // Dragging out and down grows the part, in and up shrinks it. Both directions count.
+    const ratio = ((drag.w + e.clientX - drag.x) / drag.w + (drag.h + e.clientY - drag.y) / drag.h) / 2;
+    const v = ShopConfig.cleanSize(Math.round(drag.start * ratio * 20) / 20);
+    if (v !== drag.v) { drag.v = v; previewSize(v); }
+  }
+  function onHandleUp() {
+    if (!drag) return;
+    const v = drag.v;
+    drag = null;
+    $("ep-handle").classList.remove("dragging");
+    commitSize(v);
+  }
+
+  // Tapping or tabbing into a part picks it; tapping anywhere else on the shop lets it go.
+  function onPointerDownSize(e) {
+    if (!on) return;
+    const part = e.target.closest && e.target.closest("[data-resize]");
+    if (part) select(part.dataset.resize);
+    else if (sizeKey) unselect();
+  }
+  function onFocusSize(e) {
+    if (!on) return;
+    const part = e.target.closest && e.target.closest("[data-resize]");
+    if (part && part.dataset.resize !== sizeKey) select(part.dataset.resize);
   }
 
   // ---------- messages ----------
@@ -497,6 +626,21 @@ const ShopEditPage = (function () {
       b.addEventListener("click", () => { setDevice(b.dataset.epDevice); markDevice(); }));
     $("ep-photo").addEventListener("change", onPhotos);
 
+    // Resizing banner parts.
+    $("ep-size-down").addEventListener("click", () => step(-1));
+    $("ep-size-up").addEventListener("click", () => step(1));
+    $("ep-size-reset").addEventListener("click", () => commitSize(1));
+    $("ep-size-done").addEventListener("click", unselect);
+    const h = $("ep-handle");
+    h.addEventListener("pointerdown", onHandleDown);
+    h.addEventListener("pointermove", onHandleMove);
+    h.addEventListener("pointerup", onHandleUp);
+    h.addEventListener("pointercancel", onHandleUp);
+    root().addEventListener("pointerdown", onPointerDownSize);
+    root().addEventListener("focusin", onFocusSize);
+    document.addEventListener("scroll", () => { if (sizeKey) placeSize(); }, { capture: true, passive: true });
+    window.addEventListener("resize", () => { if (sizeKey) placeSize(); });
+
     const r = root();
     // buyer.js redraws only the pop-up layer when a product opens: make its texts typeable too.
     new MutationObserver(() => { if (on) afterDraw(r); }).observe(r, { childList: true, subtree: true });
@@ -512,6 +656,7 @@ const ShopEditPage = (function () {
     document.addEventListener("pointercancel", () => { pointerIsDown = false; }, true);
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && on && !$("ep-look").hidden) closeLook();
+      else if (e.key === "Escape" && on && sizeKey && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.edit)) unselect();
     });
 
     // Keep the "Saving... / Saved" words in the bar in step with the main one.

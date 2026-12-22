@@ -53,6 +53,13 @@ const ShopStore = (function () {
     // "Others" shops: what they sell, and the names of their own product details.
     shop.sellWhat = str(raw.sellWhat, 40);
     shop.city = str(raw.city, ShopConfig.CITY_MAX).trim();
+    // Sizes set on the page: only known parts, only numbers, kept inside the limits.
+    const sz = raw.sizes && typeof raw.sizes === "object" ? raw.sizes : {};
+    shop.sizes = {};
+    ShopConfig.RESIZE_PARTS.forEach(part => {
+      const v = ShopConfig.cleanSize(sz[part.key]);
+      if (v != null && v !== 1) shop.sizes[part.key] = v;
+    });
     const cf = Array.isArray(raw.customFields) ? raw.customFields : [];
     shop.customFields = ShopConfig.CUSTOM_KEYS.map((k, i) => str(cf[i], 24));
     // Google Sheet with products and prices for the downloaded shop (only real Sheets links).

@@ -77,7 +77,7 @@ const ShopRender = (function () {
   function infoBadges(shop, where) {
     const lines = ShopConfig.infoLines(shop);
     if (!lines.length) return "";
-    return `<ul class="info-badges ib-${where}" aria-label="Delivery and payment">${lines.map(l =>
+    return `<ul class="info-badges ib-${where}"${where === "hero" ? rz("badges") : ""} aria-label="Delivery and payment">${lines.map(l =>
       `<li>${ICONS[l.icon] || ""}<span><b>${esc(l.badge)}:</b> ${esc(l.value)}</span></li>`).join("")}</ul>`;
   }
 
@@ -117,6 +117,16 @@ const ShopRender = (function () {
   function ed(path, label, ph, max, extra) {
     if (!E) return "";
     return ` data-edit="${esc(path)}" data-label="${esc(label)}" data-ph="${esc(ph || "")}" data-max="${max}"${extra ? " " + extra : ""}`;
+  }
+  // A banner part the seller can make bigger or smaller on the page (shop.sizes).
+  function rz(key) { return E ? ` data-resize="${key}"` : ""; }
+  // The sizes as CSS variables on the page, for example --sz-name:1.3 (shop.css uses them).
+  function sizeVars(shop) {
+    const sz = shop.sizes || {};
+    return ShopConfig.RESIZE_PARTS.map(p => {
+      const v = ShopConfig.cleanSize(sz[p.key]);
+      return v != null && v !== 1 ? `--sz-${p.key}:${v};` : "";
+    }).join("");
   }
   function anA(word) { return (/^[aeiou]/i.test(word) ? "an " : "a ") + word; }
 
@@ -297,7 +307,7 @@ const ShopRender = (function () {
     // The seller's city, with a pin, right under the shop name.
     const city = (shop.city || "").trim();
     const where = E
-      ? `<p class="hero-city">${ICONS.pin}<span${ed("city", "City", "Add your city (optional)", ShopConfig.CITY_MAX)}>${esc(city)}</span></p>`
+      ? `<p class="hero-city"${rz("city")}>${ICONS.pin}<span${ed("city", "City", "Add your city (optional)", ShopConfig.CITY_MAX)}>${esc(city)}</span></p>`
       : city ? `<p class="hero-city">${ICONS.pin}<span><span class="sr-only">Based in </span>${esc(city)}</span></p>` : "";
     // Photo banner: the seller's banner photo, or else their first product photo.
     let bg = "";
@@ -310,13 +320,13 @@ const ShopRender = (function () {
       <div class="hero-copy">
         ${logo}
         <p class="kicker">${esc(pg.eyebrow || typeOf(shop).label)}</p>
-        ${E ? `<h1${ed("name", "Shop name", "Your shop name", 40)}>${esc(shop.name)}</h1>` : `<h1>${words}</h1>`}
+        ${E ? `<h1${rz("name")}${ed("name", "Shop name", "Your shop name", 40)}>${esc(shop.name)}</h1>` : `<h1>${words}</h1>`}
         ${where}
         ${ornament}
-        ${E ? `<p class="hero-text"${ed("bannerText", "Banner text", "For example: " + (typeOf(shop).defaultBanner || "One short line about your shop"), 80)}>${esc(shop.bannerText)}</p>`
+        ${E ? `<p class="hero-text"${rz("tagline")}${ed("bannerText", "Banner text", "For example: " + (typeOf(shop).defaultBanner || "One short line about your shop"), 80)}>${esc(shop.bannerText)}</p>`
           : shop.bannerText ? `<p class="hero-text">${esc(shop.bannerText)}</p>` : ""}
         ${infoBadges(shop, "hero")}
-        ${actions ? `<div class="hero-actions">${actions}</div>` : ""}
+        ${actions ? `<div class="hero-actions"${rz("buttons")}>${actions}</div>` : ""}
       </div>
       ${heroArt(shop, look)}
     </section>${look === "studio" ? ticker(shop) : ""}${design(shop).trust ? trust(shop) : ""}`;
@@ -767,7 +777,7 @@ const ShopRender = (function () {
     const classes = [`look-${look}`, `banner-${d.banner}`, `align-${d.align}`, `height-${d.height}`, `bar-${d.bar}`,
       `logo-${d.logoShape}`, `cards-${d.cards}`, `orn-${page(shop).ornament || "rule"}`, `photo-${d.photoShape}`, `cols-${d.phoneCols}`, `btn-${d.buttons}`,
       d.announce.trim() && d.announcePin ? "has-announce" : "", head.single ? "head-single" : ""].join(" ");
-    const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};--head:${head.css};`;
+    const style = `--primary:${esc(c.primary)};--accent:${esc(accentColour(c))};--on-primary:${readableOn(c.primary)};--bg:${esc(c.background)};--text:${esc(c.text)};font-family:${font.css};--head:${head.css};${sizeVars(shop)}`;
     const body = shop.sections
       .filter(s => s.enabled && SECTION_RENDERERS[s.id] && !inMenu(shop, s.id))
       .map(s => SECTION_RENDERERS[s.id](shop))
