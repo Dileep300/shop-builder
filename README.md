@@ -20,7 +20,7 @@ beauty, handmade, home bakes or others), customizes it, and gets a shop page. Bu
 </p>
 
 <p>
-  <img src="docs/screenshots/start-desktop.png" alt="The Shop Builder start screen: a large serif headline with Start building and See a demo shop buttons, three quick facts, and colour tiles" width="560">
+  <img src="docs/screenshots/start-desktop.png" alt="The Shop Builder start screen: a small form on the left where you change a shop name, product and price, and the real shop page on the right that updates as you type" width="560">
 </p>
 <p>
   <img src="docs/screenshots/editor-desktop.png" alt="The Shop Builder editor on a computer, with the form on the left and a live phone preview of the demo watch shop on the right" width="560">
@@ -105,6 +105,7 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - [x] M39 Six usability fixes from a full review. **Nothing typed is lost:** an unsaved product is kept through a refresh, and × or Cancel asks first. **Nothing is covered:** on phones and tablets the ⋯ menu sits in a solid bottom bar with the cart. The phone's **Back** button closes a pop-up instead of leaving the shop. A missing name, price or code is marked right under its box. Delivery and payment badges line up with the banner and are readable on pale banners. No shop text is smaller than 12px ([before and after](docs/screenshots/ux-fixes/phone-before-after.png))
 - [x] M40 Easier to look around, build and order. Demos **open as the finished shop**, with **Edit this shop** in the bar on top, and the start page shows three real demo shops to tap. The editor **opens one step at a time** (**Show all** brings back the long form). On phones, products come 200 to 400px sooner: a shorter banner, and sort and filter behind one button. Bakes, beauty, handmade and Others shops have **quantity** in the cart, and the WhatsApp order says it (`BAK-001 x 2 ($70, $35 each)`) ([screenshots](docs/screenshots/ux-improvements/phone.png))
 - [x] M41 Easier to read, and clearer for screen readers. Faint text (product codes, search and note hints, pop-up labels, the line above the shop name) now meets the 4.5 to 1 contrast rule in every demo. No editor label is smaller than 11px (the tiny drawings of each starter look are the one exception). The cart and saved buttons say how many items they hold, and each page has one main area ([before and after](docs/screenshots/small-text/before-after.png))
+- [x] M42 New look for the start page, the editor and the dashboard. The first screen is now a **working example**: change a shop name, product or price and the real shop page updates beside it, with the message a buyer would send. Shop types show a product picture, and one shop can be tried in three looks. White and green, one self-hosted font (Public Sans). The rules are written down in [DESIGN.md](DESIGN.md). The shop pages buyers see are unchanged ([before and after](docs/screenshots/new-look/)). The demo video still shows the old look.
 
 ## How the code is organised
 
@@ -123,14 +124,15 @@ Plain HTML, CSS and JavaScript. No framework, no build tools. Hosted free on Git
 - `js/export-csv.js`: the dashboard's Download your data buttons (products and daily activity as CSV files).
 - `analysis/`: SQL and Python on sample data (see [analysis/README.md](analysis/README.md)).
 - `js/shop-life.js`: movement and small extras on the buyer's page (reveals, progress line, fly to cart, Pick one for me, photo zoom). Also copied into the downloaded shop. Skipped under reduced motion.
-- `js/motion.js`: the start screen's movement. Runs only if the device does not ask for reduced motion.
+- `js/start.js`: the live example, the buyer's message and the three looks on the start screen. It uses the same code as real shops (`render.js`, `message.js`).
+- `js/motion.js`: sections slide in on the start screen. Runs only if the device does not ask for reduced motion.
 - `js/app.js`: connects the form, preview and saving.
 - `js/edit-on-page.js` and `css/edit-on-page.css`: the Edit on the page way of editing. `render.js` marks every editable text with `data-edit` (only when asked with `renderShop(shop, { edit: true })`, never for buyers or the downloaded shop); this file makes those texts typeable and saves them into the same shop data as the form.
 - `js/seller-help.js`: the Tip buttons, the WhatsApp/Instagram checks, the idea chips for Delivery, Payment and Returns, and the Ready to share? checklist.
 - `js/download.js`: Download my shop. Builds the zip in the browser with [JSZip](https://stuk.github.io/jszip/) (free, MIT licence, `js/vendor/`). `js/online-ui.js`: the Put your shop online part of the editor. `js/shop-page.js`: starts the downloaded shop (not used by the editor).
 - `js/order-taps.js`: optional. Sends one small row (action, product code, app, random cart number) to the seller's own Google Form when a buyer taps WhatsApp or Instagram on the downloaded shop. No buyer details. Not used by the editor's preview.
 - `js/sheet.js`: reads products and prices from the seller's Google Sheet (as CSV), and makes the starter sheet. If the sheet cannot be read, the shop uses the products in `shop-data.js`.
-- `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen.
+- `css/shop.css`: styles for the shop page buyers see. It uses only the seller's colours and font, and changes layout by the width of the shop itself (container queries), so the same styles fit the phone preview and a full page later. `css/builder.css`: styles for the editing screen and the dashboard. `css/start.css`: the start screen and the top bar. `css/fonts/`: the builder's own font.
 
 ## Try it in 10 minutes (timing test)
 

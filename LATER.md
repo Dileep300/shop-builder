@@ -100,6 +100,7 @@ Each item: why, what must change, how hard.
 - **Difficulty:** Easy (docs) to medium (database).
 
 ## 19. Self-host the fonts
+- **Started in M42:** the builder's own font (Public Sans) is self-hosted. The shop fonts are still to do.
 - **Why:** The pages load fonts from Google Fonts, so Google sees each visitor's IP address. Some buyers (and EU privacy rules) prefer no third-party requests.
 - **Must change:** Download only the fonts in use (as `.woff2`, all are open licence), put them in `fonts/`, and point the CSS and the Content Security Policy at `'self'`. Also lets the downloaded shop work fully offline.
 - **Difficulty:** Easy to medium (many font choices).

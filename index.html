@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Demo: build a simple online shop for Instagram and TikTok sellers. No login, no payments.">
-  <meta name="theme-color" content="#f6f4ef">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='r'%3E%3Crect width='64' height='64' rx='16'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='64' height='64' fill='%238fc3a1'/%3E%3Cpath d='M0 0H64L0 64Z' fill='%23234f3a'/%3E%3C/g%3E%3C/svg%3E">
   <title>Shop Builder (demo)</title>
   <!-- Link preview: what LinkedIn, WhatsApp, X and others show when this link is shared. -->
@@ -21,11 +21,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- Content rule: only our own scripts may run; only Google Fonts may load from outside.
        The editor may read the seller's Google Sheet (Check my sheet) and its own files (Download my shop). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,300..700&family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/builder.css">
+  <link rel="stylesheet" href="css/start.css">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/edit-on-page.css">
 </head>
@@ -34,6 +35,11 @@
   <header class="topbar">
     <div class="topbar-inner">
       <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shop Builder <span class="brand-tag">demo</span></span>
+      <nav class="start-nav" aria-label="On this page">
+        <a href="#choose-title">Shop types</a>
+        <a href="#looks-title">Looks</a>
+        <a href="#showcase-title">Demo shops</a>
+      </nav>
       <span class="status" id="save-status" role="status" aria-live="polite"></span>
       <button class="btn small dash-btn" id="dash-btn" aria-pressed="false" hidden>Dashboard</button>
       <button class="btn outline" id="leave-demo" aria-label="All shop types" hidden><span aria-hidden="true">← All <span class="wide-only">shop </span>types</span></button>
@@ -45,61 +51,108 @@
   <div id="main">
   <!-- Step 1: choose a product type -->
   <main class="chooser" id="chooser" hidden>
-    <p class="notice"><span class="pill-new">Demo</span> No login, no payments. Your shop is saved only in this browser.</p>
-
-    <section class="hero">
-      <span class="eyebrow">For Instagram and TikTok sellers</span>
-      <h1>A simple shop page for <span class="rot" id="rot-word">what you sell</span></h1>
-      <p class="lede">Pick what you sell, add your products, and buyers tap one button to message you on WhatsApp or Instagram.</p>
-      <div class="hero-cta">
-        <a class="btn big" href="#choose-title">Start building <span aria-hidden="true">→</span></a>
+    <!-- 1. The opening: the seller's side on the left, what buyers get on the right.
+         Typing on the left changes the real shop drawing on the right (start.js). -->
+    <section class="open">
+      <h1>A simple shop page for what you sell</h1>
+      <p class="open-text">Add your products. Buyers tap one button to message you on WhatsApp or Instagram.</p>
+      <div class="open-action">
+        <a class="btn big" href="#choose-title">Start your shop</a>
+        <p>Free demo. No login, no payments.<br>Your shop is saved only in this browser.</p>
       </div>
-      <ul class="facts" aria-label="Good to know">
-        <li><strong>Minutes</strong><span>to a first shop</span></li>
-        <li><strong>0</strong><span>accounts or fees</span></li>
-        <li><strong>1 tap</strong><span>for buyers to message you</span></li>
-      </ul>
-    </section>
-
-    <!-- Real demo shops made with this builder. Tapping one opens it (app.js). -->
-    <section class="showcase" aria-labelledby="showcase-title">
-      <h2 class="showcase-title" id="showcase-title">Shops made with it. Tap one to look around.</h2>
-      <div class="showcase-row">
-        <button type="button" class="show-phone" data-demo="bakes"><img src="img/start/bakes.webp" width="540" height="1096" alt=""><span>Home bakes</span></button>
-        <button type="button" class="show-phone" data-demo="watches"><img src="img/start/watches.webp" width="540" height="1096" alt=""><span>Watches</span></button>
-        <button type="button" class="show-phone" data-demo="tattoos"><img src="img/start/tattoos.webp" width="540" height="1096" alt=""><span>Tattoos</span></button>
+      <form class="try" id="try" aria-labelledby="try-title" autocomplete="off">
+        <h2 id="try-title">Try it: change something</h2>
+        <fieldset class="try-types">
+          <legend>Example shop</legend>
+          <label><input type="radio" name="try-type" value="bakes" checked><span>Home bakes</span></label>
+          <label><input type="radio" name="try-type" value="watches"><span>Watches</span></label>
+          <label><input type="radio" name="try-type" value="tattoos"><span>Tattoos</span></label>
+        </fieldset>
+        <label for="try-shop">Shop name</label>
+        <input type="text" id="try-shop" maxlength="40">
+        <div class="try-pair">
+          <div><label for="try-name">First product</label><input type="text" id="try-name" maxlength="60"></div>
+          <div class="try-price"><label for="try-price">Price ($)</label><input type="text" id="try-price" inputmode="decimal" maxlength="7"></div>
+        </div>
+      </form>
+      <div class="result" role="group" aria-label="What buyers see">
+        <div class="result-shop" id="try-result" inert></div>
       </div>
     </section>
 
-    <!-- A moving strip of the shop types (filled in by motion.js, decoration only) -->
-    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-
-    <!-- Layout adapted from 21st.dev "How It Works Steps" (ln-dev7), restyled in our tokens -->
-    <section class="how" aria-labelledby="how-title">
-      <span class="eyebrow">How it works</span>
-      <h2 id="how-title">Three steps from idea to shop</h2>
-      <ol class="how-steps">
-        <li><span class="how-num">01</span><h3>Pick what you sell</h3><p>Watches, clothes, tattoos and more. The type sets the details each product asks for.</p></li>
-        <li><span class="how-num">02</span><h3>Add products and your look</h3><p>Photos, prices, colours and a font. The phone preview updates as you type.</p></li>
-        <li><span class="how-num">03</span><h3>Buyers message you</h3><p>Each product has a button that opens WhatsApp or Instagram with the item already named.</p></li>
-      </ol>
+    <!-- 2. What the buyer sends: the real message, for the product typed above -->
+    <section class="ask" aria-labelledby="ask-title">
+      <div class="ask-words">
+        <h2 id="ask-title">You know which product they mean</h2>
+        <p>The message is written for the buyer. It has your product code, the price and your shop name.</p>
+      </div>
+      <div class="ask-chat">
+        <img id="ask-photo" alt="" width="360" height="360">
+        <p class="bubble" id="ask-text"></p>
+        <p class="ask-note">The message a buyer would send for your first product.</p>
+      </div>
     </section>
 
+    <!-- 3. The task: pick a type (tiles are built in app.js) -->
     <section class="choose" aria-labelledby="choose-title">
-      <span class="eyebrow">Step 1</span>
-      <h2 id="choose-title">What do you sell?</h2>
-      <p class="sub">Pick a type. It sets the product details your shop will ask for. Not sure yet? Each type has a finished demo shop to look around.</p>
+      <div class="choose-head">
+        <h2 id="choose-title">What do you sell?</h2>
+        <p class="sub">Pick one to start. It sets the details each product asks for. You can also open a finished demo shop first.</p>
+      </div>
       <div class="type-grid" id="type-grid"></div>
     </section>
 
+    <!-- 4. One shop, three starter looks (start.js draws the real shop banner) -->
+    <section class="looks" aria-labelledby="looks-title">
+      <div class="looks-stage" id="looks-stage" inert></div>
+      <div class="looks-side">
+        <h2 id="looks-title">Change the whole look in one tap</h2>
+        <p>Every shop type comes with three looks. You can also set your own colours, fonts and layout.</p>
+        <div class="looks-pick" id="looks-pick" role="group" aria-label="Looks for a clothing shop"></div>
+      </div>
+    </section>
+
+    <!-- 5. Real demo shops made with this builder. Tapping one opens it (app.js). -->
+    <section class="showcase" aria-labelledby="showcase-title">
+      <h2 class="showcase-title" id="showcase-title">Walk around a finished shop</h2>
+      <div class="showcase-row">
+        <button type="button" class="show-phone" data-demo="bakes"><img src="img/start/bakes.webp" width="540" height="1096" alt=""><span>Open the bakery</span></button>
+        <button type="button" class="show-phone" data-demo="watches"><img src="img/start/watches.webp" width="540" height="1096" alt=""><span>Open the watch shop</span></button>
+        <button type="button" class="show-phone" data-demo="tattoos"><img src="img/start/tattoos.webp" width="540" height="1096" alt=""><span>Open the tattoo studio</span></button>
+      </div>
+    </section>
+
+    <!-- 6. The seller dashboard -->
+    <section class="numbers" aria-labelledby="numbers-title">
+      <div>
+        <h2 id="numbers-title">See what is left and what has sold</h2>
+        <p>The dashboard adds up your products, prices and sold items. You can save them as a spreadsheet.</p>
+      </div>
+      <figure>
+        <img src="img/start/dashboard.webp" width="1200" height="640" loading="lazy" alt="The seller dashboard for a demo bakery, with products, prices and what is still available">
+        <figcaption>The dashboard of the demo bakery. The shop and its numbers are made up.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 7. Download my shop -->
+    <section class="keep" aria-labelledby="keep-title">
+      <h2 id="keep-title">Take the finished shop with you</h2>
+      <dl>
+        <div><dt>Download my shop</dt><dd>One zip file with your page and photos, ready to put online.</dd></div>
+        <div><dt>Put it online</dt><dd>The editor shows you how to drop the zip on Netlify and get a link.</dd></div>
+        <div><dt>Change prices later</dt><dd>Connect a Google Sheet, and the page reads your prices from it.</dd></div>
+      </dl>
+    </section>
+
+    <!-- 8. Coming back -->
     <section class="alt-actions">
       <div class="alt-card" id="resume-card" hidden>
-        <h3>Pick up where you left off</h3>
+        <h2>Pick up where you left off</h2>
         <p>Your saved steps from the last 7 days, newest first.</p>
         <ul class="saves-list" id="resume-list"></ul>
       </div>
       <div class="alt-card">
-        <h3>Made a shop on another device?</h3>
+        <h2>Made a shop on another device?</h2>
         <p>Bring it here with the backup file you exported.</p>
         <button class="btn outline" id="import-btn-first">Import a backup file</button>
       </div>
@@ -118,7 +171,7 @@
     <header class="b-head">
       <div class="b-intro">
         <span class="eyebrow" id="b-eyebrow">Step 2</span>
-        <h1>Make <em id="b-name">your shop</em> yours</h1>
+        <h1 id="b-title">Edit <span id="b-name">your shop</span></h1>
         <p class="lede">Fill in the four main steps. Your changes save by themselves, and the phone shows what buyers will see.</p>
         <!-- Two ways to edit the same shop (edit-on-page.js). The choice is remembered in this browser. -->
         <div class="mode-pick" role="group" aria-label="How do you want to edit?">
@@ -132,7 +185,7 @@
           <span class="prog-pct" id="prog-pct" aria-hidden="true">0%</span>
         </div>
         <div class="prog-bar" aria-hidden="true"><div class="prog-fill" id="prog-fill"></div></div>
-        <a class="btn small next-btn" id="prog-next" href="#g-basics">Next: <span id="prog-next-text">Name your shop</span> <span aria-hidden="true">→</span></a>
+        <a class="btn small next-btn" id="prog-next" href="#g-basics">Next: <span id="prog-next-text">Name your shop</span></a>
         <!-- Shown once all four main steps are done (.all-done) -->
         <a class="btn small dl-jump" id="dl-jump" href="#g-online"><span aria-hidden="true">↓</span> Download my shop</a>
       </div>
@@ -165,7 +218,7 @@
           <button type="button" class="btn ghost small" id="fold-all" aria-pressed="false">Show all</button>
         </div>
         <section class="group" id="g-basics" aria-labelledby="h-basics">
-          <div class="group-head"><span class="num" aria-hidden="true">01</span><div><h2 id="h-basics">Basics</h2><p class="group-sub">What your shop is called and who is behind it.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+          <div class="group-head"><div><h2 id="h-basics">Basics</h2><p class="group-sub">What your shop is called and who is behind it.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
           <div class="two">
             <div>
               <label for="f-name">Shop name</label>
@@ -207,7 +260,7 @@
         </section>
 
         <section class="group" id="g-products" aria-labelledby="h-products">
-          <div class="group-head"><span class="num" aria-hidden="true">02</span><div><h2 id="h-products">Products</h2><p class="group-sub" id="products-sub">Add each thing you sell, with a photo and a price.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+          <div class="group-head"><div><h2 id="h-products">Products</h2><p class="group-sub" id="products-sub">Add each thing you sell, with a photo and a price.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
           <div id="product-list"></div>
           <button class="btn add-btn" id="product-add"><span aria-hidden="true">+</span> <span id="product-add-text">Add a product</span></button>
 
@@ -287,7 +340,7 @@
         </section>
 
         <section class="group" id="g-look" aria-labelledby="h-look">
-          <div class="group-head"><span class="num" aria-hidden="true">03</span><div><h2 id="h-look">Look</h2><p class="group-sub">Your logo, colours and font. Try a few, the preview changes right away.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+          <div class="group-head"><div><h2 id="h-look">Look</h2><p class="group-sub">Your logo, colours and font. Try a few, the preview changes right away.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
 
           <div class="suggest-note" id="look-suggest">
             <p><span class="sug-dot" aria-hidden="true"></span> <span id="look-suggest-text">We picked colours, a font and a layout that suit this kind of shop.</span> Change anything you like. The dot marks our suggestion.</p>
@@ -336,7 +389,7 @@
         </section>
 
         <section class="group" id="g-contact" aria-labelledby="h-contact">
-          <div class="group-head"><span class="num" aria-hidden="true">04</span><div><h2 id="h-contact">Contact</h2><p class="group-sub">Each product gets a button that opens a message to you. Fill in one or both.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
+          <div class="group-head"><div><h2 id="h-contact">Contact</h2><p class="group-sub">Each product gets a button that opens a message to you. Fill in one or both.</p></div><span class="done-chip" aria-hidden="true">Done</span></div>
           <label for="f-ig">Instagram username</label>
           <div class="prefixed"><span aria-hidden="true">@</span><input type="text" id="f-ig" data-path="contact.instagram" placeholder="myshop" maxlength="60" autocapitalize="none"></div>
           <p class="error" id="ig-error" hidden>That does not look like an Instagram username.</p>
@@ -364,7 +417,7 @@
         <!-- Layout: banner style, floating bar, logo placement and product layout.
              The buttons are built by design-ui.js from ShopConfig.DESIGN_CHOICES. -->
         <section class="group" id="g-layout" aria-labelledby="h-layout">
-          <div class="group-head"><span class="num" aria-hidden="true">05</span><div><h2 id="h-layout">Banner and layout</h2><p class="group-sub">Choose how the top of your page looks, what the floating bar shows, where your logo sits and how products are laid out.</p></div></div>
+          <div class="group-head"><div><h2 id="h-layout">Banner and layout</h2><p class="group-sub">Choose how the top of your page looks, what the floating bar shows, where your logo sits and how products are laid out.</p></div></div>
           <p class="suggest-note slim"><span class="sug-dot" aria-hidden="true"></span> <span id="layout-suggest-text">Already set up for your kind of shop.</span> The dot marks our suggestion for each choice.</p>
 
           <h3 class="sub-head">Banner</h3>
@@ -422,18 +475,18 @@
         </section>
 
         <section class="group" id="g-sections" aria-labelledby="h-sections">
-          <div class="group-head"><span class="num" aria-hidden="true">06</span><div><h2 id="h-sections">Page sections</h2><p class="group-sub">Turn parts of the page on or off and change their order.</p></div></div>
+          <div class="group-head"><div><h2 id="h-sections">Page sections</h2><p class="group-sub">Turn parts of the page on or off and change their order.</p></div></div>
           <ul class="section-list" id="section-list"></ul>
         </section>
 
         <section class="group" id="g-faq" aria-labelledby="h-faq">
-          <div class="group-head"><span class="num" aria-hidden="true">07</span><div><h2 id="h-faq">FAQ questions</h2><p class="group-sub">We added questions buyers often ask. Answer the ones that fit, delete the rest. A question shows on your page only once it has an answer.</p></div></div>
+          <div class="group-head"><div><h2 id="h-faq">FAQ questions</h2><p class="group-sub">We added questions buyers often ask. Answer the ones that fit, delete the rest. A question shows on your page only once it has an answer.</p></div></div>
           <div id="faq-list"></div>
           <button class="btn ghost small" id="faq-add">+ Add question</button>
         </section>
 
         <section class="group" id="g-backup" aria-labelledby="h-backup">
-          <div class="group-head"><span class="num" aria-hidden="true">08</span><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Go back to a saved step, or keep a copy.</p></div></div>
+          <div class="group-head"><div><h2 id="h-backup">Backup</h2><p class="group-sub">Your shop lives only in this browser. Go back to a saved step, or keep a copy.</p></div></div>
           <!-- Saved steps: copies made with "Save this step" (step-saves.js). -->
           <div class="saves" aria-labelledby="h-saves">
             <h3 id="h-saves">Saved steps</h3>
@@ -456,7 +509,7 @@
         <!-- Put it online: download the shop as a zip, link a Google Sheet for prices,
              and the steps to host it free (download.js, sheet.js, online-ui.js). -->
         <section class="group" id="g-online" aria-labelledby="h-online">
-          <div class="group-head"><span class="num" aria-hidden="true">09</span><div><h2 id="h-online">Put your shop online</h2><p class="group-sub">Download your finished shop as a zip and put it online for free. Buyers see only your shop, without this editor.</p></div></div>
+          <div class="group-head"><div><h2 id="h-online">Put your shop online</h2><p class="group-sub">Download your finished shop as a zip and put it online for free. Buyers see only your shop, without this editor.</p></div></div>
 
           <p class="dl-wait" id="dl-wait"><span aria-hidden="true">○</span> Finish the four main steps first: <span id="dl-wait-list"></span>.</p>
 
@@ -642,6 +695,7 @@
   <script src="js/app.js"></script>
   <script src="js/edit-on-page.js"></script>
   <script src="js/step-saves.js"></script>
+  <script src="js/start.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/export-csv.js"></script>
